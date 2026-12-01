@@ -9,7 +9,9 @@
     "check-types": "turbo run check-types"
   },
   "devDependencies": {
+    "@types/node": "^20.19.43",
     "prettier": "3.9.6",
+    "prettier-plugin-sql": "^0.20.0",
     "turbo": "^2.11.13",
     "typescript": "7.0.2"
   },
