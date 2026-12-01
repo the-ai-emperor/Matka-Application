@@ -11,13 +11,13 @@
   },
   "dependencies": {
     "@repo/config": "workspace:*",
+    "@repo/ui": "workspace:*",
     "next": "16.4.6",
     "react": "19.3.0",
     "react-dom": "19.3.0"
   },
   "devDependencies": {
     "@repo/eslint-config": "workspace:*",
-    "@repo/tailwind-config": "workspace:*",
     "@repo/typescript-config": "workspace:*",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",

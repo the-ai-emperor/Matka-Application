@@ -1,0 +1,8 @@
+{
+  "typescript.tsdk": "apps/main/node_modules/typescript/lib",
+  "typescript.enablePromptUseWorkspaceTsdk": true,
+  "typescript.preferences.importModuleSpecifier": "non-relative",
+  "tailwindCSS.experimental.configFile": "packages/ui/src/styles/globals.css",
+  "tailwindCSS.classFunctions": ["cva", "cn", "clsx"]
+}
+
