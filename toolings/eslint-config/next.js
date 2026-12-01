@@ -36,4 +36,32 @@ export const nextJsConfig = [
     },
   },
   pluginReactHooks.configs.flat.recommended,
+  {
+    files: [
+      "**/components/**/*.{ts,tsx}",
+      "**/hooks/**/*.{ts,tsx}",
+      "**/stores/**/*.{ts,tsx}",
+    ],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: [
+                "@repo/*/server",
+                "@repo/*/server/*",
+                "**/server",
+                "**/server/*",
+                "*.server",
+                "*.server.*",
+              ],
+              message:
+                "Client modules (components, hooks, stores) must not import server-only code.",
+            },
+          ],
+        },
+      ],
+    },
+  },
 ];

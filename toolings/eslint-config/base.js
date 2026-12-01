@@ -27,6 +27,22 @@ export const config = [
     },
   },
   {
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: ["**/packages/database", "**/packages/database/**"],
+              message:
+                "Import from @repo/database/* instead of relative paths into packages/database.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     ignores: ["dist/**"],
   },
 ];

@@ -1,0 +1,49 @@
+export interface DbErrorDefinition {
+  readonly code: string;
+  readonly kind: "conflict" | "validation" | "not_found" | "forbidden";
+}
+
+export interface DbErrorGroup {
+  readonly constraints?: Record<string, DbErrorDefinition>;
+  readonly raisedCodes?: Record<string, DbErrorDefinition>;
+}
+
+export interface ComposedDbErrors {
+  readonly constraints: Record<string, DbErrorDefinition>;
+  readonly raisedCodes: Record<string, DbErrorDefinition>;
+}
+
+/**
+ * Composes `*.errors.ts` definitions and throws on duplicate constraint names
+ * or raised SQL error messages/codes.
+ */
+export function composeDbErrors(
+  groups: readonly DbErrorGroup[],
+): ComposedDbErrors {
+  const constraints: Record<string, DbErrorDefinition> = {};
+  const raisedCodes: Record<string, DbErrorDefinition> = {};
+
+  for (const group of groups) {
+    if (group.constraints) {
+      for (const [name, def] of Object.entries(group.constraints)) {
+        if (Object.hasOwn(constraints, name)) {
+          throw new Error(`Duplicate database constraint mapping: "${name}"`);
+        }
+        constraints[name] = def;
+      }
+    }
+
+    if (group.raisedCodes) {
+      for (const [code, def] of Object.entries(group.raisedCodes)) {
+        if (Object.hasOwn(raisedCodes, code)) {
+          throw new Error(`Duplicate raised database error mapping: "${code}"`);
+        }
+        raisedCodes[code] = def;
+      }
+    }
+  }
+
+  return { constraints, raisedCodes };
+}
+
+export const dbErrors = composeDbErrors([]);
