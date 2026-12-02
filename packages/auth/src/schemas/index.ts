@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { otpPurposeValues } from "@repo/database/enums/otp_purpose";
+import { userTypeValues } from "@repo/database/enums/user_type";
 
 export const AUTH_CONFIG = {
   countryCode: "+91",
@@ -119,3 +120,36 @@ export const forgotPasswordResetSchema = z
 export type ForgotPasswordResetInput = z.infer<
   typeof forgotPasswordResetSchema
 >;
+
+export const userTypeSchema = z.enum(userTypeValues);
+
+export const adminCreateUserSchema = z
+  .object({
+    name: z
+      .string()
+      .trim()
+      .min(2, "Name must be at least 2 characters")
+      .max(100, "Name is too long"),
+    phone: phoneSchema,
+    pin: pinSchema,
+    userType: userTypeSchema,
+  })
+  .strict();
+
+export type AdminCreateUserInput = z.infer<typeof adminCreateUserSchema>;
+
+export const adminListUsersSchema = z
+  .object({
+    search: z.string().trim().max(100).optional(),
+    userType: z.enum(["all", ...userTypeValues]).default("all"),
+    status: z.enum(["all", "active", "inactive"]).default("all"),
+    sortBy: z
+      .enum(["created_at", "name", "user_type", "is_active"])
+      .default("created_at"),
+    sortDirection: z.enum(["asc", "desc"]).default("desc"),
+    page: z.number().int().min(1).default(1),
+    limit: z.number().int().min(1).max(100).default(25),
+  })
+  .strict();
+
+export type AdminListUsersInput = z.infer<typeof adminListUsersSchema>;

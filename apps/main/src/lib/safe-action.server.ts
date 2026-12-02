@@ -50,3 +50,10 @@ export const authedAction = actionClient.use(async ({ next }) => {
   }
   return next({ ctx: { user: session.user, token: session.token } });
 });
+
+export const adminAction = authedAction.use(async ({ next, ctx }) => {
+  if (ctx.user.userType !== "admin") {
+    throw Err.forbidden("Admin access required");
+  }
+  return next({ ctx });
+});

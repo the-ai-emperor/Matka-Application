@@ -30,3 +30,16 @@ export interface RegisterResult {
 export type AuthActionResult<T = undefined> =
   | { readonly ok: true; readonly data: T }
   | { readonly ok: false; readonly error: string };
+
+export interface AdminUsersStats {
+  readonly totalUsers: number;
+  readonly inactiveUsers: number;
+  readonly todaySignups: number;
+  readonly activeUsers: number;
+}
+
+export interface AdminUsersListResult {
+  readonly users: AuthUser[];
+  readonly total: number;
+  readonly stats: AdminUsersStats;
+}

@@ -5,6 +5,7 @@
   "private": true,
   "exports": {
     "./globals.css": "./src/styles/globals.css",
+    "./components/data-table": "./src/components/data-table/index.ts",
     "./components/*": "./src/components/*.tsx",
     "./lib/*": "./src/lib/*.ts",
     "./hooks/*": "./src/hooks/*.ts"
@@ -16,6 +17,7 @@
   "dependencies": {
     "@base-ui/react": "^1.0.0",
     "@tabler/icons-react": "^3.31.0",
+    "@tanstack/react-table": "^8.21.3",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "cn": "^0.5.2",

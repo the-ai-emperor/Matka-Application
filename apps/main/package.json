@@ -16,6 +16,7 @@
     "@repo/database": "workspace:*",
     "@repo/ui": "workspace:*",
     "@tabler/icons-react": "^3.31.0",
+    "@tanstack/react-table": "^8.21.3",
     "next": "16.4.6",
     "next-safe-action": "^8.0.11",
     "react": "19.3.0",

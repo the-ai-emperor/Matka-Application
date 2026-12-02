@@ -11,6 +11,10 @@ export {
   getAuthUserById,
 } from "./auth-service";
 export {
+  listUsersForAdmin,
+  createUserByAdmin,
+} from "./admin-users-service";
+export {
   signAuthToken,
   verifyAuthToken,
   type AuthTokenPayload,
