@@ -1,0 +1,298 @@
+import type {
+  AnnouncementBannerData,
+  SettingCategory,
+  SettingValueType,
+} from "./types";
+
+export interface PreconfiguredSettingDefinition<
+  T = string | number | boolean,
+> {
+  slug: string;
+  label: string;
+  description: string;
+  useCase: string;
+  defaultValue: T;
+  valueType: SettingValueType;
+  category: SettingCategory;
+  isPublic: boolean;
+}
+
+export const PRECONFIGURED_SETTINGS: readonly PreconfiguredSettingDefinition[] =
+  [
+    // Finance
+    {
+      slug: "min_deposit_rupees",
+      label: "Minimum Deposit Amount",
+      description:
+        "Minimum amount in rupees a user can deposit per transaction.",
+      useCase:
+        "Sets the lowest amount a player can add to their wallet in one deposit.",
+      defaultValue: 500,
+      valueType: "number",
+      category: "finance",
+      isPublic: true,
+    },
+    {
+      slug: "max_deposit_rupees",
+      label: "Maximum Deposit Amount",
+      description: "Maximum amount in rupees allowed per single deposit.",
+      useCase:
+        "Sets the highest amount a player can add to their wallet in a single deposit.",
+      defaultValue: 100000,
+      valueType: "number",
+      category: "finance",
+      isPublic: true,
+    },
+    {
+      slug: "min_withdrawal_rupees",
+      label: "Minimum Withdrawal Amount",
+      description:
+        "Minimum balance in rupees required to request a withdrawal.",
+      useCase:
+        "Prevents players from requesting a payout smaller than this amount.",
+      defaultValue: 1000,
+      valueType: "number",
+      category: "finance",
+      isPublic: true,
+    },
+    {
+      slug: "max_daily_withdrawal_rupees",
+      label: "Maximum Daily Withdrawal",
+      description:
+        "Maximum total rupees a user can withdraw within a 24-hour period.",
+      useCase:
+        "Caps the total money a player can withdraw in a single day.",
+      defaultValue: 50000,
+      valueType: "number",
+      category: "finance",
+      isPublic: true,
+    },
+    {
+      slug: "deposit_upi_id",
+      label: "Manual Deposit UPI ID",
+      description:
+        "Primary UPI VPA ID (e.g. name@upi) used for receiving manual player deposits and generating payment QR codes.",
+      useCase:
+        "The UPI ID where players send deposit payments and that appears on the payment QR code.",
+      defaultValue: "",
+      valueType: "string",
+      category: "finance",
+      isPublic: true,
+    },
+    {
+      slug: "deposit_upi_name",
+      label: "Manual Deposit Payee Name",
+      description:
+        "Business or merchant name encoded into the manual deposit UPI QR code and payment links.",
+      useCase:
+        "The receiver name players see in their UPI app when paying a deposit.",
+      defaultValue: "",
+      valueType: "string",
+      category: "finance",
+      isPublic: true,
+    },
+    // Support
+    {
+      slug: "whatsapp_number",
+      label: "WhatsApp Support Number",
+      description: "Official customer helpline number on WhatsApp.",
+      useCase:
+        "Shown as your official WhatsApp helpline number on the app's support page.",
+      defaultValue: "",
+      valueType: "string",
+      category: "support",
+      isPublic: true,
+    },
+    {
+      slug: "whatsapp_link",
+      label: "WhatsApp Direct Chat Link",
+      description: "Direct wa.me URL for one-click chat initiation.",
+      useCase:
+        "Opens a direct WhatsApp support chat when a player taps the WhatsApp button.",
+      defaultValue: "",
+      valueType: "string",
+      category: "support",
+      isPublic: true,
+    },
+    {
+      slug: "whatsapp_community",
+      label: "WhatsApp Community",
+      description:
+        "Official WhatsApp Community invite link (e.g. https://chat.whatsapp.com/...) for players to join.",
+      useCase:
+        "Lets players join your official WhatsApp group or community from the app.",
+      defaultValue: "",
+      valueType: "string",
+      category: "support",
+      isPublic: true,
+    },
+    {
+      slug: "telegram_link",
+      label: "Telegram Support Channel",
+      description: "Official Telegram channel or group link.",
+      useCase:
+        "Sends players to your official Telegram channel when they tap Telegram support.",
+      defaultValue: "",
+      valueType: "string",
+      category: "support",
+      isPublic: true,
+    },
+    {
+      slug: "instagram_link",
+      label: "Instagram Profile Link",
+      description: "Official Instagram page or profile URL.",
+      useCase:
+        "Opens your official Instagram page from the app's support and social links.",
+      defaultValue: "",
+      valueType: "string",
+      category: "support",
+      isPublic: true,
+    },
+    {
+      slug: "youtube_link",
+      label: "YouTube Channel Link",
+      description: "Official YouTube channel or video link.",
+      useCase:
+        "Opens your official YouTube channel from the app's support and social links.",
+      defaultValue: "",
+      valueType: "string",
+      category: "support",
+      isPublic: true,
+    },
+    {
+      slug: "support_phone",
+      label: "Direct Helpline Phone",
+      description: "Direct telephone number for customer voice calls.",
+      useCase:
+        "Lets players call your support team directly from the app's contact section.",
+      defaultValue: "",
+      valueType: "string",
+      category: "support",
+      isPublic: true,
+    },
+    {
+      slug: "support_email",
+      label: "Official Support Email",
+      description: "Primary customer inquiries and verification email address.",
+      useCase:
+        "Shown on the support page for players who want to email your team.",
+      defaultValue: "",
+      valueType: "string",
+      category: "support",
+      isPublic: true,
+    },
+    {
+      slug: "support_working_hours",
+      label: "Support Operating Hours",
+      description: "Display hours for live customer assistance.",
+      useCase:
+        "Tells players what hours your customer support team is available to reply.",
+      defaultValue: "24/7 Live Support",
+      valueType: "string",
+      category: "support",
+      isPublic: true,
+    },
+    // Betting
+    {
+      slug: "min_bid_rupees",
+      label: "Minimum Bid Amount",
+      description:
+        "Minimum bet amount in rupees required on any single slip.",
+      useCase:
+        "Stops players from placing a bet smaller than this amount on any game.",
+      defaultValue: 10,
+      valueType: "number",
+      category: "betting",
+      isPublic: true,
+    },
+    {
+      slug: "default_bid_rupees",
+      label: "Default Prefilled Stake",
+      description:
+        "Initial stake amount in rupees preselected on bidding chips.",
+      useCase:
+        "Automatically fills in this starting bet amount so players can bet faster.",
+      defaultValue: 10,
+      valueType: "number",
+      category: "betting",
+      isPublic: true,
+    },
+    // General
+    {
+      slug: "maintenance_mode",
+      label: "App Maintenance Mode",
+      description:
+        "When enabled, temporarily restricts betting actions with an alert.",
+      useCase:
+        "Turn this ON to pause all betting while you update or fix the app.",
+      defaultValue: false,
+      valueType: "boolean",
+      category: "general",
+      isPublic: true,
+    },
+    {
+      slug: "announcement_banner",
+      label: "Global Announcement Banner",
+      description:
+        "Configurable promotion banner with title, description, and action link.",
+      useCase:
+        "Shows a highlight banner on the player home screen for offers, alerts, or news.",
+      defaultValue: JSON.stringify({
+        title: "",
+        description: "",
+        action_link: "",
+        action_label: "Explore Now",
+        is_active: true,
+      }),
+      valueType: "json",
+      category: "general",
+      isPublic: true,
+    },
+    {
+      slug: "live_online_players_count",
+      label: "Live Online Players Count",
+      description:
+        "Target base number of real-time online players shown on the app home. Displayed counter organically revolves around this value.",
+      useCase:
+        "Controls the approximate number of online players shown on the app home screen.",
+      defaultValue: 1000,
+      valueType: "number",
+      category: "general",
+      isPublic: true,
+    },
+    {
+      slug: "live_online_players_variance",
+      label: "Live Players Fluctuation Range (±)",
+      description:
+        "Maximum allowed deviation above and below base count (e.g. 50 means count ± 50, oscillating between 950 and 1050).",
+      useCase:
+        "Makes the online player count go slightly up and down so it looks live.",
+      defaultValue: 50,
+      valueType: "number",
+      category: "general",
+      isPublic: true,
+    },
+  ] as const;
+
+export const DEFAULT_ANNOUNCEMENT_BANNER: AnnouncementBannerData = {
+  title: "",
+  description: "",
+  action_link: "",
+  action_label: "Explore Now",
+  is_active: true,
+};
+
+export type PreconfiguredSlug =
+  (typeof PRECONFIGURED_SETTINGS)[number]["slug"];
+
+export const PRECONFIGURED_SETTINGS_MAP = new Map<
+  string,
+  PreconfiguredSettingDefinition
+>(PRECONFIGURED_SETTINGS.map((item) => [item.slug, item]));
+
+export function getPreconfiguredSetting(
+  slug: string,
+): PreconfiguredSettingDefinition | undefined {
+  return PRECONFIGURED_SETTINGS_MAP.get(slug);
+}
+

@@ -5,4 +5,5 @@
 - [ ] **WhatsApp support number**: Replace the placeholder `https://wa.me/123` in `packages/config/src/utils/site.ts` (`siteConfig.links.whatsapp`) with the actual WhatsApp support phone number.
 - [ ] **User Details Overview metrics**: Replace the `"-"` placeholders in `/admin/user/[id]` Overview tab (`Total Balance`, `Withdrawable`, `Total Income`, `Total Winnings`, `Total Outgo`, `Total Bids`, `Total Staked`, `Total Won`, `Net P&L`) once wallet/transactions and bids modules are built.
 - [ ] **User Details Bids & Payments tabs**: Implement the user bids list inside the `Bids` tab and the user transactions/payments list inside the `Payments` tab on `/admin/user/[id]` once those modules are built.
-- [x] **Database migration & SQL apply**: Tables (`auth`, `auth_otps`) and `public.rpc_db_maintenance()` applied to PostgreSQL.
+- [ ] **Public app settings consumer (`(app)`)**: Wire `getPublicSettings` from `@repo/settings/server` into `(app)` pages/notices (maintenance mode, announcement banner, deposit/withdrawal limits, support links, live players count) once those routes are ported.
+- [x] **Database migration & SQL apply**: Tables (`auth`, `auth_otps`, `app_settings`) and `public.rpc_db_maintenance()` applied to PostgreSQL.

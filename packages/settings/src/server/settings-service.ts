@@ -1,0 +1,264 @@
+import "server-only";
+import { and, eq, isNotNull, isNull, or } from "drizzle-orm";
+import type { AuthUser } from "@repo/auth/types";
+import { Err } from "@repo/core/errors";
+import { db } from "@repo/database/server";
+import {
+  appSettingsTable,
+  type AppSettingRow,
+} from "@repo/database/schema/settings/app_settings/app_settings.table";
+import {
+  getPreconfiguredSetting,
+  PRECONFIGURED_SETTINGS,
+  type PreconfiguredSettingDefinition,
+} from "../registry";
+import {
+  listSettingsSchema,
+  resetSettingSchema,
+  upsertSettingSchema,
+} from "../schemas";
+import type {
+  ListSettingsInput,
+  ResetSettingInput,
+  ResolvedSettingItem,
+  SettingParsedValue,
+  UpsertSettingInput,
+} from "../types";
+
+function assertAdmin(caller: AuthUser): void {
+  if (caller.userType !== "admin") {
+    throw Err.forbidden("Admin access required");
+  }
+}
+
+function parseSettingValue(
+  rawVal: string | null | undefined,
+  type: string,
+  defaultVal: SettingParsedValue,
+): SettingParsedValue {
+  if (rawVal === undefined || rawVal === null) return defaultVal;
+  if (type === "number") {
+    const num = Number(rawVal);
+    return Number.isFinite(num) ? num : defaultVal;
+  }
+  if (type === "boolean") {
+    return rawVal === "true" || rawVal === "1";
+  }
+  if (type === "json") {
+    try {
+      return typeof rawVal === "object"
+        ? (rawVal as Record<string, unknown>)
+        : (JSON.parse(rawVal) as Record<string, unknown>);
+    } catch {
+      return typeof defaultVal === "object" ? defaultVal : {};
+    }
+  }
+  return String(rawVal);
+}
+
+function toDefaultSettingItem(
+  def: PreconfiguredSettingDefinition,
+): ResolvedSettingItem {
+  const rawValue = String(def.defaultValue);
+  return {
+    slug: def.slug,
+    label: def.label,
+    description: def.description,
+    useCase: def.useCase,
+    value: parseSettingValue(rawValue, def.valueType, def.defaultValue),
+    rawValue,
+    valueType: def.valueType,
+    category: def.category,
+    isPublic: def.isPublic,
+    isOverridden: false,
+  };
+}
+
+function toResolvedSettingItem(
+  def: PreconfiguredSettingDefinition,
+  dbRow: AppSettingRow | undefined,
+): ResolvedSettingItem {
+  if (!dbRow) {
+    return toDefaultSettingItem(def);
+  }
+
+  const rawValue = dbRow.value;
+  return {
+    slug: def.slug,
+    label: dbRow.label || def.label,
+    description: dbRow.description || def.description,
+    useCase: def.useCase,
+    value: parseSettingValue(rawValue, def.valueType, def.defaultValue),
+    rawValue,
+    valueType: def.valueType,
+    category: def.category,
+    isPublic: def.isPublic,
+    isOverridden: true,
+    recordId: dbRow.id,
+    authId: dbRow.auth_id,
+    updatedAt: dbRow.updated_at.toISOString(),
+  };
+}
+
+function resolveRows(
+  rows: AppSettingRow[],
+  targetAuthId?: string | null,
+): ResolvedSettingItem[] {
+  const dbMap = new Map<string, AppSettingRow>();
+
+  for (const row of rows) {
+    if (row.auth_id && row.auth_id === targetAuthId) {
+      dbMap.set(row.setting_slug, row);
+    } else if (!dbMap.has(row.setting_slug)) {
+      dbMap.set(row.setting_slug, row);
+    }
+  }
+
+  return PRECONFIGURED_SETTINGS.map((def) =>
+    toResolvedSettingItem(def, dbMap.get(def.slug)),
+  );
+}
+
+export async function getPublicSettings(
+  targetAuthId?: string | null,
+): Promise<ResolvedSettingItem[]> {
+  const whereClause = targetAuthId
+    ? and(
+        eq(appSettingsTable.is_public, true),
+        or(
+          isNull(appSettingsTable.auth_id),
+          eq(appSettingsTable.auth_id, targetAuthId),
+        ),
+      )
+    : and(
+        eq(appSettingsTable.is_public, true),
+        isNull(appSettingsTable.auth_id),
+      );
+
+  const rows = await db.select().from(appSettingsTable).where(whereClause);
+  return resolveRows(rows, targetAuthId).filter((item) => item.isPublic);
+}
+
+export async function listSettingsForAdmin(
+  caller: AuthUser,
+  input: ListSettingsInput = {},
+): Promise<ResolvedSettingItem[]> {
+  assertAdmin(caller);
+  const parsed = listSettingsSchema.parse(input);
+  const targetAuthId = parsed.authId ?? null;
+
+  const whereClause = targetAuthId
+    ? or(
+        isNull(appSettingsTable.auth_id),
+        eq(appSettingsTable.auth_id, targetAuthId),
+      )
+    : isNull(appSettingsTable.auth_id);
+
+  const rows = await db.select().from(appSettingsTable).where(whereClause);
+  return resolveRows(rows, targetAuthId);
+}
+
+export async function upsertSettingByAdmin(
+  caller: AuthUser,
+  input: UpsertSettingInput,
+): Promise<ResolvedSettingItem> {
+  assertAdmin(caller);
+  const parsed = upsertSettingSchema.parse(input);
+  const targetAuthId = parsed.authId ?? null;
+
+  const def = getPreconfiguredSetting(parsed.slug);
+  const label = def?.label ?? parsed.slug;
+  const description = def?.description ?? "";
+  const valueType = def?.valueType ?? "string";
+  const category = def?.category ?? "general";
+  const isPublic = def?.isPublic ?? true;
+  const rawValue =
+    typeof parsed.value === "object"
+      ? JSON.stringify(parsed.value)
+      : String(parsed.value);
+
+  const [saved] = await db
+    .insert(appSettingsTable)
+    .values({
+      setting_slug: parsed.slug,
+      label,
+      description,
+      value: rawValue,
+      value_type: valueType,
+      category,
+      is_public: isPublic,
+      auth_id: targetAuthId,
+    })
+    .onConflictDoUpdate({
+      target: targetAuthId
+        ? [appSettingsTable.setting_slug, appSettingsTable.auth_id]
+        : appSettingsTable.setting_slug,
+      targetWhere: targetAuthId
+        ? isNotNull(appSettingsTable.auth_id)
+        : isNull(appSettingsTable.auth_id),
+      set: {
+        value: rawValue,
+        label,
+        description,
+        updated_at: new Date(),
+      },
+    })
+    .returning();
+
+  if (def) {
+    return toResolvedSettingItem(def, saved);
+  }
+
+  return {
+    slug: parsed.slug,
+    label,
+    description,
+    value: parseSettingValue(rawValue, valueType, rawValue),
+    rawValue,
+    valueType,
+    category,
+    isPublic,
+    isOverridden: true,
+    recordId: saved?.id,
+    authId: saved?.auth_id ?? targetAuthId,
+    updatedAt: saved?.updated_at.toISOString(),
+  };
+}
+
+export async function resetSettingByAdmin(
+  caller: AuthUser,
+  input: ResetSettingInput,
+): Promise<ResolvedSettingItem> {
+  assertAdmin(caller);
+  const parsed = resetSettingSchema.parse(input);
+  const targetAuthId = parsed.authId ?? null;
+
+  await db
+    .delete(appSettingsTable)
+    .where(
+      and(
+        eq(appSettingsTable.setting_slug, parsed.slug),
+        targetAuthId
+          ? eq(appSettingsTable.auth_id, targetAuthId)
+          : isNull(appSettingsTable.auth_id),
+      ),
+    );
+
+  const def = getPreconfiguredSetting(parsed.slug);
+  if (def) {
+    return toDefaultSettingItem(def);
+  }
+
+  return {
+    slug: parsed.slug,
+    label: parsed.slug,
+    description: "",
+    value: "",
+    rawValue: "",
+    valueType: "string",
+    category: "general",
+    isPublic: true,
+    isOverridden: false,
+  };
+}
+

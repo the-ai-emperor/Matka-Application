@@ -1,5 +1,6 @@
 import { authErrors } from "./schema/auth/auth/auth.errors";
 import { authOtpsErrors } from "./schema/auth/auth_otps/auth_otps.errors";
+import { appSettingsErrors } from "./schema/settings/app_settings/app_settings.errors";
 
 export interface DbErrorDefinition {
   readonly code: string;
@@ -49,4 +50,8 @@ export function composeDbErrors(
   return { constraints, raisedCodes };
 }
 
-export const dbErrors = composeDbErrors([authErrors, authOtpsErrors]);
+export const dbErrors = composeDbErrors([
+  authErrors,
+  authOtpsErrors,
+  appSettingsErrors,
+]);
