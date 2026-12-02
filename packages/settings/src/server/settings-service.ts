@@ -1,5 +1,5 @@
 import "server-only";
-import { and, eq, isNotNull, isNull, or } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, isNull, or } from "drizzle-orm";
 import type { AuthUser } from "@repo/auth/types";
 import { Err } from "@repo/core/errors";
 import { db } from "@repo/database/server";
@@ -117,6 +117,40 @@ function resolveRows(
   return PRECONFIGURED_SETTINGS.map((def) =>
     toResolvedSettingItem(def, dbMap.get(def.slug)),
   );
+}
+
+export async function getAuthWhatsAppSupportUrl(): Promise<
+  string | undefined
+> {
+  const rows = await db
+    .select({
+      slug: appSettingsTable.setting_slug,
+      value: appSettingsTable.value,
+    })
+    .from(appSettingsTable)
+    .where(
+      and(
+        isNull(appSettingsTable.auth_id),
+        inArray(appSettingsTable.setting_slug, [
+          "whatsapp_number",
+          "whatsapp_link",
+        ]),
+      ),
+    );
+
+  const map = new Map(rows.map((r) => [r.slug, r.value.trim()]));
+  const rawNumber = map.get("whatsapp_number") ?? "";
+  const digits = rawNumber.replace(/\D/g, "");
+
+  if (digits.length === 10) {
+    return `https://wa.me/91${digits}`;
+  }
+  if (digits.length > 10) {
+    return `https://wa.me/${digits}`;
+  }
+
+  const rawLink = map.get("whatsapp_link") ?? "";
+  return rawLink || undefined;
 }
 
 export async function getPublicSettings(

@@ -18,6 +18,7 @@ import { DefaultAuthLink, type AuthLinkComponent } from "./auth-link";
 import { OtpStep } from "./otp-step";
 import { PhoneInput } from "./phone-input";
 import { PinInput } from "./pin-input";
+import { PENDING_REFERRAL_STORAGE_KEY } from "./register-form";
 
 export interface LoginFormProps {
   onLogin: (input: LoginInput) => Promise<AuthActionResult<LoginResult>>;
@@ -105,18 +106,32 @@ export function LoginForm({
 
   const handleVerifyOtp = async (otp: string) => {
     if (!pendingPhone) return;
+    let referralCode: string | undefined;
+    try {
+      referralCode =
+        localStorage.getItem(PENDING_REFERRAL_STORAGE_KEY)?.trim() || undefined;
+    } catch {
+      // Ignore storage errors
+    }
     setIsLoading(true);
     setErrorMsg(null);
     const res = await onVerifyOtp({
       phone: pendingPhone,
       otp,
       purpose: "user_verification",
+      referralCode: referralCode?.toUpperCase(),
     });
     setIsLoading(false);
 
     if (!res.ok) {
       setErrorMsg(res.error);
       return;
+    }
+
+    try {
+      localStorage.removeItem(PENDING_REFERRAL_STORAGE_KEY);
+    } catch {
+      // Ignore storage errors
     }
 
     onSuccess?.(res.data);

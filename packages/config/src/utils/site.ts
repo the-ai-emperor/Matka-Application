@@ -1,7 +1,7 @@
 import { envs } from "./env";
 
 export const siteConfig = {
-  name: "Royal Kalyan",
+  name: "Rc",
   shortName: "Royal Kalyan",
   description: "Royal Kalyan official satta matka result platform",
   url: envs.SITE_URL,

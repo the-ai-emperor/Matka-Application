@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { IconLoader2, IconLock } from "@tabler/icons-react";
+import { IconGift, IconLoader2, IconLock } from "@tabler/icons-react";
 import { Button } from "@repo/ui/components/ui/button";
 import {
   AUTH_CONFIG,
@@ -19,6 +19,8 @@ import { DefaultAuthLink, type AuthLinkComponent } from "./auth-link";
 import { OtpStep } from "./otp-step";
 import { PhoneInput } from "./phone-input";
 import { PinInput } from "./pin-input";
+
+export const PENDING_REFERRAL_STORAGE_KEY = "royal_kalyan_pending_referral";
 
 export interface RegisterFormProps {
   onRegister: (
@@ -47,6 +49,9 @@ export function RegisterForm({
 }: RegisterFormProps) {
   const [step, setStep] = React.useState<"form" | "otp">("form");
   const [pendingPhone, setPendingPhone] = React.useState<string | null>(null);
+  const [pendingReferralCode, setPendingReferralCode] = React.useState<
+    string | undefined
+  >(undefined);
   const [errorMsg, setErrorMsg] = React.useState<string | null>(null);
   const [isLoading, setIsLoading] = React.useState(false);
 
@@ -59,8 +64,26 @@ export function RegisterForm({
     formState: { errors },
   } = useForm<RegisterInput>({
     resolver: zodResolver(registerSchema),
-    defaultValues: { name: "", phone: "", pin: "" },
+    defaultValues: { name: "", phone: "", pin: "", referralCode: "" },
   });
+
+  React.useEffect(() => {
+    try {
+      const fromUrl = new URLSearchParams(window.location.search)
+        .get("ref")
+        ?.trim();
+      const stored = localStorage
+        .getItem(PENDING_REFERRAL_STORAGE_KEY)
+        ?.trim();
+      const code = (fromUrl || stored || "").toUpperCase();
+      if (code) {
+        setValue("referralCode", code);
+        localStorage.setItem(PENDING_REFERRAL_STORAGE_KEY, code);
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }, [setValue]);
 
   const [phoneValue = "", pinValue = ""] = useWatch({
     control,
@@ -86,9 +109,10 @@ export function RegisterForm({
   };
 
   const handleRegisterSubmit = async (data: RegisterInput) => {
+    const cleanCode = data.referralCode?.trim().toUpperCase() || undefined;
     setIsLoading(true);
     setErrorMsg(null);
-    const res = await onRegister(data);
+    const res = await onRegister({ ...data, referralCode: cleanCode });
     setIsLoading(false);
 
     if (!res.ok) {
@@ -97,23 +121,41 @@ export function RegisterForm({
     }
 
     setPendingPhone(res.data.phone);
+    setPendingReferralCode(cleanCode);
     setStep("otp");
   };
 
   const handleVerifyOtp = async (otp: string) => {
     if (!pendingPhone) return;
+    let referralCode = pendingReferralCode;
+    if (!referralCode) {
+      try {
+        referralCode =
+          localStorage.getItem(PENDING_REFERRAL_STORAGE_KEY)?.trim() ||
+          undefined;
+      } catch {
+        // Ignore storage errors
+      }
+    }
     setIsLoading(true);
     setErrorMsg(null);
     const res = await onVerifyOtp({
       phone: pendingPhone,
       otp,
       purpose: "user_verification",
+      referralCode: referralCode?.toUpperCase(),
     });
     setIsLoading(false);
 
     if (!res.ok) {
       setErrorMsg(res.error);
       return;
+    }
+
+    try {
+      localStorage.removeItem(PENDING_REFERRAL_STORAGE_KEY);
+    } catch {
+      // Ignore storage errors
     }
 
     onSuccess?.(res.data);
@@ -192,6 +234,16 @@ export function RegisterForm({
             onChange={handlePinChange}
             error={errors.pin?.message}
             disabled={isLoading}
+          />
+
+          <AuthInput
+            label="Referral Code (Optional)"
+            type="text"
+            icon={<IconGift className="size-4 text-primary" />}
+            error={errors.referralCode?.message}
+            disabled={isLoading}
+            className="font-mono tracking-wider uppercase"
+            {...register("referralCode")}
           />
 
           <Button

@@ -3,6 +3,7 @@ import { Geist, Geist_Mono, Inter } from "next/font/google";
 import { siteConfig } from "@repo/config";
 import logo from "@repo/config/logo.png";
 import { cn } from "@repo/ui/lib/utils";
+import { ReferralListener } from "@/components/referral-listener";
 import { AuthBootstrap } from "@/features/auth/components/auth-bootstrap";
 import "./globals.css";
 
@@ -39,6 +40,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
     >
       <body className="flex min-h-full flex-col">
+        <ReferralListener />
         <AuthBootstrap>{children}</AuthBootstrap>
       </body>
     </html>

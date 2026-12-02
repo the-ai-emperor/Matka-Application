@@ -85,7 +85,6 @@ export function AuthCard({
       {footer || (showWhatsAppSupport && whatsappHref) ? (
         <CardFooter className="flex flex-col gap-2.5 border-t border-border/50 pt-3 text-center text-xs text-muted-foreground sm:text-sm">
           {footer}
-          or
           {showWhatsAppSupport && whatsappHref ? (
             <div className="w-full pt-1">
               <a

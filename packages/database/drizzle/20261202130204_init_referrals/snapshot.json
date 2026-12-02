@@ -1,0 +1,702 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "9ce66462-4636-484d-9511-ccd46d04a1c4",
+  "prevIds": [
+    "f52a2ee2-85f1-4862-baf9-b74a492297b3"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "referral_status"
+      ],
+      "writes": [
+        "s|enum|public.referral_status",
+        "n|enum|public.referral_status",
+        "e|enum|public.referral_status",
+        "n|type|public.referral_status"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "referrals"
+      ],
+      "writes": [
+        "s|tbl|public.referrals",
+        "n|tbl|public.referrals",
+        "e|tbl|public.referrals",
+        "n|rel|public.referrals",
+        "n|type|public.referrals",
+        "n|rel|public.referrals_pkey",
+        "n|rel|public.referrals_referred_auth_id_uq"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.referral_status"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "user_referral_codes"
+      ],
+      "writes": [
+        "s|tbl|public.user_referral_codes",
+        "n|tbl|public.user_referral_codes",
+        "e|tbl|public.user_referral_codes",
+        "n|rel|public.user_referral_codes",
+        "n|type|public.user_referral_codes",
+        "n|rel|public.user_referral_codes_pkey",
+        "n|rel|public.user_referral_codes_code_uq"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "referrals",
+        "referrals_referrer_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.referrals_referrer_id_idx",
+        "n|idx|public.referrals_referrer_id_idx",
+        "e|idx|public.referrals_referrer_id_idx",
+        "n|rel|public.referrals_referrer_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.referrals",
+        "n|sch|public",
+        "n|col|public.referrals.referrer_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "referrals",
+        "referrals_referred_auth_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.referrals_referred_auth_id_idx",
+        "n|idx|public.referrals_referred_auth_id_idx",
+        "e|idx|public.referrals_referred_auth_id_idx",
+        "n|rel|public.referrals_referred_auth_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.referrals",
+        "n|sch|public",
+        "n|col|public.referrals.referred_auth_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "referrals",
+        "referrals_status_idx"
+      ],
+      "writes": [
+        "s|idx|public.referrals_status_idx",
+        "n|idx|public.referrals_status_idx",
+        "e|idx|public.referrals_status_idx",
+        "n|rel|public.referrals_status_idx"
+      ],
+      "reads": [
+        "n|tbl|public.referrals",
+        "n|sch|public",
+        "n|col|public.referrals.status"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "referrals",
+        "referrals_created_at_idx"
+      ],
+      "writes": [
+        "s|idx|public.referrals_created_at_idx",
+        "n|idx|public.referrals_created_at_idx",
+        "e|idx|public.referrals_created_at_idx",
+        "n|rel|public.referrals_created_at_idx"
+      ],
+      "reads": [
+        "n|tbl|public.referrals",
+        "n|sch|public",
+        "n|col|public.referrals.created_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "user_referral_codes",
+        "user_referral_codes_code_idx"
+      ],
+      "writes": [
+        "s|idx|public.user_referral_codes_code_idx",
+        "n|idx|public.user_referral_codes_code_idx",
+        "e|idx|public.user_referral_codes_code_idx",
+        "n|rel|public.user_referral_codes_code_idx"
+      ],
+      "reads": [
+        "n|tbl|public.user_referral_codes",
+        "n|sch|public",
+        "n|col|public.user_referral_codes.code"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "referrals"
+      ],
+      "writes": [
+        "s|fk|public.referrals.referrals_referrer_id_auth_id_fkey",
+        "n|fk|public.referrals.referrals_referrer_id_auth_id_fkey",
+        "e|fk|public.referrals.referrals_referrer_id_auth_id_fkey",
+        "n|con|public.referrals.referrals_referrer_id_auth_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.referrals",
+        "n|sch|public",
+        "n|tbl|public.auth",
+        "n|sch|public",
+        "n|col|public.referrals.referrer_id",
+        "n|col|public.auth.id",
+        "e|uniqueness|public.auth.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "referrals"
+      ],
+      "writes": [
+        "s|fk|public.referrals.referrals_referred_auth_id_auth_id_fkey",
+        "n|fk|public.referrals.referrals_referred_auth_id_auth_id_fkey",
+        "e|fk|public.referrals.referrals_referred_auth_id_auth_id_fkey",
+        "n|con|public.referrals.referrals_referred_auth_id_auth_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.referrals",
+        "n|sch|public",
+        "n|tbl|public.auth",
+        "n|sch|public",
+        "n|col|public.referrals.referred_auth_id",
+        "n|col|public.auth.id",
+        "e|uniqueness|public.auth.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "user_referral_codes"
+      ],
+      "writes": [
+        "s|fk|public.user_referral_codes.user_referral_codes_auth_id_auth_id_fkey",
+        "n|fk|public.user_referral_codes.user_referral_codes_auth_id_auth_id_fkey",
+        "e|fk|public.user_referral_codes.user_referral_codes_auth_id_auth_id_fkey",
+        "n|con|public.user_referral_codes.user_referral_codes_auth_id_auth_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.user_referral_codes",
+        "n|sch|public",
+        "n|tbl|public.auth",
+        "n|sch|public",
+        "n|col|public.user_referral_codes.auth_id",
+        "n|col|public.auth.id",
+        "e|uniqueness|public.auth.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "referrals",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "user_referral_codes",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "referral_status",
+        "values": [
+          "registered",
+          "active",
+          "success"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "referrals",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "referrals",
+        "name": "referrer_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "referrals",
+        "name": "referred_auth_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "referrals",
+        "name": "referral_code",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "referrals",
+        "name": "status",
+        "type": "referral_status",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'registered'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "referrals",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "referrals",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "user_referral_codes",
+        "name": "auth_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "user_referral_codes",
+        "name": "code",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "user_referral_codes",
+        "name": "total_referrals",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "user_referral_codes",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "user_referral_codes",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "referrals",
+        "name": "referrals_referrer_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "referrer_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "referrals",
+        "name": "referrals_referred_auth_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "referred_auth_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "referrals",
+        "name": "referrals_status_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "status",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "referrals",
+        "name": "referrals_created_at_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "created_at",
+            "isExpression": false,
+            "asc": false,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "user_referral_codes",
+        "name": "user_referral_codes_code_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "code",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "referrals",
+        "name": "referrals_referrer_id_auth_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "referrer_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "auth",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "referrals",
+        "name": "referrals_referred_auth_id_auth_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "referred_auth_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "auth",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "user_referral_codes",
+        "name": "user_referral_codes_auth_id_auth_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "auth_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "auth",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "referrals",
+        "name": "referrals_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "user_referral_codes",
+        "name": "user_referral_codes_pkey",
+        "columns": [
+          "auth_id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "referrals",
+        "name": "referrals_referred_auth_id_uq",
+        "nameExplicit": true,
+        "columns": [
+          "referred_auth_id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "user_referral_codes",
+        "name": "user_referral_codes_code_uq",
+        "nameExplicit": true,
+        "columns": [
+          "code"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "referrals",
+        "name": "referrals_no_self_referral_ck",
+        "value": "\"referrer_id\" <> \"referred_auth_id\"",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

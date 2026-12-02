@@ -1,18 +1,26 @@
-import { AppPageShell } from "@/features/app/components/app-page-shell";
-import { HomeAuthStatus } from "@/features/auth/components/home-auth-status";
+import type { Metadata } from "next";
+import { siteConfig } from "@repo/config";
+import { getUserReferralSummary } from "@repo/referrals/server";
+import { ProfileView } from "@/features/profile/components/profile-view";
+import { getCurrentAuth } from "@/lib/auth.server";
 
-export default function ProfilePage() {
+export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: `Profile - ${siteConfig.name}`,
+  description: `Manage your ${siteConfig.name} account, referrals, and security.`,
+};
+
+export default async function ProfilePage() {
+  const session = await getCurrentAuth();
+  const initialReferralSummary = session?.user
+    ? await getUserReferralSummary(session.user.id)
+    : null;
+
   return (
-    <div className="flex flex-col gap-3">
-      <HomeAuthStatus />
-      <AppPageShell
-        title="Account Links"
-        links={[
-          { label: "Refer & Earn", href: "/profile/referrals" },
-          { label: "Transactions", href: "/transactions" },
-        ]}
-      />
-    </div>
+    <ProfileView
+      initialReferralSummary={initialReferralSummary}
+      siteUrl={siteConfig.url}
+    />
   );
 }
-

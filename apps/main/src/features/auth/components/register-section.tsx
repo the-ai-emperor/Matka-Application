@@ -12,7 +12,7 @@ import {
 } from "../actions/auth.actions";
 import { toAuthActionResult } from "../lib/action-result";
 
-export function RegisterSection() {
+export function RegisterSection({ whatsappHref }: { whatsappHref?: string }) {
   const router = useRouter();
   const setSession = useAuthStore((state) => state.setSession);
   const { executeAsync: execRegister } = useAction(registerAction);
@@ -22,6 +22,7 @@ export function RegisterSection() {
   return (
     <RegisterForm
       LinkComponent={Link}
+      whatsappHref={whatsappHref}
       onRegister={async (input) =>
         toAuthActionResult(await execRegister(input))
       }

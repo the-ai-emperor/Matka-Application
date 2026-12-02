@@ -6,4 +6,6 @@
 - [ ] **User Details Overview metrics**: Replace the `"-"` placeholders in `/admin/user/[id]` Overview tab (`Total Balance`, `Withdrawable`, `Total Income`, `Total Winnings`, `Total Outgo`, `Total Bids`, `Total Staked`, `Total Won`, `Net P&L`) once wallet/transactions and bids modules are built.
 - [ ] **User Details Bids & Payments tabs**: Implement the user bids list inside the `Bids` tab and the user transactions/payments list inside the `Payments` tab on `/admin/user/[id]` once those modules are built.
 - [ ] **Public app settings consumer (`(app)`)**: Wire `getPublicSettings` from `@repo/settings/server` into `(app)` pages/notices (maintenance mode, announcement banner, deposit/withdrawal limits, support links, live players count) once those routes are ported.
-- [x] **Database migration & SQL apply**: Tables (`auth`, `auth_otps`, `app_settings`) and `public.rpc_db_maintenance()` applied to PostgreSQL.
+- [ ] **Referral activity progression & bonus triggers**: Update referral status (`registered` -> `active` on first bet, `success` + award `referral`/`referred` bonuses on first approved deposit) once `transactions` and `bonuses` modules are ported.
+- [ ] **User-facing referral pages (`(app)`)**: Port `/profile/referrals` and `/more/referrals` once `(app)` referral sub-routes are ready.
+- [x] **Database migration & SQL apply**: Tables (`auth`, `auth_otps`, `app_settings`, `user_referral_codes`, `referrals`) and `public.rpc_db_maintenance()` applied to PostgreSQL.

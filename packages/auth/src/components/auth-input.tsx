@@ -13,10 +13,14 @@ export interface AuthInputProps extends Omit<
   label: string;
   error?: string;
   prefix?: React.ReactNode;
+  icon?: React.ReactNode;
 }
 
 export const AuthInput = React.forwardRef<HTMLInputElement, AuthInputProps>(
-  ({ label, error, prefix, type = "text", id, className, ...props }, ref) => {
+  (
+    { label, error, prefix, icon, type = "text", id, className, ...props },
+    ref,
+  ) => {
     const generatedId = React.useId();
     const inputId = id || generatedId;
     const [showPassword, setShowPassword] = React.useState(false);
@@ -32,8 +36,9 @@ export const AuthInput = React.forwardRef<HTMLInputElement, AuthInputProps>(
           {label}
         </label>
         <div className="relative flex items-center">
-          {prefix ? (
+          {prefix || icon ? (
             <div className="pointer-events-none absolute left-3 flex select-none items-center gap-1.5 text-muted-foreground">
+              {icon}
               {prefix ? (
                 <span className="border-r border-border/80 pr-1.5 text-xs font-semibold tracking-wide text-foreground/80">
                   {prefix}
@@ -48,7 +53,13 @@ export const AuthInput = React.forwardRef<HTMLInputElement, AuthInputProps>(
             aria-invalid={Boolean(error)}
             className={cn(
               "h-10 text-sm",
-              prefix ? "pl-[76px]" : prefix ? "pl-14" : "pl-3",
+              prefix && icon
+                ? "pl-[76px]"
+                : prefix
+                  ? "pl-14"
+                  : icon
+                    ? "pl-9"
+                    : "pl-3",
               isPassword ? "pr-10" : "pr-3",
               error && "border-destructive focus-visible:ring-destructive/30",
               className,

@@ -1,5 +1,7 @@
 import { authErrors } from "./schema/auth/auth/auth.errors";
 import { authOtpsErrors } from "./schema/auth/auth_otps/auth_otps.errors";
+import { referralsErrors } from "./schema/referrals/referrals/referrals.errors";
+import { userReferralCodesErrors } from "./schema/referrals/user_referral_codes/user_referral_codes.errors";
 import { appSettingsErrors } from "./schema/settings/app_settings/app_settings.errors";
 
 export interface DbErrorDefinition {
@@ -54,4 +56,6 @@ export const dbErrors = composeDbErrors([
   authErrors,
   authOtpsErrors,
   appSettingsErrors,
+  userReferralCodesErrors,
+  referralsErrors,
 ]);

@@ -9,6 +9,9 @@ export {
   resetPasswordWithOtp,
   getSessionFromToken,
   getAuthUserById,
+  updateOwnProfile,
+  changeOwnPin,
+  changeOwnPhone,
 } from "./auth-service";
 export {
   listUsersForAdmin,

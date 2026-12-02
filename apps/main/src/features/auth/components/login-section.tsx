@@ -12,7 +12,7 @@ import {
 } from "../actions/auth.actions";
 import { toAuthActionResult } from "../lib/action-result";
 
-export function LoginSection() {
+export function LoginSection({ whatsappHref }: { whatsappHref?: string }) {
   const router = useRouter();
   const setSession = useAuthStore((state) => state.setSession);
   const { executeAsync: execLogin } = useAction(loginAction);
@@ -22,6 +22,7 @@ export function LoginSection() {
   return (
     <LoginForm
       LinkComponent={Link}
+      whatsappHref={whatsappHref}
       onLogin={async (input) => toAuthActionResult(await execLogin(input))}
       onVerifyOtp={async (input) =>
         toAuthActionResult(await execVerifyOtp(input))

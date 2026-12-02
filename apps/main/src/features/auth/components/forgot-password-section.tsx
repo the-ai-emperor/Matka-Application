@@ -11,7 +11,11 @@ import {
 } from "../actions/auth.actions";
 import { toAuthActionResult } from "../lib/action-result";
 
-export function ForgotPasswordSection() {
+export function ForgotPasswordSection({
+  whatsappHref,
+}: {
+  whatsappHref?: string;
+}) {
   const router = useRouter();
   const { executeAsync: execRequest } = useAction(forgotPasswordRequestAction);
   const { executeAsync: execReset } = useAction(resetPasswordAction);
@@ -20,6 +24,7 @@ export function ForgotPasswordSection() {
   return (
     <ForgotPasswordForm
       LinkComponent={Link}
+      whatsappHref={whatsappHref}
       onRequestReset={async (input) =>
         toAuthActionResult(await execRequest(input))
       }

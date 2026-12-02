@@ -11,6 +11,7 @@ import {
 } from "@repo/auth/schemas";
 import * as authService from "@repo/auth/server";
 import type { AuthSession } from "@repo/auth/types";
+import * as referralsService from "@repo/referrals/server";
 import {
   clearAuthCookie,
   getAuthCookie,
@@ -51,6 +52,12 @@ export const verifyOtpAction = actionClient
       phone: parsedInput.phone,
       otp: parsedInput.otp,
     });
+    await referralsService
+      .completeSignupReferral({
+        authId: session.user.id,
+        referralCode: parsedInput.referralCode,
+      })
+      .catch(() => {});
     await setAuthCookie(session.token);
     return session;
   });

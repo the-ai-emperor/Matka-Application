@@ -1,6 +1,7 @@
 import "server-only";
 
 export {
+  getAuthWhatsAppSupportUrl,
   getPublicSettings,
   listSettingsForAdmin,
   upsertSettingByAdmin,

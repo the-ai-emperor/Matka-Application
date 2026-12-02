@@ -70,6 +70,7 @@ export const registerSchema = z
       .max(100, "Name is too long"),
     phone: phoneSchema,
     pin: pinSchema,
+    referralCode: z.string().trim().max(32).optional(),
   })
   .strict();
 
@@ -80,6 +81,7 @@ export const verifyOtpSchema = z
     phone: phoneSchema,
     otp: otpCodeSchema,
     purpose: otpPurposeSchema,
+    referralCode: z.string().trim().max(32).optional(),
   })
   .strict();
 
@@ -197,3 +199,41 @@ export const adminUpdateUserStatusSchema = z
 export type AdminUpdateUserStatusInput = z.infer<
   typeof adminUpdateUserStatusSchema
 >;
+
+export const updateOwnProfileSchema = z
+  .object({
+    name: z
+      .string()
+      .trim()
+      .min(2, "Name must be at least 2 characters")
+      .max(100, "Name is too long"),
+  })
+  .strict();
+
+export type UpdateOwnProfileInput = z.infer<typeof updateOwnProfileSchema>;
+
+export const changeOwnPinSchema = z
+  .object({
+    currentPin: z.string().min(1, "Please enter your current password"),
+    newPin: pinSchema,
+    confirmPin: pinSchema,
+  })
+  .strict()
+  .refine((data) => data.newPin === data.confirmPin, {
+    message: "New password and confirm password do not match",
+    path: ["confirmPin"],
+  })
+  .refine((data) => data.currentPin !== data.newPin, {
+    message: "New password must be different from current password",
+    path: ["newPin"],
+  });
+
+export type ChangeOwnPinInput = z.infer<typeof changeOwnPinSchema>;
+
+export const changeOwnPhoneSchema = z
+  .object({
+    newPhone: phoneSchema,
+  })
+  .strict();
+
+export type ChangeOwnPhoneInput = z.infer<typeof changeOwnPhoneSchema>;
