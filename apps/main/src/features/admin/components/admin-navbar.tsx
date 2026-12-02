@@ -12,6 +12,7 @@ import { logoutAction } from "@/features/auth/actions/auth.actions";
 
 function getSectionTitle(pathname: string): string {
   if (pathname === "/admin") return "Dashboard Overview";
+  if (pathname.startsWith("/admin/user/")) return "User Details";
   if (pathname.includes("/users/deleted")) return "Deleted Users";
   if (pathname.includes("/users")) return "Manage Users";
   if (pathname.includes("/transactions")) return "Transactions Ledger";

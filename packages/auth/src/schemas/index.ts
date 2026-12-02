@@ -153,3 +153,47 @@ export const adminListUsersSchema = z
   .strict();
 
 export type AdminListUsersInput = z.infer<typeof adminListUsersSchema>;
+
+export const adminUserIdSchema = z
+  .object({
+    id: z.string().uuid("Invalid user ID"),
+  })
+  .strict();
+
+export const adminUpdateUserProfileSchema = z
+  .object({
+    id: z.string().uuid("Invalid user ID"),
+    name: z
+      .string()
+      .trim()
+      .min(2, "Name must be at least 2 characters")
+      .max(100, "Name is too long"),
+    phone: phoneSchema,
+    userType: userTypeSchema,
+  })
+  .strict();
+
+export type AdminUpdateUserProfileInput = z.infer<
+  typeof adminUpdateUserProfileSchema
+>;
+
+export const adminUpdateUserPinSchema = z
+  .object({
+    id: z.string().uuid("Invalid user ID"),
+    pin: pinSchema,
+  })
+  .strict();
+
+export type AdminUpdateUserPinInput = z.infer<typeof adminUpdateUserPinSchema>;
+
+export const adminUpdateUserStatusSchema = z
+  .object({
+    id: z.string().uuid("Invalid user ID"),
+    isActive: z.boolean(),
+    isVerified: z.boolean(),
+  })
+  .strict();
+
+export type AdminUpdateUserStatusInput = z.infer<
+  typeof adminUpdateUserStatusSchema
+>;

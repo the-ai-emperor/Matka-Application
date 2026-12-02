@@ -1,0 +1,254 @@
+"use client";
+
+import * as React from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import {
+  IconArrowLeft,
+  IconCoins,
+  IconDice5,
+  IconInfoCircle,
+  IconLoader2,
+  IconRefresh,
+  IconUser,
+} from "@tabler/icons-react";
+import { useAction } from "next-safe-action/hooks";
+import type { AdminAuthUser } from "@repo/auth/types";
+import { Button } from "@repo/ui/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@repo/ui/components/ui/card";
+import { cn } from "@repo/ui/lib/utils";
+import { getUserDetailsAction } from "../actions/admin-users.actions";
+import {
+  ChangeUserPinDialog,
+  ChangeUserStatusDialog,
+  DeleteUserAccountDialog,
+  EditUserProfileDialog,
+} from "./user-detail-modals";
+import { UserOverviewTab } from "./user-overview-tab";
+import { UserProfileTab } from "./user-profile-tab";
+
+type UserTabKey = "overview" | "profile" | "bids" | "payments";
+
+const TABS: {
+  key: UserTabKey;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+}[] = [
+  { key: "overview", label: "Overview", icon: IconInfoCircle },
+  { key: "profile", label: "Profile", icon: IconUser },
+  { key: "bids", label: "Bids", icon: IconDice5 },
+  { key: "payments", label: "Payments", icon: IconCoins },
+];
+
+export function UserDetailsView({ userId }: { userId: string }) {
+  const router = useRouter();
+  const [activeTab, setActiveTab] = React.useState<UserTabKey>("overview");
+  const [user, setUser] = React.useState<AdminAuthUser | null>(null);
+  const [errorMsg, setErrorMsg] = React.useState<string | null>(null);
+
+  const [isEditOpen, setIsEditOpen] = React.useState(false);
+  const [isPinOpen, setIsPinOpen] = React.useState(false);
+  const [isStatusOpen, setIsStatusOpen] = React.useState(false);
+  const [isDeleteOpen, setIsDeleteOpen] = React.useState(false);
+
+  const { executeAsync, isExecuting } = useAction(getUserDetailsAction);
+
+  const loadUser = React.useCallback(async () => {
+    setErrorMsg(null);
+    const res = await executeAsync({ id: userId });
+    if (res?.serverError?.message) {
+      setErrorMsg(res.serverError.message);
+      return;
+    }
+    if (res?.data) {
+      setUser(res.data);
+    }
+  }, [executeAsync, userId]);
+
+  React.useEffect(() => {
+    void loadUser();
+  }, [loadUser]);
+
+  if (isExecuting && !user) {
+    return (
+      <div className="flex min-h-[280px] items-center justify-center rounded-xl border border-border bg-card">
+        <IconLoader2 className="size-6 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  if (errorMsg || !user) {
+    return (
+      <Card className="border-destructive/30 bg-destructive/5">
+        <CardHeader>
+          <CardTitle className="text-sm">User Not Found</CardTitle>
+          <CardDescription>
+            {errorMsg ?? "Unable to load this user account."}
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="flex items-center gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            nativeButton={false}
+            render={<Link href="/admin/users" />}
+          >
+            <IconArrowLeft data-icon="inline-start" />
+            <span>Back to Users</span>
+          </Button>
+          <Button variant="outline" size="sm" onClick={() => void loadUser()}>
+            Retry
+          </Button>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  return (
+    <div className="min-w-0 space-y-5">
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <Button
+            variant="outline"
+            size="sm"
+            className="h-8 shrink-0 gap-1.5 text-xs"
+            nativeButton={false}
+            render={<Link href="/admin/users" />}
+          >
+            <IconArrowLeft className="size-3.5" />
+            <span>Back</span>
+          </Button>
+
+          <h1
+            className={cn(
+              "truncate font-heading text-base font-bold tracking-tight sm:text-xl",
+              user.isActive
+                ? "text-emerald-600 dark:text-emerald-400"
+                : "text-rose-600 dark:text-rose-400",
+            )}
+          >
+            {user.name}
+          </h1>
+        </div>
+
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => void loadUser()}
+          disabled={isExecuting}
+          className="h-8 shrink-0 gap-1.5 border-border/70 px-2.5 text-xs font-semibold shadow-2xs"
+          aria-label="Refresh"
+          title="Refresh"
+        >
+          <IconRefresh
+            className={cn(
+              "size-3.5",
+              isExecuting && "animate-spin text-primary",
+            )}
+          />
+          <span className="hidden sm:inline">
+            {isExecuting ? "Refreshing..." : "Refresh"}
+          </span>
+        </Button>
+      </div>
+
+      <div className="inline-flex max-w-full flex-wrap items-center gap-1 self-start rounded-lg border border-border/60 bg-muted/70 p-1 sm:gap-1.5">
+        {TABS.map((tab) => {
+          const Icon = tab.icon;
+          const isActive = activeTab === tab.key;
+
+          return (
+            <Button
+              key={tab.key}
+              type="button"
+              variant={isActive ? "default" : "outline"}
+              size="sm"
+              onClick={() => setActiveTab(tab.key)}
+              className={cn(
+                "h-7 shrink-0 gap-1 rounded-md border px-2.5 text-[11px] font-semibold transition-all select-none sm:h-8 sm:gap-1.5 sm:px-3.5 sm:text-xs",
+                isActive
+                  ? "border-primary bg-primary font-bold text-primary-foreground shadow-xs hover:bg-primary/90"
+                  : "border-border/60 bg-transparent text-muted-foreground hover:border-border hover:bg-background/50 hover:text-foreground",
+              )}
+            >
+              <Icon className="size-3.5 shrink-0" />
+              <span>{tab.label}</span>
+            </Button>
+          );
+        })}
+      </div>
+
+      {activeTab === "overview" ? <UserOverviewTab user={user} /> : null}
+
+      {activeTab === "profile" ? (
+        <UserProfileTab
+          user={user}
+          onOpenEdit={() => setIsEditOpen(true)}
+          onOpenPin={() => setIsPinOpen(true)}
+          onOpenStatus={() => setIsStatusOpen(true)}
+          onOpenDelete={() => setIsDeleteOpen(true)}
+        />
+      ) : null}
+
+      {activeTab === "bids" ? (
+        <Card className="border-border/80 shadow-xs">
+          <CardHeader>
+            <CardTitle className="text-sm font-bold">Bids</CardTitle>
+            <CardDescription>
+              User bids list will be added once the Bids module is built.
+            </CardDescription>
+          </CardHeader>
+        </Card>
+      ) : null}
+
+      {activeTab === "payments" ? (
+        <Card className="border-border/80 shadow-xs">
+          <CardHeader>
+            <CardTitle className="text-sm font-bold">
+              Payments & Transactions
+            </CardTitle>
+            <CardDescription>
+              User transactions list will be added once the Payments &
+              Transactions module is built.
+            </CardDescription>
+          </CardHeader>
+        </Card>
+      ) : null}
+
+      <EditUserProfileDialog
+        isOpen={isEditOpen}
+        onClose={() => setIsEditOpen(false)}
+        user={user}
+        onUpdated={setUser}
+      />
+
+      <ChangeUserPinDialog
+        isOpen={isPinOpen}
+        onClose={() => setIsPinOpen(false)}
+        user={user}
+        onUpdated={setUser}
+      />
+
+      <ChangeUserStatusDialog
+        isOpen={isStatusOpen}
+        onClose={() => setIsStatusOpen(false)}
+        user={user}
+        onUpdated={setUser}
+      />
+
+      <DeleteUserAccountDialog
+        isOpen={isDeleteOpen}
+        onClose={() => setIsDeleteOpen(false)}
+        user={user}
+        onDeleted={() => router.replace("/admin/users")}
+      />
+    </div>
+  );
+}

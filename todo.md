@@ -3,4 +3,6 @@
 - [ ] **Daily DB maintenance cron job**: Schedule a daily cron job (at a fixed interval) to run `SELECT * FROM public.rpc_db_maintenance();` (via `pg_cron` or an authenticated `/api/cron/db-maintenance` route guarded by `CRON_SECRET`) to clean up expired rows in `public.auth_otps` and future maintenance tasks.
 - [ ] **Real OTP SMS/WhatsApp delivery**: Replace the temporary `console.log` in `@repo/auth/server` (`dispatchOtp`) with the actual SMS/WhatsApp provider integration.
 - [ ] **WhatsApp support number**: Replace the placeholder `https://wa.me/123` in `packages/config/src/utils/site.ts` (`siteConfig.links.whatsapp`) with the actual WhatsApp support phone number.
+- [ ] **User Details Overview metrics**: Replace the `"-"` placeholders in `/admin/user/[id]` Overview tab (`Total Balance`, `Withdrawable`, `Total Income`, `Total Winnings`, `Total Outgo`, `Total Bids`, `Total Staked`, `Total Won`, `Net P&L`) once wallet/transactions and bids modules are built.
+- [ ] **User Details Bids & Payments tabs**: Implement the user bids list inside the `Bids` tab and the user transactions/payments list inside the `Payments` tab on `/admin/user/[id]` once those modules are built.
 - [x] **Database migration & SQL apply**: Tables (`auth`, `auth_otps`) and `public.rpc_db_maintenance()` applied to PostgreSQL.

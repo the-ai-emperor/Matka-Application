@@ -131,6 +131,8 @@ function SidebarContent({
               {group.items.map((item) => {
                 const isActive =
                   pathname === item.href ||
+                  (item.href === "/admin/users" &&
+                    pathname.startsWith("/admin/user")) ||
                   (item.href !== "/admin" && pathname.startsWith(item.href));
                 const Icon = item.icon;
                 return (

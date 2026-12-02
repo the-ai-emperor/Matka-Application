@@ -31,6 +31,10 @@ export type AuthActionResult<T = undefined> =
   | { readonly ok: true; readonly data: T }
   | { readonly ok: false; readonly error: string };
 
+export interface AdminAuthUser extends AuthUser {
+  readonly pin: string;
+}
+
 export interface AdminUsersStats {
   readonly totalUsers: number;
   readonly inactiveUsers: number;

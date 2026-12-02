@@ -3,6 +3,10 @@
 import {
   adminCreateUserSchema,
   adminListUsersSchema,
+  adminUpdateUserPinSchema,
+  adminUpdateUserProfileSchema,
+  adminUpdateUserStatusSchema,
+  adminUserIdSchema,
 } from "@repo/auth/schemas";
 import * as authService from "@repo/auth/server";
 import { adminAction } from "@/lib/safe-action.server";
@@ -21,3 +25,37 @@ export const createUserAction = adminAction
     return authService.createUserByAdmin(ctx.user, parsedInput);
   });
 
+export const getUserDetailsAction = adminAction
+  .metadata({ name: "admin.users.get" })
+  .inputSchema(adminUserIdSchema)
+  .action(async ({ ctx, parsedInput }) => {
+    return authService.getUserByIdForAdmin(ctx.user, parsedInput.id);
+  });
+
+export const updateUserProfileAction = adminAction
+  .metadata({ name: "admin.users.updateProfile" })
+  .inputSchema(adminUpdateUserProfileSchema)
+  .action(async ({ ctx, parsedInput }) => {
+    return authService.updateUserProfileByAdmin(ctx.user, parsedInput);
+  });
+
+export const updateUserPinAction = adminAction
+  .metadata({ name: "admin.users.updatePin" })
+  .inputSchema(adminUpdateUserPinSchema)
+  .action(async ({ ctx, parsedInput }) => {
+    return authService.updateUserPinByAdmin(ctx.user, parsedInput);
+  });
+
+export const updateUserStatusAction = adminAction
+  .metadata({ name: "admin.users.updateStatus" })
+  .inputSchema(adminUpdateUserStatusSchema)
+  .action(async ({ ctx, parsedInput }) => {
+    return authService.updateUserStatusByAdmin(ctx.user, parsedInput);
+  });
+
+export const deleteUserAction = adminAction
+  .metadata({ name: "admin.users.delete" })
+  .inputSchema(adminUserIdSchema)
+  .action(async ({ ctx, parsedInput }) => {
+    return authService.deleteUserByAdmin(ctx.user, parsedInput.id);
+  });

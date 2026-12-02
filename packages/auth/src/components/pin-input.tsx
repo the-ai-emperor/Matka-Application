@@ -50,7 +50,7 @@ export function PinInput({
 
   return (
     <div
-      className={cn("flex w-full flex-col gap-2", className)}
+      className={cn("flex w-full min-w-0 flex-col gap-2", className)}
       id={id}
     >
       {label || showToggle ? (
@@ -94,18 +94,18 @@ export function PinInput({
         inputMode="numeric"
         pattern="^\d+$"
         autoComplete="new-password"
-        containerClassName="w-full"
+        containerClassName="w-full min-w-0"
         aria-label={label || "6-digit PIN"}
         aria-invalid={Boolean(error)}
       >
-        <InputOTPGroup className="w-full">
+        <InputOTPGroup className="w-full min-w-0">
           {Array.from({ length }).map((_, index) => (
             <InputOTPSlot
               key={index}
               index={index}
               masked={!showPin}
               aria-invalid={Boolean(error)}
-              className="h-11 flex-1 font-mono text-lg font-bold"
+              className="h-11 w-auto min-w-0 flex-1 font-mono text-base font-bold sm:text-lg"
             />
           ))}
         </InputOTPGroup>

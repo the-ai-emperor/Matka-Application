@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import {
   getCoreRowModel,
   useReactTable,
@@ -117,14 +118,13 @@ export function UsersTable({
           <TableColumnHeader column={column} title="Player Name" />
         ),
         cell: ({ row }) => (
-          <a
-            href="#player"
-            onClick={(e) => e.preventDefault()}
+          <Link
+            href={`/admin/user/${encodeURIComponent(row.original.id)}`}
             className="inline-flex cursor-pointer items-center gap-1 text-xs font-bold text-primary hover:underline"
           >
             <span>{row.original.name || "Unnamed"}</span>
             <IconExternalLink className="size-3 opacity-60" />
-          </a>
+          </Link>
         ),
         size: 180,
       },

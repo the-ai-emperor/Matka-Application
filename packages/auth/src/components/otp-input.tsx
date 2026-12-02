@@ -66,17 +66,17 @@ export function OtpInput({
         inputMode="numeric"
         pattern="^\d+$"
         autoComplete="one-time-code"
-        containerClassName="w-full"
+        containerClassName="w-full min-w-0"
         aria-label="6-digit OTP"
         aria-invalid={Boolean(error)}
       >
-        <InputOTPGroup className="w-full">
+        <InputOTPGroup className="w-full min-w-0">
           {Array.from({ length }).map((_, index) => (
             <InputOTPSlot
               key={index}
               index={index}
               aria-invalid={Boolean(error)}
-              className="h-12 flex-1 font-mono text-lg font-bold"
+              className="h-12 w-auto min-w-0 flex-1 font-mono text-base font-bold sm:text-lg"
             />
           ))}
         </InputOTPGroup>

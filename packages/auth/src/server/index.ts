@@ -13,6 +13,11 @@ export {
 export {
   listUsersForAdmin,
   createUserByAdmin,
+  getUserByIdForAdmin,
+  updateUserProfileByAdmin,
+  updateUserPinByAdmin,
+  updateUserStatusByAdmin,
+  deleteUserByAdmin,
 } from "./admin-users-service";
 export {
   signAuthToken,
