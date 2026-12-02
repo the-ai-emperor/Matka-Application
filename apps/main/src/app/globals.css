@@ -1,0 +1,3 @@
+@import "@repo/ui/globals.css";
+@source "../";
+@source "../../../../packages/auth/src";

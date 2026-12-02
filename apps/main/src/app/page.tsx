@@ -1,9 +1,10 @@
-import { Button } from "@repo/ui/components/ui/button";
+import { AuthGuard } from "@/features/auth/components/auth-guard";
+import { HomeAuthStatus } from "@/features/auth/components/home-auth-status";
 
-export default function Home() {
+export default function HomePage() {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-4 p-8">
-      <Button>Get Started</Button>
-    </main>
+    <AuthGuard>
+      <HomeAuthStatus />
+    </AuthGuard>
   );
 }

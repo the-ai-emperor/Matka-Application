@@ -1,0 +1,275 @@
+import "server-only";
+import { eq } from "drizzle-orm";
+import { Err } from "@repo/core/errors";
+import { db, mapDbError, withTransaction } from "@repo/database/server";
+import { authTable } from "@repo/database/schema/auth/auth/auth.table";
+import {
+  forgotPasswordRequestSchema,
+  forgotPasswordResetSchema,
+  loginSchema,
+  registerSchema,
+  resendOtpSchema,
+  verifyOtpSchema,
+  type ForgotPasswordRequestInput,
+  type ForgotPasswordResetInput,
+  type LoginInput,
+  type RegisterInput,
+  type ResendOtpInput,
+} from "../schemas";
+import type {
+  AuthSession,
+  AuthUser,
+  LoginResult,
+  RegisterResult,
+} from "../types";
+import { signAuthToken, verifyAuthToken } from "./internal/jwt";
+import { toAuthUser } from "./internal/mapper";
+import { consumeOtp, issueOtp } from "./otp";
+
+export async function registerUser(
+  input: RegisterInput,
+): Promise<RegisterResult> {
+  const parsed = registerSchema.parse(input);
+
+  try {
+    await withTransaction(async (tx) => {
+      const [existing] = await tx
+        .select()
+        .from(authTable)
+        .where(eq(authTable.phone, parsed.phone))
+        .limit(1);
+
+      if (existing) {
+        if (existing.is_verified) {
+          throw Err.conflict(
+            "An account with this mobile number already exists",
+          );
+        }
+
+        await tx
+          .update(authTable)
+          .set({
+            name: parsed.name,
+            pin: parsed.pin,
+          })
+          .where(eq(authTable.id, existing.id));
+      } else {
+        await tx.insert(authTable).values({
+          name: parsed.name,
+          phone: parsed.phone,
+          pin: parsed.pin,
+          is_active: true,
+          is_verified: false,
+        });
+      }
+
+      await issueOtp(tx, parsed.phone, "user_verification");
+    });
+  } catch (err) {
+    const dbErr = mapDbError(err);
+    if (dbErr.mapped && dbErr.code === "PHONE_ALREADY_EXISTS") {
+      throw Err.conflict("An account with this mobile number already exists");
+    }
+    throw err;
+  }
+
+  return {
+    phone: parsed.phone,
+    requiresVerification: true,
+  };
+}
+
+export async function loginWithPin(input: LoginInput): Promise<LoginResult> {
+  const parsed = loginSchema.parse(input);
+
+  const [user] = await db
+    .select()
+    .from(authTable)
+    .where(eq(authTable.phone, parsed.phone))
+    .limit(1);
+
+  if (!user || user.pin !== parsed.pin) {
+    throw Err.unauthorized("Invalid mobile number or PIN");
+  }
+
+  if (!user.is_active) {
+    throw Err.forbidden("Your account is inactive. Please contact support.");
+  }
+
+  if (!user.is_verified) {
+    await issueOtp(db, user.phone, "user_verification");
+    return {
+      status: "verification_required",
+      phone: user.phone,
+    };
+  }
+
+  const token = await signAuthToken({ sub: user.id, phone: user.phone });
+  return {
+    status: "authenticated",
+    session: {
+      user: toAuthUser(user),
+      token,
+    },
+  };
+}
+
+export async function verifyRegistrationOtp(input: {
+  phone: string;
+  otp: string;
+}): Promise<AuthSession> {
+  const parsed = verifyOtpSchema.parse({
+    phone: input.phone,
+    otp: input.otp,
+    purpose: "user_verification",
+  });
+
+  const user = await withTransaction(async (tx) => {
+    await consumeOtp(tx, parsed.phone, "user_verification", parsed.otp);
+
+    const [updated] = await tx
+      .update(authTable)
+      .set({ is_verified: true })
+      .where(eq(authTable.phone, parsed.phone))
+      .returning();
+
+    if (!updated) {
+      throw Err.notFound("Account");
+    }
+
+    if (!updated.is_active) {
+      throw Err.forbidden("Your account is inactive. Please contact support.");
+    }
+
+    return updated;
+  });
+
+  const token = await signAuthToken({ sub: user.id, phone: user.phone });
+  return {
+    user: toAuthUser(user),
+    token,
+  };
+}
+
+export async function resendAuthOtp(
+  input: ResendOtpInput,
+): Promise<{ readonly sent: true }> {
+  const parsed = resendOtpSchema.parse(input);
+
+  const [user] = await db
+    .select({
+      id: authTable.id,
+      phone: authTable.phone,
+      is_active: authTable.is_active,
+      is_verified: authTable.is_verified,
+    })
+    .from(authTable)
+    .where(eq(authTable.phone, parsed.phone))
+    .limit(1);
+
+  if (!user) {
+    throw Err.notFound("Account");
+  }
+
+  if (!user.is_active) {
+    throw Err.forbidden("Your account is inactive. Please contact support.");
+  }
+
+  if (parsed.purpose === "user_verification" && user.is_verified) {
+    throw Err.badRequest("Account is already verified");
+  }
+
+  await issueOtp(db, user.phone, parsed.purpose);
+  return { sent: true };
+}
+
+export async function requestPasswordReset(
+  input: ForgotPasswordRequestInput,
+): Promise<{ readonly sent: true }> {
+  const parsed = forgotPasswordRequestSchema.parse(input);
+
+  const [user] = await db
+    .select({
+      id: authTable.id,
+      phone: authTable.phone,
+      is_active: authTable.is_active,
+    })
+    .from(authTable)
+    .where(eq(authTable.phone, parsed.phone))
+    .limit(1);
+
+  if (!user) {
+    throw Err.notFound("Account");
+  }
+
+  if (!user.is_active) {
+    throw Err.forbidden("Your account is inactive. Please contact support.");
+  }
+
+  await issueOtp(db, user.phone, "password_reset");
+  return { sent: true };
+}
+
+export async function resetPasswordWithOtp(
+  input: ForgotPasswordResetInput,
+): Promise<{ readonly reset: true }> {
+  const parsed = forgotPasswordResetSchema.parse(input);
+
+  await withTransaction(async (tx) => {
+    await consumeOtp(tx, parsed.phone, "password_reset", parsed.otp);
+
+    const [updated] = await tx
+      .update(authTable)
+      .set({
+        pin: parsed.pin,
+        is_verified: true,
+      })
+      .where(eq(authTable.phone, parsed.phone))
+      .returning({
+        id: authTable.id,
+        is_active: authTable.is_active,
+      });
+
+    if (!updated) {
+      throw Err.notFound("Account");
+    }
+
+    if (!updated.is_active) {
+      throw Err.forbidden("Your account is inactive. Please contact support.");
+    }
+  });
+
+  return { reset: true };
+}
+
+export async function getSessionFromToken(
+  token: string,
+): Promise<AuthSession | null> {
+  const payload = await verifyAuthToken(token);
+  if (!payload) return null;
+
+  const [user] = await db
+    .select()
+    .from(authTable)
+    .where(eq(authTable.id, payload.sub))
+    .limit(1);
+
+  if (!user || !user.is_active || !user.is_verified) {
+    return null;
+  }
+
+  return {
+    user: toAuthUser(user),
+    token,
+  };
+}
+
+export async function getAuthUserById(id: string): Promise<AuthUser | null> {
+  const [user] = await db
+    .select()
+    .from(authTable)
+    .where(eq(authTable.id, id))
+    .limit(1);
+
+  return user ? toAuthUser(user) : null;
+}

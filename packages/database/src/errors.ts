@@ -1,3 +1,6 @@
+import { authErrors } from "./schema/auth/auth/auth.errors";
+import { authOtpsErrors } from "./schema/auth/auth_otps/auth_otps.errors";
+
 export interface DbErrorDefinition {
   readonly code: string;
   readonly kind: "conflict" | "validation" | "not_found" | "forbidden";
@@ -46,4 +49,4 @@ export function composeDbErrors(
   return { constraints, raisedCodes };
 }
 
-export const dbErrors = composeDbErrors([]);
+export const dbErrors = composeDbErrors([authErrors, authOtpsErrors]);

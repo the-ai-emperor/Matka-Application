@@ -10,10 +10,14 @@
     "check-types": "next typegen && tsc --noEmit"
   },
   "dependencies": {
+    "@repo/auth": "workspace:*",
     "@repo/config": "workspace:*",
+    "@repo/core": "workspace:*",
     "@repo/database": "workspace:*",
     "@repo/ui": "workspace:*",
+    "@tabler/icons-react": "^3.31.0",
     "next": "16.4.6",
+    "next-safe-action": "^8.0.11",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "zod": "catalog:"

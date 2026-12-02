@@ -12,6 +12,7 @@ export const siteConfig = {
   },
   links: {
     email: "contact@royalkalyan.com",
+    whatsapp: "https://wa.me/123",
   },
 } as const;
 

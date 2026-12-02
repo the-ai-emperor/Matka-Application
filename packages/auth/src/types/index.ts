@@ -1,0 +1,29 @@
+export type OtpPurpose = "user_verification" | "password_reset";
+
+export interface AuthUser {
+  readonly id: string;
+  readonly name: string;
+  readonly phone: string;
+  readonly isActive: boolean;
+  readonly isVerified: boolean;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+}
+
+export interface AuthSession {
+  readonly user: AuthUser;
+  readonly token: string;
+}
+
+export type LoginResult =
+  | { readonly status: "authenticated"; readonly session: AuthSession }
+  | { readonly status: "verification_required"; readonly phone: string };
+
+export interface RegisterResult {
+  readonly phone: string;
+  readonly requiresVerification: true;
+}
+
+export type AuthActionResult<T = undefined> =
+  | { readonly ok: true; readonly data: T }
+  | { readonly ok: false; readonly error: string };
