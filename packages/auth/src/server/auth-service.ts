@@ -58,6 +58,7 @@ export async function registerUser(
           name: parsed.name,
           phone: parsed.phone,
           pin: parsed.pin,
+          user_type: "user",
           is_active: true,
           is_verified: false,
         });
@@ -104,7 +105,11 @@ export async function loginWithPin(input: LoginInput): Promise<LoginResult> {
     };
   }
 
-  const token = await signAuthToken({ sub: user.id, phone: user.phone });
+  const token = await signAuthToken({
+    sub: user.id,
+    phone: user.phone,
+    userType: user.user_type,
+  });
   return {
     status: "authenticated",
     session: {
@@ -144,7 +149,11 @@ export async function verifyRegistrationOtp(input: {
     return updated;
   });
 
-  const token = await signAuthToken({ sub: user.id, phone: user.phone });
+  const token = await signAuthToken({
+    sub: user.id,
+    phone: user.phone,
+    userType: user.user_type,
+  });
   return {
     user: toAuthUser(user),
     token,

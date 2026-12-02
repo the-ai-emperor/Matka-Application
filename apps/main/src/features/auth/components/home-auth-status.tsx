@@ -28,29 +28,27 @@ export function HomeAuthStatus() {
   };
 
   return (
-    <main className="flex min-h-screen items-center justify-center p-4">
-      <Card className="w-full max-w-md border-border/70 shadow-lg">
-        <CardHeader>
-          <CardTitle className="font-heading text-xl">
-            Welcome, {user?.name ?? "User"}
-          </CardTitle>
-          <CardDescription>
-            Signed in as {formatDisplayPhone(user?.phone)}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Button
-            type="button"
-            variant="outline"
-            disabled={isExecuting}
-            onClick={handleLogout}
-            className="w-full"
-          >
-            <IconLogout data-icon="inline-start" />
-            <span>Sign Out</span>
-          </Button>
-        </CardContent>
-      </Card>
-    </main>
+    <Card className="w-full border-border/70">
+      <CardHeader>
+        <CardTitle className="font-heading text-lg">
+          {user?.name ?? "User"}
+        </CardTitle>
+        <CardDescription>
+          {formatDisplayPhone(user?.phone)} • {user?.userType ?? "user"}
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <Button
+          type="button"
+          variant="outline"
+          disabled={isExecuting}
+          onClick={handleLogout}
+          className="w-full text-destructive hover:bg-destructive/10 hover:text-destructive"
+        >
+          <IconLogout data-icon="inline-start" />
+          <span>Sign Out</span>
+        </Button>
+      </CardContent>
+    </Card>
   );
 }

@@ -7,6 +7,7 @@ export function toAuthUser(row: AuthRow): AuthUser {
     id: row.id,
     name: row.name,
     phone: row.phone,
+    userType: row.user_type,
     isActive: row.is_active,
     isVerified: row.is_verified,
     createdAt: row.created_at.toISOString(),

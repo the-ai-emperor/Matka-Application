@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { IconLoader2, IconLock, IconPhone } from "@tabler/icons-react";
+import { IconLoader2, IconLock } from "@tabler/icons-react";
 import { Button } from "@repo/ui/components/ui/button";
 import {
   AUTH_CONFIG,
@@ -21,7 +21,9 @@ import { PinInput } from "./pin-input";
 
 export interface LoginFormProps {
   onLogin: (input: LoginInput) => Promise<AuthActionResult<LoginResult>>;
-  onVerifyOtp: (input: VerifyOtpInput) => Promise<AuthActionResult<AuthSession>>;
+  onVerifyOtp: (
+    input: VerifyOtpInput,
+  ) => Promise<AuthActionResult<AuthSession>>;
   onResendOtp: (
     input: ResendOtpInput,
   ) => Promise<AuthActionResult<{ readonly sent: true }>>;
@@ -175,7 +177,6 @@ export function LoginForm({
         >
           <PhoneInput
             label="Mobile Number"
-            icon={<IconPhone className="size-3.5" />}
             value={phoneValue}
             onChange={handlePhoneChange}
             error={errors.phone?.message}
@@ -208,7 +209,10 @@ export function LoginForm({
             className="h-10 w-full font-medium"
           >
             {isLoading ? (
-              <IconLoader2 data-icon="inline-start" className="animate-spin" />
+              <IconLoader2
+                data-icon="inline-start"
+                className="animate-spin"
+              />
             ) : null}
             <span>Sign In</span>
           </Button>

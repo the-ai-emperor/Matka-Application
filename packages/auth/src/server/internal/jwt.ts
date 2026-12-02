@@ -1,10 +1,12 @@
 import "server-only";
 import { SignJWT, jwtVerify } from "jose";
 import { getServerEnvs } from "@repo/config/server";
+import type { UserType } from "../../types";
 
 export interface AuthTokenPayload {
   readonly sub: string;
   readonly phone: string;
+  readonly userType: UserType;
 }
 
 function getJwtSecretBytes(): Uint8Array {
@@ -14,7 +16,7 @@ function getJwtSecretBytes(): Uint8Array {
 export async function signAuthToken(
   payload: AuthTokenPayload,
 ): Promise<string> {
-  return new SignJWT({ phone: payload.phone })
+  return new SignJWT({ phone: payload.phone, userType: payload.userType })
     .setProtectedHeader({ alg: "HS256" })
     .setSubject(payload.sub)
     .setIssuedAt()
@@ -31,13 +33,20 @@ export async function verifyAuthToken(
       algorithms: ["HS256"],
     });
 
-    if (typeof payload.sub !== "string" || typeof payload.phone !== "string") {
+    if (
+      typeof payload.sub !== "string" ||
+      typeof payload.phone !== "string" ||
+      (payload.userType !== "admin" &&
+        payload.userType !== "user" &&
+        payload.userType !== "demo")
+    ) {
       return null;
     }
 
     return {
       sub: payload.sub,
       phone: payload.phone,
+      userType: payload.userType,
     };
   } catch {
     return null;

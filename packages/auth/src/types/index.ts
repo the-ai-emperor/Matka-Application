@@ -1,9 +1,12 @@
 export type OtpPurpose = "user_verification" | "password_reset";
 
+export type UserType = "admin" | "user" | "demo";
+
 export interface AuthUser {
   readonly id: string;
   readonly name: string;
   readonly phone: string;
+  readonly userType: UserType;
   readonly isActive: boolean;
   readonly isVerified: boolean;
   readonly createdAt: string;

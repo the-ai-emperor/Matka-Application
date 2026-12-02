@@ -3,12 +3,7 @@
 import * as React from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import {
-  IconLoader2,
-  IconLock,
-  IconPhone,
-  IconUser,
-} from "@tabler/icons-react";
+import { IconLoader2, IconLock } from "@tabler/icons-react";
 import { Button } from "@repo/ui/components/ui/button";
 import {
   AUTH_CONFIG,
@@ -184,7 +179,6 @@ export function RegisterForm({
 
           <PhoneInput
             label="Mobile Number"
-            icon={<IconPhone className="size-3.5" />}
             value={phoneValue}
             onChange={handlePhoneChange}
             error={errors.phone?.message}

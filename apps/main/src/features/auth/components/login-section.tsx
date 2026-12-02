@@ -31,7 +31,7 @@ export function LoginSection() {
       }
       onSuccess={(session) => {
         setSession(session);
-        router.replace("/");
+        router.replace(session.user.userType === "admin" ? "/admin" : "/");
       }}
     />
   );

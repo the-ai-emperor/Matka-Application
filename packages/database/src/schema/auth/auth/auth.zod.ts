@@ -20,6 +20,7 @@ export const authInsertSchema = createInsertSchema(authTable, {
 })
   .omit({
     id: true,
+    user_type: true,
     is_active: true,
     is_verified: true,
     created_at: true,

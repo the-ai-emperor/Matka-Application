@@ -3,12 +3,7 @@
 import * as React from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import {
-  IconArrowLeft,
-  IconLoader2,
-  IconLock,
-  IconPhone,
-} from "@tabler/icons-react";
+import { IconArrowLeft, IconLoader2, IconLock } from "@tabler/icons-react";
 import { Button } from "@repo/ui/components/ui/button";
 import {
   AUTH_CONFIG,
@@ -164,7 +159,6 @@ export function ForgotPasswordForm({
         >
           <PhoneInput
             label="Mobile Number"
-            icon={<IconPhone className="size-3.5" />}
             value={reqPhoneValue}
             onChange={handleReqPhoneChange}
             error={reqForm.formState.errors.phone?.message}
@@ -176,7 +170,10 @@ export function ForgotPasswordForm({
             className="h-10 w-full font-medium"
           >
             {isLoading ? (
-              <IconLoader2 data-icon="inline-start" className="animate-spin" />
+              <IconLoader2
+                data-icon="inline-start"
+                className="animate-spin"
+              />
             ) : null}
             <span>Send Code</span>
           </Button>
@@ -227,7 +224,10 @@ export function ForgotPasswordForm({
             className="mt-1 h-10 w-full font-medium"
           >
             {isLoading ? (
-              <IconLoader2 data-icon="inline-start" className="animate-spin" />
+              <IconLoader2
+                data-icon="inline-start"
+                className="animate-spin"
+              />
             ) : null}
             <span>Reset PIN</span>
           </Button>

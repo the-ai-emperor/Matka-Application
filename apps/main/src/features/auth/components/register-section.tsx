@@ -33,7 +33,7 @@ export function RegisterSection() {
       }
       onSuccess={(session) => {
         setSession(session);
-        router.replace("/");
+        router.replace(session.user.userType === "admin" ? "/admin" : "/");
       }}
     />
   );
