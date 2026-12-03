@@ -10,8 +10,8 @@ import {
   type RowPinningState,
   type SortingState,
 } from "@tanstack/react-table";
-import { IconBrandWhatsapp, IconExternalLink } from "@tabler/icons-react";
-import { cleanPhoneDigits, formatDisplayPhone } from "@repo/auth/schemas";
+import { IconExternalLink } from "@tabler/icons-react";
+import { PhoneLink } from "@repo/common/components/phone-link";
 import type { AdminReferralItem } from "@repo/referrals/types";
 import {
   AdvanceDataTable,
@@ -129,30 +129,7 @@ export function AdminReferralsTable({
       {
         id: "referrerMobile",
         header: "Referrer Mobile",
-        cell: ({ row }) => {
-          const raw = row.original.referrer.phone || "";
-          const formatted = formatDisplayPhone(raw);
-          const clean10 = cleanPhoneDigits(raw).slice(-10);
-          const valid = clean10.length === 10;
-
-          return (
-            <div className="flex items-center gap-1.5 font-mono text-xs">
-              <span className="text-foreground">{formatted || raw || "—"}</span>
-              {valid ? (
-                <a
-                  href={`https://wa.me/91${clean10}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center rounded p-0.5 text-emerald-500 transition-colors hover:bg-emerald-500/10 hover:text-emerald-400"
-                  title="Chat with Referrer on WhatsApp"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  <IconBrandWhatsapp className="size-3.5" />
-                </a>
-              ) : null}
-            </div>
-          );
-        },
+        cell: ({ row }) => <PhoneLink phone={row.original.referrer.phone} />,
         enableSorting: false,
       },
       {
@@ -180,30 +157,9 @@ export function AdminReferralsTable({
       {
         id: "referredMobile",
         header: "Referred Mobile",
-        cell: ({ row }) => {
-          const raw = row.original.referredUser.phone || "";
-          const formatted = formatDisplayPhone(raw);
-          const clean10 = cleanPhoneDigits(raw).slice(-10);
-          const valid = clean10.length === 10;
-
-          return (
-            <div className="flex items-center gap-1.5 font-mono text-xs">
-              <span className="text-foreground">{formatted || raw || "—"}</span>
-              {valid ? (
-                <a
-                  href={`https://wa.me/91${clean10}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center rounded p-0.5 text-emerald-500 transition-colors hover:bg-emerald-500/10 hover:text-emerald-400"
-                  title="Chat with Referred Player on WhatsApp"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  <IconBrandWhatsapp className="size-3.5" />
-                </a>
-              ) : null}
-            </div>
-          );
-        },
+        cell: ({ row }) => (
+          <PhoneLink phone={row.original.referredUser.phone} />
+        ),
         enableSorting: false,
       },
       {

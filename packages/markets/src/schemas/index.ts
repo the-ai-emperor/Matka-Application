@@ -207,3 +207,109 @@ export const bidsOverviewSchema = z
   .strict();
 
 export type BidsOverviewInput = z.infer<typeof bidsOverviewSchema>;
+
+const isoDateString = z
+  .string()
+  .trim()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, "Invalid date format (YYYY-MM-DD)");
+
+const pannaInput = z
+  .string()
+  .trim()
+  .regex(/^\d{3}$/, "Panna must be 3 digits");
+
+export const previewResultFilterValues = [
+  "all",
+  "win",
+  "lost",
+  "unknown",
+] as const;
+
+export const previewMarketResultSchema = z
+  .object({
+    marketId: z.string().uuid("Invalid market ID"),
+    resultDate: isoDateString,
+    openPanna: pannaInput.nullable().optional(),
+    closePanna: pannaInput.nullable().optional(),
+    filter: z.enum(previewResultFilterValues).optional(),
+    search: z.string().trim().max(100).optional(),
+    page: z.number().int().min(1).optional(),
+    limit: z.number().int().min(1).max(100).optional(),
+  })
+  .strict();
+
+export type PreviewMarketResultInput = z.infer<
+  typeof previewMarketResultSchema
+>;
+
+export const declareMarketResultSchema = z
+  .object({
+    marketId: z.string().uuid("Invalid market ID"),
+    resultDate: isoDateString,
+    declareType: z.enum(["half", "full"]),
+    openPanna: pannaInput,
+    closePanna: pannaInput.nullable().optional(),
+  })
+  .strict();
+
+export type DeclareMarketResultInput = z.infer<
+  typeof declareMarketResultSchema
+>;
+
+export const deleteMarketResultSchema = z
+  .object({
+    resultId: z.string().uuid("Invalid result ID"),
+  })
+  .strict();
+
+export const resultByDateSchema = z
+  .object({
+    resultDate: isoDateString,
+  })
+  .strict();
+
+export const resultForMarketSchema = z
+  .object({
+    marketId: z.string().uuid("Invalid market ID"),
+    resultDate: isoDateString,
+  })
+  .strict();
+
+export const resultIdSchema = z
+  .object({
+    resultId: z.string().uuid("Invalid result ID"),
+  })
+  .strict();
+
+export const resultDetailsSchema = z
+  .object({
+    resultId: z.string().uuid("Invalid result ID"),
+    filter: z.enum(previewResultFilterValues).optional(),
+    search: z.string().trim().max(100).optional(),
+    page: z.number().int().min(1).optional(),
+    limit: z.number().int().min(1).max(100).optional(),
+  })
+  .strict();
+
+export type ResultDetailsInput = z.infer<typeof resultDetailsSchema>;
+
+export const marketChartResultsSchema = z
+  .object({
+    marketId: z.string().uuid("Invalid market ID"),
+    days: z.number().int().min(1).max(365).optional(),
+  })
+  .strict();
+
+export type MarketChartResultsInput = z.infer<typeof marketChartResultsSchema>;
+
+export const marketDashboardSummarySchema = z
+  .object({
+    marketId: z.string().uuid("Invalid market ID"),
+    dateFrom: isoDateString.optional(),
+    dateTo: isoDateString.optional(),
+  })
+  .strict();
+
+export type MarketDashboardSummaryInput = z.infer<
+  typeof marketDashboardSummarySchema
+>;

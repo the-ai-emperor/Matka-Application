@@ -13,6 +13,7 @@ export {
   createGameRateByAdmin,
   updateGameRateByAdmin,
   deleteGameRateByAdmin,
+  getMarketDashboardSummaryForAdmin,
 } from "./markets-service";
 
 export {
@@ -29,3 +30,15 @@ export {
   updateBetByAdmin,
   deleteBetByAdmin,
 } from "./bets-service";
+
+export {
+  getResultsByDate,
+  getResultForMarket,
+  getResultById,
+  getResultsListDateSummary,
+  getMarketChartResults,
+  previewMarketResult,
+  getResultDetailsForAdmin,
+  declareMarketResult,
+  deleteMarketResult,
+} from "./results-service";

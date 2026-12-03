@@ -1,6 +1,18 @@
 import type { GameType } from "../types";
 
 export const DOMAIN_DIGIT_ORDER = [1, 2, 3, 4, 5, 6, 7, 8, 9, 0] as const;
+export const DOMAIN_RANK: Record<string, number> = {
+  "1": 0,
+  "2": 1,
+  "3": 2,
+  "4": 3,
+  "5": 4,
+  "6": 5,
+  "7": 6,
+  "8": 7,
+  "9": 8,
+  "0": 9,
+};
 export const DOMAIN_DIGIT_STRINGS = [
   "1",
   "2",
@@ -121,6 +133,20 @@ export const ALL_SINGLE_PANNAS: readonly string[] = GENERATED_PANNAS.single;
 export const ALL_DOUBLE_PANNAS: readonly string[] = GENERATED_PANNAS.double;
 export const ALL_TRIPLE_PANNAS: readonly string[] = GENERATED_PANNAS.triple;
 export const ALL_220_PANNAS: readonly string[] = GENERATED_PANNAS.all;
+
+const VALID_PANNA_SET: ReadonlySet<string> = new Set(ALL_220_PANNAS);
+
+export function canonicalizePanna(raw: string): string {
+  if (!/^[0-9]{3}$/.test(raw)) return raw;
+  return raw
+    .split("")
+    .sort((a, b) => (DOMAIN_RANK[a] ?? 0) - (DOMAIN_RANK[b] ?? 0))
+    .join("");
+}
+
+export function isCanonicalPanna(raw: string): boolean {
+  return VALID_PANNA_SET.has(raw);
+}
 
 export function getPannasByAnk(
   pannas: readonly string[],

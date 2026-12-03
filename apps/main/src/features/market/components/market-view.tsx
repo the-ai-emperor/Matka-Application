@@ -91,7 +91,13 @@ export function MarketView({
   }
 
   const now = new Date(nowMs);
-  const computed = computeMarketStatus(market, initialData.holidays, null, now);
+  const todayResult = initialData.resultsMap?.[market.id] ?? null;
+  const computed = computeMarketStatus(
+    market,
+    initialData.holidays,
+    todayResult,
+    now,
+  );
   const running = isMarketRunning(computed.status);
 
   if (!running) {
@@ -131,6 +137,7 @@ export function MarketView({
     market,
     initialData.holidays,
     now,
+    todayResult,
   );
 
   if (isPreOpenOnlyGame(normalizedGame) && computed.status === "opened") {

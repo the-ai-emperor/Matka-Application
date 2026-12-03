@@ -8,6 +8,7 @@ import {
   marketHolidaysTable,
   type MarketHolidayRow,
 } from "@repo/database/schema/markets/market_holidays/market_holidays.table";
+import { marketResultsTable } from "@repo/database/schema/markets/market_results/market_results.table";
 import {
   marketsTable,
   type MarketRow,
@@ -17,9 +18,12 @@ import type {
   GameRate,
   Market,
   MarketHoliday,
+  MarketResult,
   UserMarketsData,
 } from "../types";
 import { getGameName } from "../utils/game-rates";
+import { getCurrentIstTimeInfo } from "../utils/market-status";
+import { mapMarketResultRow } from "./results-service";
 
 export type { UserMarketsData };
 
@@ -77,7 +81,9 @@ function mapUserGameRateRow(
 }
 
 export async function getUserMarketsData(): Promise<UserMarketsData> {
-  const [marketRows, holidayRows, rateRows] = await Promise.all([
+  const { dateStr: todayIst } = getCurrentIstTimeInfo();
+
+  const [marketRows, holidayRows, rateRows, resultRows] = await Promise.all([
     db
       .select()
       .from(marketsTable)
@@ -93,15 +99,24 @@ export async function getUserMarketsData(): Promise<UserMarketsData> {
           eq(gameRatesTable.is_active, true),
         ),
       ),
+    db
+      .select()
+      .from(marketResultsTable)
+      .where(eq(marketResultsTable.result_date, todayIst)),
   ]);
 
   const markets = marketRows.map(mapUserMarketRow);
   const marketNameMap = new Map(markets.map((m) => [m.id, m.name]));
+  const resultsMap: Record<string, MarketResult> = {};
+  for (const r of resultRows) {
+    resultsMap[r.market_id] = mapMarketResultRow(r);
+  }
 
   return {
     markets,
     holidays: holidayRows.map(mapUserHolidayRow),
     rates: rateRows.map((row) => mapUserGameRateRow(row, marketNameMap)),
+    resultsMap,
     fetchedAt: Date.now(),
   };
 }

@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import {
   IconAlertCircle,
   IconArrowLeft,
-  IconBrandWhatsapp,
   IconCalendar,
   IconCheck,
   IconClock,
@@ -19,7 +18,7 @@ import {
   IconX,
 } from "@tabler/icons-react";
 import { useAction } from "next-safe-action/hooks";
-import { formatDisplayPhone } from "@repo/auth/schemas";
+import { PhoneLink } from "@repo/common/components/phone-link";
 import type {
   Transaction,
   TransactionKind,
@@ -151,8 +150,6 @@ export function TransactionDetailView({
     router.replace("/admin/transactions");
   };
 
-  const clean10 = (tx?.user?.phone || "").replace(/\D/g, "").slice(-10);
-
   const titleColor =
     tx?.status === "success"
       ? "text-emerald-600 dark:text-emerald-400"
@@ -235,41 +232,59 @@ export function TransactionDetailView({
         <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-2">
           {/* Box 1: Transaction & User Info + Edit Controls */}
           <Card className="flex min-w-0 flex-col justify-between border-border/80 shadow-xs">
-            <CardHeader className="border-b border-border/40 pb-3">
+            <CardHeader className="border-b border-border/40 pb-2.5">
               <CardTitle className="text-xs font-bold tracking-wider text-muted-foreground uppercase">
                 Transaction Details
               </CardTitle>
             </CardHeader>
 
-            <CardContent className="flex flex-1 flex-col justify-between gap-4 pt-3.5 text-xs">
-              <div className="space-y-4">
-                <div className="min-w-0">
-                  <span className="block text-[11px] font-semibold text-muted-foreground uppercase">
-                    Transaction ID
-                  </span>
-                  <div className="mt-1 flex min-w-0 items-center gap-2">
-                    <code className="min-w-0 flex-1 truncate rounded-md bg-muted px-2 py-1 font-mono text-xs font-semibold text-foreground">
-                      {tx.id}
-                    </code>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="icon-xs"
-                      onClick={handleCopyId}
-                      className="shrink-0 border border-border"
-                      title="Copy Transaction ID"
-                    >
-                      {copied ? (
-                        <IconCheck className="size-3.5 text-emerald-500" />
+            <CardContent className="flex flex-1 flex-col justify-between gap-3 pt-3 text-xs">
+              <div className="space-y-3">
+                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                  <div className="min-w-0">
+                    <span className="block text-[11px] font-semibold text-muted-foreground uppercase">
+                      Transaction ID
+                    </span>
+                    <div className="mt-1 flex min-w-0 items-center gap-1.5">
+                      <code className="min-w-0 flex-1 truncate rounded-md bg-muted px-2 py-1 font-mono text-xs font-semibold text-foreground">
+                        {tx.id}
+                      </code>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="icon-xs"
+                        onClick={handleCopyId}
+                        className="shrink-0 border border-border"
+                        title="Copy Transaction ID"
+                      >
+                        {copied ? (
+                          <IconCheck className="size-3.5 text-emerald-500" />
+                        ) : (
+                          <IconCopy className="size-3.5" />
+                        )}
+                      </Button>
+                    </div>
+                  </div>
+
+                  <div className="min-w-0">
+                    <span className="block text-[11px] font-semibold text-muted-foreground uppercase">
+                      Reference ID
+                    </span>
+                    <div className="mt-1">
+                      {tx.refId ? (
+                        <code className="block truncate rounded bg-muted px-2 py-1 font-mono text-xs font-semibold text-foreground">
+                          {tx.refId}
+                        </code>
                       ) : (
-                        <IconCopy className="size-3.5" />
+                        <span className="font-mono text-xs text-muted-foreground">
+                          —
+                        </span>
                       )}
-                    </Button>
+                    </div>
                   </div>
                 </div>
 
-                {/* User Info in First Box Only: Clickable Name & WhatsApp Before Phone */}
-                <div className="grid grid-cols-1 gap-3 border-t border-border/40 pt-3 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-2.5 border-t border-border/40 pt-2.5 sm:grid-cols-2">
                   <div className="min-w-0">
                     <span className="block text-[11px] font-semibold text-muted-foreground uppercase">
                       User
@@ -293,28 +308,16 @@ export function TransactionDetailView({
                       <IconPhone className="size-3 text-primary" /> Mobile /
                       Phone
                     </span>
-                    <div className="mt-1 flex items-center gap-1.5">
-                      {clean10.length === 10 ? (
-                        <a
-                          href={`https://wa.me/91${clean10}`}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-flex items-center rounded p-1 text-emerald-500 transition-colors hover:bg-emerald-500/10 hover:text-emerald-400"
-                          title="Open WhatsApp"
-                        >
-                          <IconBrandWhatsapp className="size-3.5" />
-                        </a>
-                      ) : null}
-                      <span className="font-mono font-bold text-foreground">
-                        {tx.user?.phone
-                          ? formatDisplayPhone(tx.user.phone)
-                          : "-"}
-                      </span>
+                    <div className="mt-1">
+                      <PhoneLink
+                        phone={tx.user?.phone}
+                        textClassName="font-bold"
+                      />
                     </div>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 gap-3 border-t border-border/40 pt-3 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-2.5 border-t border-border/40 pt-2.5 sm:grid-cols-2">
                   <div>
                     <span className="block text-[11px] font-semibold text-muted-foreground uppercase">
                       Amount
@@ -334,7 +337,7 @@ export function TransactionDetailView({
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 gap-3 border-t border-border/40 pt-3 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-2.5 border-t border-border/40 pt-2.5 sm:grid-cols-2">
                   <div>
                     <span className="block text-[11px] font-semibold text-muted-foreground uppercase">
                       Status
@@ -359,34 +362,25 @@ export function TransactionDetailView({
                   </div>
                 </div>
 
-                <div className="border-t border-border/40 pt-3">
-                  <span className="block text-[11px] font-semibold text-muted-foreground uppercase">
-                    User Note
-                  </span>
-                  <p className="mt-1 rounded-md border border-border/50 bg-muted/40 p-2 text-foreground select-all">
-                    {tx.note || "—"}
-                  </p>
-                </div>
-
-                <div className="border-t border-border/40 pt-3">
-                  <span className="block text-[11px] font-semibold text-muted-foreground uppercase">
-                    System Note
-                  </span>
-                  <p className="mt-1 rounded-md border border-border/50 bg-muted/40 p-2 font-mono text-[11px] text-foreground">
-                    {tx.systemNote || "—"}
-                  </p>
-                </div>
-
-                {tx.refId ? (
-                  <div className="border-t border-border/40 pt-3">
+                <div className="grid grid-cols-1 gap-2.5 border-t border-border/40 pt-2.5 sm:grid-cols-2">
+                  <div>
                     <span className="block text-[11px] font-semibold text-muted-foreground uppercase">
-                      Reference ID
+                      User Note
                     </span>
-                    <code className="mt-1 inline-block rounded bg-muted px-2 py-0.5 font-mono text-xs font-semibold text-foreground">
-                      {tx.refId}
-                    </code>
+                    <p className="mt-1 rounded-md border border-border/50 bg-muted/40 p-2 text-foreground select-all">
+                      {tx.note || "—"}
+                    </p>
                   </div>
-                ) : null}
+
+                  <div>
+                    <span className="block text-[11px] font-semibold text-muted-foreground uppercase">
+                      System Note
+                    </span>
+                    <p className="mt-1 rounded-md border border-border/50 bg-muted/40 p-2 font-mono text-[11px] text-foreground">
+                      {tx.systemNote || "—"}
+                    </p>
+                  </div>
+                </div>
               </div>
 
               <div className="flex flex-wrap items-center gap-2 border-t border-border/40 pt-3">

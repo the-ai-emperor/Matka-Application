@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { siteConfig } from "@repo/config";
 import {
   getAdminBidsOverview,
-  getBetByIdForAdmin,
   listBetsForAdmin,
   listMarkets,
 } from "@repo/markets/server";
 import { getTodayIstDateString } from "@repo/transactions/utils";
-import { AdminBidDetailView } from "@/features/admin/bids/components/admin-bid-detail-view";
 import { AdminBidsView } from "@/features/admin/bids/components/admin-bids-view";
 import { getCurrentAuth } from "@/lib/auth.server";
 
@@ -32,15 +31,7 @@ export default async function AdminBidsPage({
   const isAdmin = session?.user.userType === "admin";
 
   if (id) {
-    const initialBet = isAdmin
-      ? await getBetByIdForAdmin(session.user, id)
-      : null;
-    return (
-      <AdminBidDetailView
-        bidId={id}
-        initialBet={initialBet}
-      />
-    );
+    redirect(`/admin/bids/${encodeURIComponent(id)}`);
   }
 
   const today = getTodayIstDateString();

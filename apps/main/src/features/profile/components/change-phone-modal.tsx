@@ -5,9 +5,9 @@ import { useAction } from "next-safe-action/hooks";
 import { IconCheck, IconPhone } from "@tabler/icons-react";
 import {
   AUTH_CONFIG,
-  formatDisplayPhone,
   PHONE_REGEX,
 } from "@repo/auth/schemas";
+import { PhoneLink } from "@repo/common/components/phone-link";
 import { useAuthStore } from "@repo/auth/stores/auth-store";
 import { Button } from "@repo/ui/components/ui/button";
 import {
@@ -111,9 +111,10 @@ export function ChangePhoneModal({
             <span className="block text-[11px] text-muted-foreground">
               Current Mobile:
             </span>
-            <span className="font-mono font-medium text-foreground">
-              {formatDisplayPhone(currentPhone)}
-            </span>
+            <PhoneLink
+              phone={currentPhone}
+              textClassName="font-medium"
+            />
           </div>
 
           <div className="space-y-1.5">

@@ -1,4 +1,9 @@
-import type { GameType, Market, MarketHoliday } from "../types";
+import type {
+  GameType,
+  Market,
+  MarketHoliday,
+  MarketResultSummary,
+} from "../types";
 import { computeMarketStatus } from "./market-status";
 
 export type BetSession = "open" | "close";
@@ -27,8 +32,9 @@ export function getSessionAvailability(
   market: Market,
   holidays: readonly MarketHoliday[] = [],
   now: Date = new Date(),
+  result?: MarketResultSummary | null,
 ): SessionAvailability {
-  const computed = computeMarketStatus(market, [...holidays], null, now);
+  const computed = computeMarketStatus(market, [...holidays], result ?? null, now);
 
   if (!market.isActive || computed.status === "inactive") {
     return {

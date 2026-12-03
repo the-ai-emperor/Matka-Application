@@ -90,7 +90,7 @@ export function HomeQuickActions({
       >
         <Link
           href="/more/support"
-          className="group relative flex cursor-pointer flex-row items-center justify-start gap-2 overflow-hidden rounded-xl border-2 border-border bg-gradient-to-r from-emerald-500/10 via-card to-card p-2 text-left shadow-2xs transition-all hover:border-emerald-500/60 hover:shadow-xs active:scale-95 sm:gap-2.5 sm:p-2.5"
+          className="group relative flex cursor-pointer flex-col items-center justify-start gap-2 overflow-hidden rounded-xl border-2 border-border bg-gradient-to-r from-emerald-500/10 via-card to-card p-2 text-left shadow-2xs transition-all hover:border-emerald-500/60 hover:shadow-xs active:scale-95 sm:flex-row sm:gap-2.5 sm:p-2.5"
           title="24/7 WhatsApp Support"
         >
           <div className="flex size-7 shrink-0 items-center justify-center rounded-lg border border-emerald-500/30 bg-emerald-500/15 text-emerald-600 transition-transform group-hover:scale-105 sm:size-8 dark:text-emerald-400">
@@ -98,7 +98,7 @@ export function HomeQuickActions({
           </div>
           <div className="min-w-0">
             <p className="truncate text-[11px] leading-tight font-bold text-foreground sm:text-xs">
-              Contact Support &amp; Help
+              Contact
             </p>
           </div>
         </Link>
@@ -136,21 +136,7 @@ export function HomeQuickActions({
               </div>
               <div className="min-w-0">
                 <p className="truncate text-[11px] leading-tight font-bold text-foreground sm:text-xs">
-                  Deposit
-                </p>
-                <p
-                  className={cn(
-                    "mt-0.5 block truncate text-[9px] leading-tight font-semibold sm:text-[10px]",
-                    user && isLowBalance
-                      ? "font-bold text-rose-500 dark:text-rose-400"
-                      : "text-emerald-600 dark:text-emerald-400",
-                  )}
-                >
-                  {!isWalletActive
-                    ? "Frozen"
-                    : user && isLowBalance
-                      ? "Low Balance"
-                      : "Add Funds"}
+                  Add funds
                 </p>
               </div>
             </button>

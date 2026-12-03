@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { siteConfig } from "@repo/config";
-import { listTransactionsForAdmin } from "@repo/transactions/server";
+import {
+  getTransactionStatsForAdmin,
+  listTransactionsForAdmin,
+} from "@repo/transactions/server";
 import { getTodayIstDateString } from "@repo/transactions/utils";
 import { TransactionsMainOverview } from "@/features/admin/transactions/components/transactions-main-overview";
 import { getCurrentAuth } from "@/lib/auth.server";
@@ -29,14 +32,25 @@ export default async function AdminTransactionsPage({
   const isAdmin = session?.user.userType === "admin";
   const today = getTodayIstDateString();
 
-  const initialList = isAdmin
-    ? await listTransactionsForAdmin(session.user, {
-        dateFrom: today,
-        dateTo: today,
-        page: 1,
-        limit: 25,
-      })
-    : null;
+  const [initialList, initialStats] = isAdmin
+    ? await Promise.all([
+        listTransactionsForAdmin(session.user, {
+          dateFrom: today,
+          dateTo: today,
+          page: 1,
+          limit: 25,
+        }),
+        getTransactionStatsForAdmin(session.user, {
+          dateFrom: today,
+          dateTo: today,
+        }),
+      ])
+    : [null, null];
 
-  return <TransactionsMainOverview initialList={initialList} />;
+  return (
+    <TransactionsMainOverview
+      initialList={initialList}
+      initialStats={initialStats}
+    />
+  );
 }

@@ -12,9 +12,9 @@ import {
   type SortingState,
   type VisibilityState,
 } from "@tanstack/react-table";
-import { IconBrandWhatsapp, IconExternalLink } from "@tabler/icons-react";
-import { formatDisplayPhone } from "@repo/auth/schemas";
+import { IconExternalLink } from "@tabler/icons-react";
 import type { AuthUser } from "@repo/auth/types";
+import { PhoneLink } from "@repo/common/components/phone-link";
 import { formatRupees } from "@repo/transactions/utils";
 import {
   AdvanceDataTable,
@@ -141,28 +141,7 @@ export function UsersTable({
             title="Mobile Number"
           />
         ),
-        cell: ({ row }) => {
-          const clean10 = row.original.phone.replace(/\D/g, "").slice(-10);
-          return (
-            <div className="flex items-center gap-1.5">
-              {clean10.length === 10 ? (
-                <a
-                  href={`https://wa.me/91${clean10}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center rounded p-1 text-emerald-500 transition-colors hover:bg-emerald-500/10 hover:text-emerald-400"
-                  title="Open WhatsApp"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  <IconBrandWhatsapp className="size-3.5" />
-                </a>
-              ) : null}
-              <span className="font-mono text-xs text-foreground">
-                {formatDisplayPhone(row.original.phone)}
-              </span>
-            </div>
-          );
-        },
+        cell: ({ row }) => <PhoneLink phone={row.original.phone} />,
         enableSorting: false,
         size: 180,
       },

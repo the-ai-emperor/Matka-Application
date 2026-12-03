@@ -14,7 +14,7 @@ import {
   IconUser,
   IconX,
 } from "@tabler/icons-react";
-import { formatDisplayPhone } from "@repo/auth/schemas";
+import { PhoneLink } from "@repo/common/components/phone-link";
 import { useAuthStore } from "@repo/auth/stores/auth-store";
 import { siteConfig } from "@repo/config";
 import logo from "@repo/config/logo.png";
@@ -127,9 +127,10 @@ export function AppSidebar({
                   <IconUser className="size-4" />
                 </div>
                 <div className="min-w-0 truncate">
-                  <p className="truncate text-xs font-bold text-foreground">
-                    {formatDisplayPhone(user.phone)}
-                  </p>
+                  <PhoneLink
+                    phone={user.phone}
+                    textClassName="text-xs font-bold"
+                  />
                 </div>
               </div>
               {isActive ? (

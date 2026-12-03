@@ -29,6 +29,7 @@ import { adjustUserWalletFundsAction } from "@/features/admin/transactions/actio
 import { AdminWalletFundsModal } from "@/features/admin/transactions/components/transaction-modals";
 import { TransactionsView } from "@/features/admin/transactions/components/transactions-view";
 import { getUserDetailsAction } from "../actions/admin-users.actions";
+import { UserBetsTab } from "./user-bets-tab";
 import {
   ChangeUserPinDialog,
   ChangeUserStatusDialog,
@@ -246,16 +247,7 @@ export function UserDetailsView({ userId }: { userId: string }) {
         />
       ) : null}
 
-      {activeTab === "bids" ? (
-        <Card className="border-border/80 shadow-xs">
-          <CardHeader>
-            <CardTitle className="text-sm font-bold">Bids</CardTitle>
-            <CardDescription>
-              User bids list will be added once the Bids module is built.
-            </CardDescription>
-          </CardHeader>
-        </Card>
-      ) : null}
+      {activeTab === "bids" ? <UserBetsTab userId={user.id} /> : null}
 
       {activeTab === "payments" ? (
         <TransactionsView

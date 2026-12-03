@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { siteConfig } from "@repo/config";
-import { listMarkets } from "@repo/markets/server";
+import { getMarketChartResults, listMarkets } from "@repo/markets/server";
 import { ChartsView } from "@/features/market/components/charts-view";
 
 export const dynamic = "force-dynamic";
@@ -15,12 +15,23 @@ interface ChartsPageProps {
 }
 
 export default async function ChartsPage({ searchParams }: ChartsPageProps) {
-  const [{ id }, markets] = await Promise.all([searchParams, listMarkets()]);
+  const { id } = await searchParams;
+
+  const [markets, chartData] = await Promise.all([
+    listMarkets(),
+    id
+      ? getMarketChartResults({ marketId: id, days: 365 }).catch(() => ({
+          market: null,
+          results: [],
+        }))
+      : Promise.resolve(null),
+  ]);
 
   return (
     <ChartsView
       markets={markets}
       selectedMarketId={id}
+      selectedMarketResults={chartData?.results ?? []}
     />
   );
 }

@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useAction } from "next-safe-action/hooks";
 import { IconLogout } from "@tabler/icons-react";
-import { formatDisplayPhone } from "@repo/auth/schemas";
+import { PhoneLink } from "@repo/common/components/phone-link";
 import { useAuthStore } from "@repo/auth/stores/auth-store";
 import { Button } from "@repo/ui/components/ui/button";
 import {
@@ -33,8 +33,9 @@ export function HomeAuthStatus() {
         <CardTitle className="font-heading text-lg">
           {user?.name ?? "User"}
         </CardTitle>
-        <CardDescription>
-          {formatDisplayPhone(user?.phone)} • {user?.userType ?? "user"}
+        <CardDescription className="flex flex-wrap items-center gap-1.5">
+          <PhoneLink phone={user?.phone} />
+          <span>• {user?.userType ?? "user"}</span>
         </CardDescription>
       </CardHeader>
       <CardContent>

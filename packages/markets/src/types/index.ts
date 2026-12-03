@@ -59,15 +59,37 @@ export interface MarketComputedStatus {
 }
 
 export interface MarketResultSummary {
+  id?: string;
   halfResultAt?: string | null;
   fullResultAt?: string | null;
   openPanna?: string | null;
   closePanna?: string | null;
+  openDigit?: string | null;
+  closeDigit?: string | null;
+  jodi?: string | null;
+}
+
+export type ResultStatus = "pending" | "half" | "full";
+
+export interface MarketResult {
+  id: string;
+  marketId: string;
+  resultDate: string;
+  openPanna: string | null;
+  closePanna: string | null;
+  openDigit: string | null;
+  closeDigit: string | null;
+  jodi: string | null;
+  halfResultAt: string | null;
+  fullResultAt: string | null;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface AdminMarketsData {
   markets: Market[];
   holidays: MarketHoliday[];
+  resultsMap?: Record<string, MarketResult>;
 }
 
 export interface GameRate {
@@ -102,6 +124,7 @@ export interface UserMarketsData {
   markets: Market[];
   holidays: MarketHoliday[];
   rates: GameRate[];
+  resultsMap: Record<string, MarketResult>;
   fetchedAt: number;
 }
 
@@ -142,6 +165,7 @@ export interface BetMarketSummary {
 export interface MarketBetWithDetails extends MarketBet {
   user: BetUserSummary | null;
   market: BetMarketSummary | null;
+  result?: MarketResultSummary | null;
 }
 
 export interface BetStats {
@@ -179,4 +203,112 @@ export interface PlaceBetsResult {
   totalAmount: number;
   totalPotentialPayout: number;
   newBalance: number;
+}
+
+export type PreviewResultFilter = "all" | "win" | "lost" | "unknown";
+export type PreviewSimulatedStatus = "win" | "lost" | "unknown";
+
+export interface PreviewResultStats {
+  totalBetsCount: number;
+  totalInflow: number;
+  totalPayout: number;
+  winningBetsCount: number;
+  losingBetsCount: number;
+  pendingBetsCount: number;
+  affectedUsersCount: number;
+}
+
+export interface PreviewEvaluatedBet {
+  id: string;
+  authId: string;
+  userName: string;
+  userPhone: string;
+  gameType: GameType;
+  gameName: string;
+  session: BetSession | null;
+  primaryOption: string;
+  secondaryOption: string | null;
+  amount: number;
+  potentialPayout: number;
+  winStatus: WinningStatus;
+  winAmount: number;
+  simulatedStatus: PreviewSimulatedStatus;
+  betDate: string;
+  createdAt: string;
+}
+
+export interface PreviewResultResponse {
+  stats: PreviewResultStats;
+  bets: PreviewEvaluatedBet[];
+  totalFiltered: number;
+}
+
+export type DeclareResultType = "half" | "full";
+
+export interface DeclareResultResponse {
+  result: MarketResult;
+  winningBetsCount: number;
+  losingBetsCount: number;
+  totalPayout: number;
+  creditedUsersCount: number;
+}
+
+export interface DeleteResultResponse {
+  deletedResultId: string;
+  revertedBetsCount: number;
+  revertedTransactionsCount: number;
+  deductedUsersCount: number;
+}
+
+export interface ResultDetailsStats {
+  totalBetsCount: number;
+  totalInflow: number;
+  totalPayout: number;
+  winningBetsCount: number;
+  losingBetsCount: number;
+  pendingBetsCount: number;
+  affectedUsersCount: number;
+}
+
+export interface ResultDetailsResponse {
+  result: MarketResult;
+  market: Market;
+  stats: ResultDetailsStats;
+  bets: PreviewEvaluatedBet[];
+  totalFiltered: number;
+}
+
+export interface MarketDailyStatItem {
+  inflow: number;
+  payout: number;
+  betsCount: number;
+  usersCount: number;
+}
+
+export interface ResultsListDateSummary {
+  results: MarketResult[];
+  totalBets: number;
+  totalInflow: number;
+  totalPayout: number;
+  uniqueUsers: number;
+  statsMap: Record<string, MarketDailyStatItem>;
+}
+
+export interface MarketDashboardKPIs {
+  totalBets: number;
+  totalInflow: number;
+  totalPayout: number;
+  netProfit: number;
+  wonCount: number;
+  lostCount: number;
+  pendingCount: number;
+}
+
+export interface MarketDashboardSummary {
+  market: Market;
+  holidays: MarketHoliday[];
+  allMarkets: Market[];
+  rates: GameRate[];
+  todayResult: MarketResult | null;
+  kpis: MarketDashboardKPIs;
 }

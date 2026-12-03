@@ -4,6 +4,7 @@ import { walletErrors } from "./schema/auth/wallet/wallet.errors";
 import { gameRatesErrors } from "./schema/markets/game_rates/game_rates.errors";
 import { marketBetsErrors } from "./schema/markets/market_bets/market_bets.errors";
 import { marketHolidaysErrors } from "./schema/markets/market_holidays/market_holidays.errors";
+import { marketResultsErrors } from "./schema/markets/market_results/market_results.errors";
 import { marketsErrors } from "./schema/markets/markets/markets.errors";
 import { referralsErrors } from "./schema/referrals/referrals/referrals.errors";
 import { userReferralCodesErrors } from "./schema/referrals/user_referral_codes/user_referral_codes.errors";
@@ -70,6 +71,7 @@ export const dbErrors = composeDbErrors([
   marketHolidaysErrors,
   gameRatesErrors,
   marketBetsErrors,
+  marketResultsErrors,
   transactionsErrors,
   payoutMethodsErrors,
 ]);

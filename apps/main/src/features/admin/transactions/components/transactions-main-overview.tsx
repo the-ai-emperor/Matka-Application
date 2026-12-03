@@ -2,7 +2,11 @@
 
 import * as React from "react";
 import { IconRefresh } from "@tabler/icons-react";
-import type { ListTransactionsResult } from "@repo/transactions/types";
+import { useAction } from "next-safe-action/hooks";
+import type {
+  ListTransactionsResult,
+  TransactionStats,
+} from "@repo/transactions/types";
 import { Button } from "@repo/ui/components/ui/button";
 import { cn } from "@repo/ui/lib/utils";
 import {
@@ -10,24 +14,67 @@ import {
   getTodayDateRange,
   type DateRange,
 } from "@/features/transactions/components/date-range-picker";
+import { getTransactionStatsAction } from "../actions/admin-transactions.actions";
 import { TransactionsKpiGrid } from "./transactions-kpi-grid";
 import { TransactionsView } from "./transactions-view";
 
 export interface TransactionsMainOverviewProps {
   initialList: ListTransactionsResult | null;
+  initialStats: TransactionStats | null;
 }
 
 export function TransactionsMainOverview({
   initialList,
+  initialStats,
 }: TransactionsMainOverviewProps) {
   const [activeTab, setActiveTab] = React.useState<"overview" | "list">("list");
   const [dateRange, setDateRange] =
     React.useState<DateRange>(getTodayDateRange);
+  const [stats, setStats] = React.useState<TransactionStats | null>(
+    initialStats,
+  );
   const [refreshSignal, setRefreshSignal] = React.useState(0);
 
+  const { executeAsync: executeStats, isExecuting: isStatsLoading } =
+    useAction(getTransactionStatsAction);
+
+  const loadStats = React.useCallback(async () => {
+    const res = await executeStats({
+      dateFrom: dateRange.from,
+      dateTo: dateRange.to,
+    });
+    if (res?.data) {
+      setStats(res.data);
+    }
+  }, [executeStats, dateRange.from, dateRange.to]);
+
+  const initialKeyRef = React.useRef<string | null>(
+    initialStats
+      ? JSON.stringify({
+          from: dateRange.from ?? null,
+          to: dateRange.to ?? null,
+        })
+      : null,
+  );
+
+  React.useEffect(() => {
+    const key = JSON.stringify({
+      from: dateRange.from ?? null,
+      to: dateRange.to ?? null,
+    });
+    if (initialKeyRef.current === key) {
+      return;
+    }
+    initialKeyRef.current = key;
+    void loadStats();
+  }, [dateRange.from, dateRange.to, loadStats]);
+
   const handleRefresh = () => {
-    if (activeTab === "list") {
+    if (activeTab === "overview") {
+      void loadStats();
+    } else {
       setRefreshSignal((prev) => prev + 1);
+      void loadStats();
     }
   };
 
@@ -78,6 +125,7 @@ export function TransactionsMainOverview({
             variant="outline"
             size="sm"
             onClick={handleRefresh}
+            disabled={isStatsLoading}
             className="h-8 shrink-0 cursor-pointer gap-1.5 border border-border/70 px-2.5 text-xs font-semibold shadow-2xs"
             title={
               activeTab === "overview"
@@ -85,7 +133,12 @@ export function TransactionsMainOverview({
                 : "Refresh Transactions"
             }
           >
-            <IconRefresh className="size-3.5" />
+            <IconRefresh
+              className={cn(
+                "size-3.5",
+                isStatsLoading && "animate-spin text-primary",
+              )}
+            />
             <span>Refresh</span>
           </Button>
         </div>
@@ -93,7 +146,7 @@ export function TransactionsMainOverview({
 
       {activeTab === "overview" ? (
         <div className="space-y-4">
-          <TransactionsKpiGrid />
+          <TransactionsKpiGrid stats={stats} isLoading={isStatsLoading} />
         </div>
       ) : (
         <TransactionsView

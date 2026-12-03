@@ -12,12 +12,11 @@ import {
   type VisibilityState,
 } from "@tanstack/react-table";
 import {
-  IconBrandWhatsapp,
   IconEdit,
   IconExternalLink,
   IconTrash,
 } from "@tabler/icons-react";
-import { formatDisplayPhone } from "@repo/auth/schemas";
+import { PhoneLink } from "@repo/common/components/phone-link";
 import type { Transaction } from "@repo/transactions/types";
 import { formatRupees, isCreditTransaction } from "@repo/transactions/utils";
 import {
@@ -187,34 +186,7 @@ export function TransactionsTable({
               title="Mobile Number"
             />
           ),
-          cell: ({ row }) => {
-            const raw = row.original.user?.phone || "";
-            const formatted = formatDisplayPhone(raw);
-            const clean10 = raw.replace(/\D/g, "").slice(-10);
-            const valid = /^[0-9]{10}$/.test(clean10);
-
-            if (!valid) {
-              return (
-                <span className="font-mono text-xs text-muted-foreground">
-                  {formatted || raw || "—"}
-                </span>
-              );
-            }
-
-            return (
-              <a
-                href={`https://wa.me/91${clean10}`}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1.5 font-mono text-xs whitespace-nowrap text-foreground transition-colors hover:text-emerald-500 hover:underline"
-                title="Open WhatsApp Chat"
-                onClick={(e) => e.stopPropagation()}
-              >
-                <span>{formatted || raw}</span>
-                <IconBrandWhatsapp className="size-3.5 shrink-0 text-emerald-500" />
-              </a>
-            );
-          },
+          cell: ({ row }) => <PhoneLink phone={row.original.user?.phone} />,
           enableSorting: false,
         },
       );

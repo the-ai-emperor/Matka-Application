@@ -13,6 +13,8 @@ import {
   IconTrophy,
   type Icon as TablerIcon,
 } from "@tabler/icons-react";
+import type { TransactionStats } from "@repo/transactions/types";
+import { formatRupees } from "@repo/transactions/utils";
 import { cn } from "@repo/ui/lib/utils";
 
 type StatBoxColor =
@@ -142,9 +144,32 @@ function TransactionStatCompactCard({
   );
 }
 
-export function TransactionsKpiGrid() {
+export interface TransactionsKpiGridProps {
+  stats?: TransactionStats | null;
+  isLoading?: boolean;
+}
+
+export function TransactionsKpiGrid({
+  stats,
+  isLoading = false,
+}: TransactionsKpiGridProps) {
+  const totalDeposit = stats?.totalDeposit ?? 0;
+  const totalWithdrawal = stats?.totalWithdrawal ?? 0;
+  const netMargin = stats?.netMargin ?? totalDeposit - totalWithdrawal;
+
+  const betsInflow = stats?.betsInflow ?? 0;
+  const betsPayout = stats?.betsPayout ?? 0;
+  const netMovement = stats?.netMovement ?? betsInflow - betsPayout;
+
+  const fmtCount = (n: number) => n.toLocaleString("en-IN");
+
   return (
-    <div className="space-y-7 pb-4 sm:space-y-8">
+    <div
+      className={cn(
+        "space-y-7 pb-4 transition-opacity sm:space-y-8",
+        isLoading && "opacity-70",
+      )}
+    >
       {/* Group 1: Cashflow */}
       <section className="space-y-3">
         <div className="flex items-center gap-2 px-1">
@@ -153,24 +178,24 @@ export function TransactionsKpiGrid() {
           </h3>
         </div>
 
-        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-4 sm:gap-4 lg:gap-5">
+        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3 sm:gap-4 lg:gap-5">
           <TransactionStatCompactCard
             title="Total Deposit"
-            value="-"
+            value={isLoading ? "..." : formatRupees(totalDeposit)}
             icon={IconArrowDownLeft}
             color="sky"
           />
           <TransactionStatCompactCard
             title="Total Withdrawal"
-            value="-"
+            value={isLoading ? "..." : formatRupees(totalWithdrawal)}
             icon={IconArrowUpRight}
             color="violet"
           />
           <TransactionStatCompactCard
             title="Net Margin"
-            value="-"
+            value={isLoading ? "..." : formatRupees(netMargin)}
             icon={IconScale}
-            color="emerald"
+            color={netMargin >= 0 ? "emerald" : "rose"}
           />
         </div>
       </section>
@@ -186,21 +211,21 @@ export function TransactionsKpiGrid() {
         <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3 sm:gap-4 lg:gap-5">
           <TransactionStatCompactCard
             title="Bets Inflow"
-            value="-"
+            value={isLoading ? "..." : formatRupees(betsInflow)}
             icon={IconDice}
             color="emerald"
           />
           <TransactionStatCompactCard
             title="Bets Payout"
-            value="-"
+            value={isLoading ? "..." : formatRupees(betsPayout)}
             icon={IconTrophy}
             color="rose"
           />
           <TransactionStatCompactCard
             title="Net Movement"
-            value="-"
+            value={isLoading ? "..." : formatRupees(netMovement)}
             icon={IconPigMoney}
-            color="emerald"
+            color={netMovement >= 0 ? "emerald" : "rose"}
           />
         </div>
       </section>
@@ -213,22 +238,22 @@ export function TransactionsKpiGrid() {
           </h3>
         </div>
 
-        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-4 sm:gap-4 lg:gap-5">
+        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3 sm:gap-4 lg:gap-5">
           <TransactionStatCompactCard
             title="Total Success"
-            value="-"
+            value={isLoading ? "..." : fmtCount(stats?.successCount ?? 0)}
             icon={IconCircleCheck}
             color="emerald"
           />
           <TransactionStatCompactCard
             title="Total Failed"
-            value="-"
+            value={isLoading ? "..." : fmtCount(stats?.failedCount ?? 0)}
             icon={IconCircleX}
             color="rose"
           />
           <TransactionStatCompactCard
             title="Total Pending"
-            value="-"
+            value={isLoading ? "..." : fmtCount(stats?.pendingCount ?? 0)}
             icon={IconClockHour4}
             color="amber"
           />

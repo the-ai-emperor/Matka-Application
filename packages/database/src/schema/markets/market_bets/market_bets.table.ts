@@ -4,6 +4,7 @@ import { id, timestamps } from "../../../_shared/columns";
 import { gameTypeEnum } from "../../../enums/game_type";
 import { winningStatusEnum } from "../../../enums/winning_status";
 import { authTable } from "../../auth/auth/auth.table";
+import { marketResultsTable } from "../market_results/market_results.table";
 import { marketsTable } from "../markets/markets.table";
 
 /**
@@ -56,13 +57,16 @@ export const marketBetsTable = t.pgTable(
       .default(sql`(timezone('Asia/Kolkata', now()))::date`)
       .notNull(),
 
-    result_id: t.uuid(),
+    result_id: t.uuid().references(() => marketResultsTable.id, {
+      onDelete: "set null",
+    }),
 
     ...timestamps(),
   },
   (table) => [
     t.index("market_bets_auth_id_idx").on(table.auth_id),
     t.index("market_bets_market_id_idx").on(table.market_id),
+    t.index("market_bets_result_id_idx").on(table.result_id),
     t
       .index("market_bets_auth_updated_at_idx")
       .on(table.auth_id, table.updated_at.desc()),

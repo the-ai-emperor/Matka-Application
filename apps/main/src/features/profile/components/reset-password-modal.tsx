@@ -4,7 +4,8 @@ import * as React from "react";
 import { useAction } from "next-safe-action/hooks";
 import { IconCheck, IconKey, IconLock, IconSend } from "@tabler/icons-react";
 import { PinInput } from "@repo/auth/components/pin-input";
-import { AUTH_CONFIG, formatDisplayPhone } from "@repo/auth/schemas";
+import { AUTH_CONFIG } from "@repo/auth/schemas";
+import { PhoneLink } from "@repo/common/components/phone-link";
 import { Button } from "@repo/ui/components/ui/button";
 import {
   Dialog,
@@ -44,7 +45,6 @@ export function ResetPasswordModal({
   );
 
   const isPending = isRequesting || isResetting;
-  const displayPhone = formatDisplayPhone(phone);
 
   React.useEffect(() => {
     if (isOpen) {
@@ -107,7 +107,8 @@ export function ResetPasswordModal({
         <DialogHeader>
           <DialogTitle>Reset Password via OTP</DialogTitle>
           <DialogDescription>
-            Send a verification code to {displayPhone} to set a new password.
+            Send a verification code to <PhoneLink phone={phone} /> to set a new
+            password.
           </DialogDescription>
         </DialogHeader>
 
@@ -127,7 +128,7 @@ export function ResetPasswordModal({
             <p className="text-xs text-muted-foreground">
               We will send a {AUTH_CONFIG.otpLength}-digit code to your
               registered mobile{" "}
-              <strong className="text-foreground">{displayPhone}</strong>.
+              <PhoneLink phone={phone} textClassName="font-semibold" />.
             </p>
             <div className="flex justify-end gap-2 pt-2">
               <Button

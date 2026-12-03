@@ -3,6 +3,7 @@
 import {
   createMarketHolidaySchema,
   createMarketSchema,
+  marketDashboardSummarySchema,
   marketHolidayIdSchema,
   marketIdSchema,
   updateMarketSchema,
@@ -49,4 +50,14 @@ export const deleteMarketHolidayAction = adminAction
   .inputSchema(marketHolidayIdSchema)
   .action(async ({ ctx, parsedInput }) => {
     return marketsService.deleteMarketHolidayByAdmin(ctx.user, parsedInput.id);
+  });
+
+export const getMarketDashboardSummaryAction = adminAction
+  .metadata({ name: "admin.markets.dashboard_summary" })
+  .inputSchema(marketDashboardSummarySchema)
+  .action(async ({ ctx, parsedInput }) => {
+    return marketsService.getMarketDashboardSummaryForAdmin(
+      ctx.user,
+      parsedInput,
+    );
   });

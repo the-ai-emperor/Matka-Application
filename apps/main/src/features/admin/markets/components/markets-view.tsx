@@ -11,6 +11,7 @@ import type {
   AdminMarketsData,
   Market,
   MarketHoliday,
+  MarketResult,
 } from "@repo/markets/types";
 import { computeMarketStatus } from "@repo/markets/utils";
 import { Button } from "@repo/ui/components/ui/button";
@@ -40,6 +41,9 @@ export function MarketsView({ initialData = null }: MarketsViewProps) {
   const [holidays, setHolidays] = React.useState<MarketHoliday[]>(
     initialData?.holidays ?? [],
   );
+  const [resultsMap, setResultsMap] = React.useState<
+    Record<string, MarketResult>
+  >(initialData?.resultsMap ?? {});
   const [errorMsg, setErrorMsg] = React.useState<string | null>(null);
 
   const [searchQuery, setSearchQuery] = React.useState("");
@@ -69,6 +73,7 @@ export function MarketsView({ initialData = null }: MarketsViewProps) {
     if (res?.data) {
       setMarkets(res.data.markets);
       setHolidays(res.data.holidays);
+      setResultsMap(res.data.resultsMap ?? {});
     }
   }, [listAction]);
 
@@ -77,14 +82,14 @@ export function MarketsView({ initialData = null }: MarketsViewProps) {
     return markets.filter((m) => {
       if (q && !m.name.toLowerCase().includes(q)) return false;
       if (statusFilter === "all") return true;
-      const c = computeMarketStatus(m, holidays);
+      const c = computeMarketStatus(m, holidays, resultsMap[m.id]);
       if (statusFilter === "holiday") return c.isTodayHoliday;
       if (statusFilter === "opened") {
         return c.status === "opened" || c.status === "open";
       }
       return c.status === statusFilter;
     });
-  }, [markets, holidays, searchQuery, statusFilter]);
+  }, [markets, holidays, resultsMap, searchQuery, statusFilter]);
 
   const handleSaveMarket = async (data: CreateMarketInput): Promise<void> => {
     if (editingMarket) {
@@ -211,6 +216,7 @@ export function MarketsView({ initialData = null }: MarketsViewProps) {
       <MarketsKpiCards
         markets={markets}
         holidays={holidays}
+        resultsMap={resultsMap}
       />
 
       {errorMsg ? (
@@ -230,6 +236,7 @@ export function MarketsView({ initialData = null }: MarketsViewProps) {
       <MarketsTable
         markets={filteredMarkets}
         holidays={holidays}
+        resultsMap={resultsMap}
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
         statusFilter={statusFilter}

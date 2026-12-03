@@ -159,3 +159,71 @@ export function computeMarketStatus(
 
   return { ...base, status: "running", statusLabel: "Running" };
 }
+
+export function isMarketHolidayOnDate(
+  market: Market,
+  dateStr: string,
+  holidays: readonly MarketHoliday[] = [],
+): { isHoliday: boolean; holidayReason?: string } {
+  const { dateStr: todayStr } = getCurrentIstTimeInfo();
+  if (dateStr === todayStr && market.isHoliday) {
+    return { isHoliday: true, holidayReason: "Emergency Holiday" };
+  }
+
+  const customHoliday = holidays.find(
+    (h) => h.marketId === market.id && h.date === dateStr,
+  );
+  if (customHoliday) {
+    return {
+      isHoliday: true,
+      holidayReason: customHoliday.reason || "Festival Holiday",
+    };
+  }
+
+  if (market.weeklyHolidays && market.weeklyHolidays.length > 0) {
+    const [y, m, d] = dateStr.split("-").map(Number);
+    if (y && m && d) {
+      const targetDate = new Date(Date.UTC(y, m - 1, d, 12, 0, 0));
+      const weekday = targetDate
+        .toLocaleDateString("en-US", {
+          weekday: "long",
+          timeZone: "Asia/Kolkata",
+        })
+        .toLowerCase();
+      const isWeekly = market.weeklyHolidays
+        .map((w) => w.toLowerCase())
+        .includes(weekday);
+      if (isWeekly) {
+        const dayCap = weekday.charAt(0).toUpperCase() + weekday.slice(1);
+        return { isHoliday: true, holidayReason: `Weekly Holiday (${dayCap})` };
+      }
+    }
+  }
+
+  return { isHoliday: false };
+}
+
+export function checkDateHoliday(
+  dateStr: string,
+  holidays: readonly MarketHoliday[] = [],
+  markets: readonly Market[] = [],
+  specificMarketId?: string,
+): { hasHoliday: boolean; holidayReason?: string } {
+  if (!dateStr) return { hasHoliday: false };
+  const targetMarkets = specificMarketId
+    ? markets.filter((m) => m.id === specificMarketId)
+    : markets;
+
+  const reasons: string[] = [];
+  for (const m of targetMarkets) {
+    const info = isMarketHolidayOnDate(m, dateStr, holidays);
+    if (info.isHoliday && info.holidayReason) {
+      reasons.push(specificMarketId ? info.holidayReason : `${m.name}: ${info.holidayReason}`);
+    }
+  }
+
+  return {
+    hasHoliday: reasons.length > 0,
+    holidayReason: reasons[0],
+  };
+}

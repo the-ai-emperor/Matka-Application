@@ -6,13 +6,12 @@ import { useAction } from "next-safe-action/hooks";
 import {
   IconAlertCircle,
   IconArrowLeft,
-  IconBrandWhatsapp,
   IconCheck,
   IconCopy,
   IconExternalLink,
   IconLoader2,
 } from "@tabler/icons-react";
-import { cleanPhoneDigits, formatDisplayPhone } from "@repo/auth/schemas";
+import { PhoneLink } from "@repo/common/components/phone-link";
 import type { AdminReferralItem } from "@repo/referrals/types";
 import { Badge } from "@repo/ui/components/ui/badge";
 import { Button } from "@repo/ui/components/ui/button";
@@ -128,11 +127,6 @@ export function AdminReferralDetailView({
     minute: "2-digit",
   });
 
-  const referrerClean10 = cleanPhoneDigits(referral.referrer.phone).slice(-10);
-  const referredClean10 = cleanPhoneDigits(referral.referredUser.phone).slice(
-    -10,
-  );
-
   return (
     <div className="space-y-4">
       {/* Header with Back button */}
@@ -234,17 +228,6 @@ export function AdminReferralDetailView({
               <h3 className="text-sm font-semibold text-foreground">
                 Referrer (Partner / Inviter)
               </h3>
-              {referrerClean10.length === 10 ? (
-                <a
-                  href={`https://wa.me/91${referrerClean10}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center rounded p-1 text-emerald-500 transition-colors hover:bg-emerald-500/10"
-                  title="Chat on WhatsApp"
-                >
-                  <IconBrandWhatsapp className="size-4" />
-                </a>
-              ) : null}
             </div>
 
             <div className="flex items-center justify-between">
@@ -260,9 +243,10 @@ export function AdminReferralDetailView({
 
             <div className="flex items-center justify-between">
               <span className="text-muted-foreground">Phone Number:</span>
-              <span className="font-mono font-medium text-foreground">
-                {formatDisplayPhone(referral.referrer.phone)}
-              </span>
+              <PhoneLink
+                phone={referral.referrer.phone}
+                textClassName="font-medium"
+              />
             </div>
 
             <div className="flex items-center justify-between">
@@ -281,17 +265,6 @@ export function AdminReferralDetailView({
               <h3 className="text-sm font-semibold text-foreground">
                 Referred User (New Player)
               </h3>
-              {referredClean10.length === 10 ? (
-                <a
-                  href={`https://wa.me/91${referredClean10}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center rounded p-1 text-emerald-500 transition-colors hover:bg-emerald-500/10"
-                  title="Chat on WhatsApp"
-                >
-                  <IconBrandWhatsapp className="size-4" />
-                </a>
-              ) : null}
             </div>
 
             <div className="flex items-center justify-between">
@@ -307,9 +280,10 @@ export function AdminReferralDetailView({
 
             <div className="flex items-center justify-between">
               <span className="text-muted-foreground">Phone Number:</span>
-              <span className="font-mono font-medium text-foreground">
-                {formatDisplayPhone(referral.referredUser.phone)}
-              </span>
+              <PhoneLink
+                phone={referral.referredUser.phone}
+                textClassName="font-medium"
+              />
             </div>
 
             <div className="flex items-center justify-between">

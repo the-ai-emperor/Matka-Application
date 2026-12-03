@@ -11,14 +11,10 @@ import {
   type SortingState,
   type VisibilityState,
 } from "@tanstack/react-table";
-import {
-  IconBrandWhatsapp,
-  IconEdit,
-  IconExternalLink,
-  IconTrash,
-} from "@tabler/icons-react";
-import { formatDisplayPhone } from "@repo/auth/schemas";
+import { IconEdit, IconExternalLink, IconTrash } from "@tabler/icons-react";
+import { PhoneLink } from "@repo/common/components/phone-link";
 import type { MarketBetWithDetails } from "@repo/markets/types";
+import { formatResultString } from "@repo/markets/utils";
 import { formatRupees } from "@repo/transactions/utils";
 import {
   AdvanceDataTable,
@@ -79,12 +75,13 @@ const BidRowActions = React.memo(function BidRowActions({
       <Button
         type="button"
         size="xs"
-        variant="ghost"
+        variant="destructive"
         onClick={() => onDelete(bet)}
-        className="h-6 cursor-pointer px-1.5 text-muted-foreground hover:text-rose-400"
+        className="h-6 cursor-pointer gap-1 px-1.5"
         title="Delete Bet"
       >
         <IconTrash className="size-3" />
+        <span>Delete</span>
       </Button>
     </div>
   );
@@ -157,7 +154,7 @@ export function AdminBidsTable({
         header: "Bet ID",
         cell: ({ row }) => (
           <Link
-            href={`/admin/bids?id=${encodeURIComponent(row.original.id)}`}
+            href={`/admin/bids/${encodeURIComponent(row.original.id)}`}
             className="inline-flex items-center gap-1 font-mono text-xs font-semibold text-primary hover:underline"
           >
             <span>{row.original.id.slice(0, 8)}</span>
@@ -191,32 +188,7 @@ export function AdminBidsTable({
       {
         id: "playerMobile",
         header: "Mobile Number",
-        cell: ({ row }) => {
-          const raw = row.original.user?.phone || "";
-          const formatted = formatDisplayPhone(raw);
-          const clean10 = raw.replace(/\D/g, "").slice(-10);
-          const valid = /^[0-9]{10}$/.test(clean10);
-
-          return (
-            <div className="flex items-center gap-1.5 font-mono text-xs">
-              <span className="text-foreground">
-                {formatted || raw || "—"}
-              </span>
-              {valid && (
-                <a
-                  href={`https://wa.me/91${clean10}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center rounded p-0.5 text-emerald-500 transition-colors hover:bg-emerald-500/10 hover:text-emerald-400"
-                  title="Chat on WhatsApp"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  <IconBrandWhatsapp className="size-3.5" />
-                </a>
-              )}
-            </div>
-          );
-        },
+        cell: ({ row }) => <PhoneLink phone={row.original.user?.phone} />,
         enableSorting: false,
       },
       {
@@ -224,7 +196,7 @@ export function AdminBidsTable({
         header: "Market",
         cell: ({ row }) => (
           <Link
-            href="/admin/markets"
+            href={`/admin/markets/${encodeURIComponent(row.original.marketId)}`}
             className="inline-flex items-center gap-1 text-xs font-semibold text-foreground hover:text-primary hover:underline"
           >
             <span>{row.original.market?.name || "—"}</span>
@@ -367,17 +339,50 @@ export function AdminBidsTable({
       {
         id: "result",
         header: "Result",
-        cell: () => (
-          <span className="block text-center text-muted-foreground">—</span>
-        ),
+        cell: ({ row }) => {
+          const { resultId, result } = row.original;
+          if (!resultId && !result) {
+            return (
+              <span className="block text-center text-muted-foreground">—</span>
+            );
+          }
+          const outcome = formatResultString(result);
+          if (resultId) {
+            return (
+              <Link
+                href={`/admin/results/${encodeURIComponent(resultId)}`}
+                className="inline-flex items-center gap-1 rounded border border-primary/30 bg-primary/10 px-2 py-0.5 font-mono text-xs font-bold text-primary hover:bg-primary/20"
+              >
+                <span>{outcome}</span>
+                <IconExternalLink className="size-3 opacity-60" />
+              </Link>
+            );
+          }
+          return (
+            <span className="font-mono text-xs font-semibold text-foreground">
+              {outcome}
+            </span>
+          );
+        },
         enableSorting: false,
       },
       {
         id: "result_time",
         header: "Result Time",
-        cell: () => (
-          <span className="block text-center text-muted-foreground">—</span>
-        ),
+        cell: ({ row }) => {
+          const result = row.original.result;
+          const timeStr = result?.fullResultAt || result?.halfResultAt;
+          if (!timeStr) {
+            return (
+              <span className="block text-center text-muted-foreground">—</span>
+            );
+          }
+          return (
+            <span className="font-mono text-xs whitespace-nowrap text-muted-foreground">
+              {dateTimeFormatter.format(new Date(timeStr))}
+            </span>
+          );
+        },
         enableSorting: false,
       },
       {
@@ -440,4 +445,3 @@ export function AdminBidsTable({
     />
   );
 }
-

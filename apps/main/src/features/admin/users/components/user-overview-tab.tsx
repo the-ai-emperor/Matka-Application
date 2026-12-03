@@ -3,7 +3,6 @@
 import {
   IconArrowDownLeft,
   IconArrowUpRight,
-  IconBrandWhatsapp,
   IconCoins,
   IconDice5,
   IconPhone,
@@ -11,8 +10,8 @@ import {
   IconTrendingUp,
   IconTrophy,
 } from "@tabler/icons-react";
-import { formatDisplayPhone } from "@repo/auth/schemas";
 import type { AdminAuthUser } from "@repo/auth/types";
+import { PhoneLink } from "@repo/common/components/phone-link";
 import { formatRupees } from "@repo/transactions/utils";
 import { Badge } from "@repo/ui/components/ui/badge";
 import {
@@ -23,8 +22,6 @@ import {
 } from "@repo/ui/components/ui/card";
 
 export function UserOverviewTab({ user }: { user: AdminAuthUser }) {
-  const clean10 = user.phone.replace(/\D/g, "").slice(-10);
-
   const financeCards = [
     {
       label: "Total Balance",
@@ -136,23 +133,14 @@ export function UserOverviewTab({ user }: { user: AdminAuthUser }) {
 
           <div>
             <span className="flex items-center gap-1 text-[11px] font-semibold text-muted-foreground uppercase">
-              <IconPhone className="size-3 text-primary" /> Mobile Number
+              Mobile Number
             </span>
-            <div className="mt-1 flex items-center gap-1.5">
-              <span className="font-mono text-sm font-bold text-foreground">
-                {formatDisplayPhone(user.phone)}
-              </span>
-              {clean10.length === 10 ? (
-                <a
-                  href={`https://wa.me/91${clean10}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center rounded p-1 text-emerald-500 transition-colors hover:bg-emerald-500/10 hover:text-emerald-400"
-                  title="Open WhatsApp"
-                >
-                  <IconBrandWhatsapp className="size-4" />
-                </a>
-              ) : null}
+            <div className="mt-1">
+              <PhoneLink
+                phone={user.phone}
+                textClassName="text-sm font-bold"
+                iconClassName="size-4"
+              />
             </div>
           </div>
 

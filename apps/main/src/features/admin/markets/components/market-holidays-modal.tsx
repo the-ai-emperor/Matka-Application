@@ -129,42 +129,34 @@ function MarketHolidaysContent({
         <h4 className="font-semibold text-foreground">
           Scheduled Date Holidays ({filtered.length})
         </h4>
-        {filtered.length === 0 ? (
-          <p className="rounded-md border border-dashed border-border/60 py-3 text-center text-muted-foreground italic">
-            No specific date holidays configured yet.
-          </p>
-        ) : (
-          <div className="max-h-48 space-y-1.5 overflow-y-auto pr-1">
-            {filtered.map((item) => (
-              <div
-                key={item.id}
-                className="flex items-center justify-between rounded-md border border-border/60 bg-card p-2 transition-colors hover:bg-muted/20"
-              >
-                <div>
-                  <span className="font-medium text-foreground">
-                    {item.date}
-                  </span>
-                  <span className="ml-2 text-muted-foreground">
-                    — {item.reason}
-                  </span>
-                </div>
-                <Button
-                  type="button"
-                  variant="destructive"
-                  size="icon-xs"
-                  onClick={() => void onDeleteHoliday(item.id)}
-                  className="border-destructive/30"
-                  title="Remove Holiday"
-                >
-                  <IconTrash className="size-3.5" />
-                </Button>
+        <div className="max-h-48 space-y-1.5 overflow-y-auto pr-1">
+          {filtered.map((item) => (
+            <div
+              key={item.id}
+              className="flex items-center justify-between rounded-md border border-border/60 bg-card p-2 transition-colors hover:bg-muted/20"
+            >
+              <div>
+                <span className="font-medium text-foreground">{item.date}</span>
+                <span className="ml-2 text-muted-foreground">
+                  — {item.reason}
+                </span>
               </div>
-            ))}
-          </div>
-        )}
+              <Button
+                type="button"
+                variant="destructive"
+                size="icon-xs"
+                onClick={() => void onDeleteHoliday(item.id)}
+                className="border-destructive/30"
+                title="Remove Holiday"
+              >
+                <IconTrash className="size-3.5" />
+              </Button>
+            </div>
+          ))}
+        </div>
       </div>
 
-      <DialogFooter className="border-t border-border/50 pt-2">
+      <DialogFooter className=" pt-2">
         <Button
           type="button"
           variant="outline"
@@ -198,13 +190,7 @@ export function MarketHolidaysModal({
     >
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>
-            {market.name} — Festival &amp; Date Holidays
-          </DialogTitle>
-          <DialogDescription>
-            Configure specific calendar dates when this market is closed (e.g.
-            festivals, maintenance).
-          </DialogDescription>
+          <DialogTitle>Festival &amp; Date Holidays</DialogTitle>
         </DialogHeader>
 
         {isOpen ? (

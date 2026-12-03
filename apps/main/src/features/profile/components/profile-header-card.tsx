@@ -4,11 +4,9 @@ import * as React from "react";
 import {
   IconCheck,
   IconClock,
-  IconCopy,
   IconEdit,
-  IconPhone,
 } from "@tabler/icons-react";
-import { formatDisplayPhone } from "@repo/auth/schemas";
+import { PhoneLink } from "@repo/common/components/phone-link";
 import type { AuthUser } from "@repo/auth/types";
 import { Button } from "@repo/ui/components/ui/button";
 import { Card, CardContent } from "@repo/ui/components/ui/card";
@@ -24,7 +22,6 @@ export function ProfileHeaderCard({
   user,
   onEditProfile,
 }: ProfileHeaderCardProps) {
-  const [copiedPhone, setCopiedPhone] = React.useState(false);
   const initial = (user.name || user.phone || "P").charAt(0).toUpperCase();
 
   const formattedJoinDate = React.useMemo(() => {
@@ -38,17 +35,6 @@ export function ProfileHeaderCard({
           year: "numeric",
         });
   }, [user.createdAt]);
-
-  const displayPhone = React.useMemo(() => {
-    return formatDisplayPhone(user.phone);
-  }, [user.phone]);
-
-  const handleCopyPhone = () => {
-    if (!user.phone) return;
-    navigator.clipboard.writeText(user.phone);
-    setCopiedPhone(true);
-    setTimeout(() => setCopiedPhone(false), 2000);
-  };
 
   return (
     <Card className="relative overflow-hidden border border-primary/20 bg-gradient-to-b from-primary/10 via-primary/5 to-card shadow-xs">
@@ -86,21 +72,11 @@ export function ProfileHeaderCard({
                 </h2>
               </div>
 
-              <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                <IconPhone className="size-3.5 shrink-0 text-muted-foreground/80" />
-                <span className="truncate font-mono">{displayPhone}</span>
-                <button
-                  type="button"
-                  onClick={handleCopyPhone}
-                  title="Copy mobile number"
-                  className="shrink-0 cursor-pointer rounded p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-                >
-                  {copiedPhone ? (
-                    <IconCheck className="size-3 text-emerald-500" />
-                  ) : (
-                    <IconCopy className="size-3" />
-                  )}
-                </button>
+              <div className="flex items-center text-xs text-muted-foreground">
+                <PhoneLink
+                  phone={user.phone}
+                  textClassName="text-xs text-muted-foreground"
+                />
               </div>
             </div>
           </div>

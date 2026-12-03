@@ -6,8 +6,16 @@ import {
   IconLock,
   IconPlayerPlayFilled,
 } from "@tabler/icons-react";
-import type { Market, MarketHoliday } from "@repo/markets/types";
-import { computeMarketStatus, isMarketRunning } from "@repo/markets/utils";
+import type {
+  Market,
+  MarketHoliday,
+  MarketResultSummary,
+} from "@repo/markets/types";
+import {
+  computeMarketStatus,
+  formatResultString,
+  isMarketRunning,
+} from "@repo/markets/utils";
 import { Card } from "@repo/ui/components/ui/card";
 import { cn } from "@repo/ui/lib/utils";
 
@@ -20,6 +28,7 @@ export interface MarketCardProps {
   showPlayAction?: boolean;
   isMaintenance?: boolean;
   isUserActive?: boolean;
+  result?: MarketResultSummary | null;
   resultText?: string;
 }
 
@@ -32,9 +41,11 @@ export function MarketCard({
   showPlayAction = true,
   isMaintenance = false,
   isUserActive = true,
-  resultText = "***-**-***",
+  result = null,
+  resultText,
 }: MarketCardProps) {
-  const statusInfo = computeMarketStatus(market, [...holidays], null, now);
+  const statusInfo = computeMarketStatus(market, [...holidays], result, now);
+  const resolvedResultText = resultText ?? formatResultString(result);
   const isHoliday =
     statusInfo.isTodayHoliday || statusInfo.status === "holiday";
   const canPlay = !isMaintenance && isMarketRunning(statusInfo.status);
@@ -94,7 +105,7 @@ export function MarketCard({
               canPlay ? "text-primary" : "text-muted-foreground",
             )}
           >
-            {resultText.split("").map((char, index) => (
+            {resolvedResultText.split("").map((char, index) => (
               <span
                 key={index}
                 className={canPlay ? "animate-string-char" : undefined}

@@ -1,6 +1,16 @@
-import { AppPageShell } from "@/features/app/components/app-page-shell";
+import type { Metadata } from "next";
+import { siteConfig } from "@repo/config";
+import { getUserMarketsData } from "@repo/markets/server";
+import { GameRatesView } from "@/features/more/components/game-rates-view";
 
-export default function MoreGameRatesPage() {
-  return <AppPageShell title="Game Rates" />;
+export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: `Game Rates - ${siteConfig.name}`,
+  description: "View standard and market game payout rates.",
+};
+
+export default async function MoreGameRatesPage() {
+  const data = await getUserMarketsData();
+  return <GameRatesView markets={data.markets} rates={data.rates} />;
 }
-

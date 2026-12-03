@@ -23,10 +23,11 @@ import {
   type MarketBetRow,
 } from "@repo/database/schema/markets/market_bets/market_bets.table";
 import { marketHolidaysTable } from "@repo/database/schema/markets/market_holidays/market_holidays.table";
+import { marketResultsTable } from "@repo/database/schema/markets/market_results/market_results.table";
 import { marketsTable } from "@repo/database/schema/markets/markets/markets.table";
 import { appSettingsTable } from "@repo/database/schema/settings/app_settings/app_settings.table";
 import { transactionsTable } from "@repo/database/schema/transactions/transactions/transactions.table";
-import { db, mapDbError, withTransaction } from "@repo/database/server";
+import { db, withTransaction } from "@repo/database/server";
 import {
   betIdSchema,
   bidsOverviewSchema,
@@ -52,6 +53,7 @@ import type {
   Market,
   MarketBetWithDetails,
   MarketHoliday,
+  MarketResultSummary,
   PlaceBetsResult,
 } from "../types";
 import { getGameName } from "../utils/game-rates";
@@ -67,7 +69,10 @@ import {
   getSessionAvailability,
   isPreOpenOnlyGame,
 } from "../utils/session-timing";
-import { lockAndApplyBetWalletDelta } from "./internal/bet-wallet-tx";
+import {
+  lockAndApplyBetWalletDelta,
+  rethrowMappedDbError,
+} from "./internal/bet-wallet-tx";
 
 const SINGLE_PANNA_SET = new Set<string>(ALL_SINGLE_PANNAS);
 const DOUBLE_PANNA_SET = new Set<string>(ALL_DOUBLE_PANNAS);
@@ -101,6 +106,7 @@ function mapBetRow(
   row: MarketBetRow,
   user?: BetUserSummary | null,
   market?: BetMarketSummary | null,
+  result?: MarketResultSummary | null,
 ): MarketBetWithDetails {
   return {
     id: row.id,
@@ -122,6 +128,7 @@ function mapBetRow(
     updatedAt: row.updated_at.toISOString(),
     user: user ?? null,
     market: market ?? null,
+    result: result ?? null,
   };
 }
 
@@ -305,6 +312,7 @@ function buildBetConditions(params: {
       searchBranches.push(ilike(authTable.name, pattern));
       searchBranches.push(ilike(authTable.phone, pattern));
     }
+    searchBranches.push(ilike(marketsTable.name, pattern));
 
     const searchCond = or(...searchBranches);
     if (searchCond) conditions.push(searchCond);
@@ -329,8 +337,9 @@ function mapEmptyStats(): BetStats {
 async function queryBetStats(
   whereClause: SQL | undefined,
   joinAuth: boolean,
+  joinMarkets: boolean = false,
 ): Promise<BetStats> {
-  const baseQuery = db
+  let query = db
     .select({
       totalCount: count(),
       totalStake: sql<number>`COALESCE(SUM(${marketBetsTable.amount}), 0)`,
@@ -341,13 +350,20 @@ async function queryBetStats(
       lossStake: sql<number>`COALESCE(SUM(${marketBetsTable.amount}) FILTER (WHERE ${marketBetsTable.win_status} = 'lost'), 0)`,
       pendingStake: sql<number>`COALESCE(SUM(${marketBetsTable.amount}) FILTER (WHERE ${marketBetsTable.win_status} = 'pending'), 0)`,
     })
-    .from(marketBetsTable);
+    .from(marketBetsTable)
+    .$dynamic();
 
-  const [row] = joinAuth
-    ? await baseQuery
-        .leftJoin(authTable, eq(marketBetsTable.auth_id, authTable.id))
-        .where(whereClause)
-    : await baseQuery.where(whereClause);
+  if (joinAuth) {
+    query = query.leftJoin(authTable, eq(marketBetsTable.auth_id, authTable.id));
+  }
+  if (joinMarkets) {
+    query = query.leftJoin(
+      marketsTable,
+      eq(marketBetsTable.market_id, marketsTable.id),
+    );
+  }
+
+  const [row] = await query.where(whereClause);
 
   if (!row) return mapEmptyStats();
 
@@ -394,70 +410,82 @@ export async function placeMarketBets(
 
   try {
     return await withTransaction(async (tx) => {
-      const [settingRows, userRows, marketRows, holidayRows, rateRows] =
-        await Promise.all([
-          tx
-            .select({
-              slug: appSettingsTable.setting_slug,
-              value: appSettingsTable.value,
-              authId: appSettingsTable.auth_id,
-            })
-            .from(appSettingsTable)
-            .where(
-              and(
-                inArray(appSettingsTable.setting_slug, [
-                  "maintenance_mode",
-                  "min_bid_rupees",
-                ]),
-                or(
-                  isNull(appSettingsTable.auth_id),
-                  eq(appSettingsTable.auth_id, caller.id),
-                ),
-              ),
+      const settingRows = await tx
+        .select({
+          slug: appSettingsTable.setting_slug,
+          value: appSettingsTable.value,
+          authId: appSettingsTable.auth_id,
+        })
+        .from(appSettingsTable)
+        .where(
+          and(
+            inArray(appSettingsTable.setting_slug, [
+              "maintenance_mode",
+              "min_bid_rupees",
+            ]),
+            or(
+              isNull(appSettingsTable.auth_id),
+              eq(appSettingsTable.auth_id, caller.id),
             ),
-          tx
-            .select({
-              id: authTable.id,
-              userType: authTable.user_type,
-              isActive: authTable.is_active,
-            })
-            .from(authTable)
-            .where(eq(authTable.id, caller.id))
-            .limit(1),
-          tx
-            .select()
-            .from(marketsTable)
-            .where(
-              and(
-                eq(marketsTable.id, parsed.marketId),
-                eq(marketsTable.is_deleted, false),
-              ),
-            )
-            .limit(1),
-          tx
-            .select()
-            .from(marketHolidaysTable)
-            .where(
-              and(
-                eq(marketHolidaysTable.market_id, parsed.marketId),
-                eq(marketHolidaysTable.date, todayIst),
-              ),
+          ),
+        );
+
+      const userRows = await tx
+        .select({
+          id: authTable.id,
+          userType: authTable.user_type,
+          isActive: authTable.is_active,
+        })
+        .from(authTable)
+        .where(eq(authTable.id, caller.id))
+        .limit(1);
+
+      const marketRows = await tx
+        .select()
+        .from(marketsTable)
+        .where(
+          and(
+            eq(marketsTable.id, parsed.marketId),
+            eq(marketsTable.is_deleted, false),
+          ),
+        )
+        .limit(1);
+
+      const holidayRows = await tx
+        .select()
+        .from(marketHolidaysTable)
+        .where(
+          and(
+            eq(marketHolidaysTable.market_id, parsed.marketId),
+            eq(marketHolidaysTable.date, todayIst),
+          ),
+        );
+
+      const rateRows = await tx
+        .select()
+        .from(gameRatesTable)
+        .where(
+          and(
+            eq(gameRatesTable.game_type, parsed.gameType),
+            eq(gameRatesTable.is_deleted, false),
+            eq(gameRatesTable.is_active, true),
+            or(
+              isNull(gameRatesTable.market_id),
+              eq(gameRatesTable.market_id, parsed.marketId),
             ),
-          tx
-            .select()
-            .from(gameRatesTable)
-            .where(
-              and(
-                eq(gameRatesTable.game_type, parsed.gameType),
-                eq(gameRatesTable.is_deleted, false),
-                eq(gameRatesTable.is_active, true),
-                or(
-                  isNull(gameRatesTable.market_id),
-                  eq(gameRatesTable.market_id, parsed.marketId),
-                ),
-              ),
-            ),
-        ]);
+          ),
+        );
+
+      const resultRows = await tx
+        .select()
+        .from(marketResultsTable)
+        .where(
+          and(
+            eq(marketResultsTable.market_id, parsed.marketId),
+            eq(marketResultsTable.result_date, todayIst),
+          ),
+        )
+        .limit(1);
 
       // Resolve user-overridden or global settings
       let maintenanceRaw: string | undefined;
@@ -534,7 +562,32 @@ export async function placeMarketBets(
         updatedAt: h.updated_at.toISOString(),
       }));
 
-      const availability = getSessionAvailability(market, holidays, now);
+      const todayResultRow = resultRows[0];
+      const todayResultSummary: MarketResultSummary | null = todayResultRow
+        ? {
+            id: todayResultRow.id,
+            halfResultAt: todayResultRow.half_result_at?.toISOString() ?? null,
+            fullResultAt: todayResultRow.full_result_at?.toISOString() ?? null,
+            openPanna: todayResultRow.open_panna ?? null,
+            closePanna: todayResultRow.close_panna ?? null,
+            openDigit: todayResultRow.open_digit ?? null,
+            closeDigit: todayResultRow.close_digit ?? null,
+            jodi: todayResultRow.jodi ?? null,
+          }
+        : null;
+
+      if (todayResultSummary?.fullResultAt) {
+        throw Err.validation(
+          "Full result has already been declared for today. Betting is closed.",
+        );
+      }
+
+      const availability = getSessionAvailability(
+        market,
+        holidays,
+        now,
+        todayResultSummary,
+      );
       if (availability.isMarketClosed) {
         throw Err.validation(
           availability.reason || "Market is closed for today.",
@@ -546,7 +599,9 @@ export async function placeMarketBets(
         availability.openCutoffPassed
       ) {
         throw Err.validation(
-          "Jodi and Sangam bets can only be placed before market open time.",
+          todayResultSummary?.halfResultAt
+            ? "Open result has been declared. Jodi and Sangam bets are closed for today."
+            : "Jodi and Sangam bets can only be placed before market open time.",
         );
       }
 
@@ -653,7 +708,7 @@ export async function placeMarketBets(
       };
     });
   } catch (err) {
-    throw mapDbError(err);
+    rethrowMappedDbError(err);
   }
 }
 
@@ -679,8 +734,9 @@ export async function listUserBets(
   });
 
   const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
+  const hasSearch = Boolean(parsed.search?.trim());
 
-  const [rows, totalRows] = await Promise.all([
+  const [rows, stats] = await Promise.all([
     db
       .select({
         bet: marketBetsTable,
@@ -697,10 +753,8 @@ export async function listUserBets(
       .orderBy(desc(marketBetsTable.updated_at), desc(marketBetsTable.id))
       .limit(limit)
       .offset(offset),
-    db.select({ total: count() }).from(marketBetsTable).where(whereClause),
+    queryBetStats(whereClause, false, hasSearch),
   ]);
-
-  const total = Number(totalRows[0]?.total ?? 0);
 
   return {
     bets: rows.map((row) =>
@@ -717,8 +771,8 @@ export async function listUserBets(
           : null,
       ),
     ),
-    total,
-    stats: mapEmptyStats(),
+    total: stats.totalCount,
+    stats,
   };
 }
 
@@ -759,7 +813,7 @@ export async function listBetsForAdmin(
             : marketBetsTable.created_at;
 
   const primaryOrder =
-    parsed.sortDirection === "asc" ? asc(sortCol) : desc(sortCol);
+    parsed.sortOrder === "asc" ? asc(sortCol) : desc(sortCol);
 
   const orderByArgs =
     !parsed.sortBy || parsed.sortBy === "created_at"
@@ -787,15 +841,29 @@ export async function listBetsForAdmin(
           opening_time: marketsTable.opening_time,
           closing_time: marketsTable.closing_time,
         },
+        result: {
+          id: marketResultsTable.id,
+          half_result_at: marketResultsTable.half_result_at,
+          full_result_at: marketResultsTable.full_result_at,
+          open_panna: marketResultsTable.open_panna,
+          close_panna: marketResultsTable.close_panna,
+          open_digit: marketResultsTable.open_digit,
+          close_digit: marketResultsTable.close_digit,
+          jodi: marketResultsTable.jodi,
+        },
       })
       .from(marketBetsTable)
       .leftJoin(authTable, eq(marketBetsTable.auth_id, authTable.id))
       .leftJoin(marketsTable, eq(marketBetsTable.market_id, marketsTable.id))
+      .leftJoin(
+        marketResultsTable,
+        eq(marketBetsTable.result_id, marketResultsTable.id),
+      )
       .where(whereClause)
       .orderBy(...orderByArgs)
       .limit(limit)
       .offset(offset),
-    queryBetStats(whereClause, hasSearch),
+    queryBetStats(whereClause, hasSearch, hasSearch),
   ]);
 
   return {
@@ -816,6 +884,18 @@ export async function listBetsForAdmin(
               name: row.market.name,
               openingTime: normalizeTime(row.market.opening_time),
               closingTime: normalizeTime(row.market.closing_time),
+            }
+          : null,
+        row.result
+          ? {
+              id: row.result.id,
+              halfResultAt: row.result.half_result_at?.toISOString() ?? null,
+              fullResultAt: row.result.full_result_at?.toISOString() ?? null,
+              openPanna: row.result.open_panna ?? null,
+              closePanna: row.result.close_panna ?? null,
+              openDigit: row.result.open_digit ?? null,
+              closeDigit: row.result.close_digit ?? null,
+              jodi: row.result.jodi ?? null,
             }
           : null,
       ),
@@ -884,10 +964,24 @@ export async function getBetByIdForAdmin(
         opening_time: marketsTable.opening_time,
         closing_time: marketsTable.closing_time,
       },
+      result: {
+        id: marketResultsTable.id,
+        half_result_at: marketResultsTable.half_result_at,
+        full_result_at: marketResultsTable.full_result_at,
+        open_panna: marketResultsTable.open_panna,
+        close_panna: marketResultsTable.close_panna,
+        open_digit: marketResultsTable.open_digit,
+        close_digit: marketResultsTable.close_digit,
+        jodi: marketResultsTable.jodi,
+      },
     })
     .from(marketBetsTable)
     .leftJoin(authTable, eq(marketBetsTable.auth_id, authTable.id))
     .leftJoin(marketsTable, eq(marketBetsTable.market_id, marketsTable.id))
+    .leftJoin(
+      marketResultsTable,
+      eq(marketBetsTable.result_id, marketResultsTable.id),
+    )
     .where(eq(marketBetsTable.id, parsed.id))
     .limit(1);
 
@@ -909,6 +1003,18 @@ export async function getBetByIdForAdmin(
           name: row.market.name,
           openingTime: normalizeTime(row.market.opening_time),
           closingTime: normalizeTime(row.market.closing_time),
+        }
+      : null,
+    row.result
+      ? {
+          id: row.result.id,
+          halfResultAt: row.result.half_result_at?.toISOString() ?? null,
+          fullResultAt: row.result.full_result_at?.toISOString() ?? null,
+          openPanna: row.result.open_panna ?? null,
+          closePanna: row.result.close_panna ?? null,
+          openDigit: row.result.open_digit ?? null,
+          closeDigit: row.result.close_digit ?? null,
+          jodi: row.result.jodi ?? null,
         }
       : null,
   );
@@ -1076,7 +1182,7 @@ export async function updateBetByAdmin(
     if (!enriched) throw Err.notFound("Bet not found");
     return enriched;
   } catch (err) {
-    throw mapDbError(err);
+    rethrowMappedDbError(err);
   }
 }
 
@@ -1128,7 +1234,7 @@ export async function deleteBetByAdmin(
       return deleted;
     });
   } catch (err) {
-    throw mapDbError(err);
+    rethrowMappedDbError(err);
   }
 }
 

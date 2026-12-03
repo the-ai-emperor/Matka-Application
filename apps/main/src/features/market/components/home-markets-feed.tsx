@@ -98,6 +98,7 @@ export function HomeMarketsFeed({
               key={market.id}
               market={market}
               holidays={initialData.holidays}
+              result={initialData.resultsMap?.[market.id] ?? null}
               now={now}
               playHref={`/market/${market.id}`}
               chartsHref={`/more/charts?id=${market.id}`}
