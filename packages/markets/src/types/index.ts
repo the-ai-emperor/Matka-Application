@@ -90,3 +90,10 @@ export interface AdminGameRatesData {
   rates: GameRate[];
   markets: Market[];
 }
+
+export interface UserMarketsData {
+  markets: Market[];
+  holidays: MarketHoliday[];
+  rates: GameRate[];
+  fetchedAt: number;
+}

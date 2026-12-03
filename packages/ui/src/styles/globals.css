@@ -17,13 +17,13 @@
   --secondary: oklch(0.98 0 0);
   --secondary-foreground: oklch(0.14 0.05 255);
   --muted: oklch(0.24 0.06 255);
-  --muted-foreground: oklch(0.80 0.02 250);
+  --muted-foreground: oklch(0.8 0.02 250);
   --accent: oklch(0.24 0.06 255);
   --accent-foreground: oklch(0.99 0 0);
   --destructive: oklch(0.63 0.24 25);
   --destructive-foreground: oklch(0.99 0 0);
-  --border: oklch(0.79 0.17 85 / 0.40);
-  --border-gold: oklch(0.79 0.17 85 / 0.70);
+  --border: oklch(0.79 0.17 85 / 0.4);
+  --border-gold: oklch(0.79 0.17 85 / 0.7);
   --input: oklch(0.79 0.17 85 / 0.35);
   --ring: oklch(0.79 0.17 85 / 0.7);
   --chart-1: oklch(0.72 0.19 145);
@@ -105,13 +105,13 @@ body {
   --secondary: oklch(0.98 0 0);
   --secondary-foreground: oklch(0.14 0.05 255);
   --muted: oklch(0.24 0.06 255);
-  --muted-foreground: oklch(0.80 0.02 250);
+  --muted-foreground: oklch(0.8 0.02 250);
   --accent: oklch(0.24 0.06 255);
   --accent-foreground: oklch(0.99 0 0);
   --destructive: oklch(0.63 0.24 25);
   --destructive-foreground: oklch(0.99 0 0);
-  --border: oklch(0.79 0.17 85 / 0.40);
-  --border-gold: oklch(0.79 0.17 85 / 0.70);
+  --border: oklch(0.79 0.17 85 / 0.4);
+  --border-gold: oklch(0.79 0.17 85 / 0.7);
   --input: oklch(0.79 0.17 85 / 0.35);
   --ring: oklch(0.79 0.17 85 / 0.7);
   --chart-1: oklch(0.72 0.19 145);
@@ -141,10 +141,12 @@ body {
   html {
     @apply font-sans;
   }
-  button:not(:disabled), [role="button"]:not(:disabled) {
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
     cursor: pointer;
   }
-  button, [role="button"] {
+  button,
+  [role="button"] {
     border-color: var(--border);
   }
 }
@@ -179,7 +181,8 @@ body {
 /* Firefox scrollbar */
 * {
   scrollbar-width: thin;
-  scrollbar-color: color-mix(in oklch, var(--foreground) 16%, transparent) transparent;
+  scrollbar-color: color-mix(in oklch, var(--foreground) 16%, transparent)
+    transparent;
 }
 
 /* Utility to completely hide scrollbars on touch-scrollable chips/pills */
@@ -194,7 +197,9 @@ body {
 }
 
 /* Hide horizontal scrollbar across app and dashboard by default; only allow in table containers */
-*:not(table):not([data-table-container]):not(.table-container):not(.overflow-x-auto:has(table))::-webkit-scrollbar:horizontal {
+*:not(table):not([data-table-container]):not(.table-container):not(
+    .overflow-x-auto:has(table)
+  )::-webkit-scrollbar:horizontal {
   display: none !important;
   height: 0 !important;
 }
@@ -221,7 +226,8 @@ body {
 
 /* Floating subtle levitation for market results */
 @keyframes float-subtle {
-  0%, 100% {
+  0%,
+  100% {
     transform: translateY(0px);
   }
   50% {
@@ -235,7 +241,8 @@ body {
 
 /* Blinking / pulsating play button animation for running markets */
 @keyframes pulse-play {
-  0%, 100% {
+  0%,
+  100% {
     transform: scale(1);
     box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
     opacity: 1;
@@ -253,7 +260,8 @@ body {
 
 /* Blinking pulsating alert for low balance deposit CTA */
 @keyframes blink-deposit-red {
-  0%, 100% {
+  0%,
+  100% {
     opacity: 1;
     transform: scale(1);
     box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
@@ -271,7 +279,8 @@ body {
 
 /* Staggered string/wave bounce effect for market result characters */
 @keyframes string-bounce {
-  0%, 100% {
+  0%,
+  100% {
     transform: translateY(0);
   }
   30% {
@@ -280,4 +289,9 @@ body {
   60% {
     transform: translateY(0.5px);
   }
+}
+
+.animate-string-char {
+  display: inline-block;
+  animation: string-bounce 2.4s cubic-bezier(0.28, 0.84, 0.42, 1) infinite;
 }

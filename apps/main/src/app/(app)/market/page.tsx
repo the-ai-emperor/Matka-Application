@@ -1,11 +1,21 @@
-import { AppPageShell } from "@/features/app/components/app-page-shell";
+import { redirect } from "next/navigation";
 
-export default function MarketPage() {
-  return (
-    <AppPageShell
-      title="Market"
-      description="Available games and market timings."
-    />
-  );
+export const dynamic = "force-dynamic";
+
+interface MarketRedirectPageProps {
+  searchParams: Promise<{ id?: string; game?: string }>;
 }
 
+export default async function MarketRedirectPage({
+  searchParams,
+}: MarketRedirectPageProps) {
+  const { id, game } = await searchParams;
+
+  if (id && game) {
+    redirect(`/market/${id}/${game}`);
+  }
+  if (id) {
+    redirect(`/market/${id}`);
+  }
+  redirect("/");
+}

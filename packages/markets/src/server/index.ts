@@ -14,3 +14,8 @@ export {
   updateGameRateByAdmin,
   deleteGameRateByAdmin,
 } from "./markets-service";
+
+export {
+  getUserMarketsData,
+  type UserMarketsData,
+} from "./user-markets-service";

@@ -1,19 +1,30 @@
-import { AppPageShell } from "@/features/app/components/app-page-shell";
+import type { Metadata } from "next";
+import { siteConfig } from "@repo/config";
+import { getUserMarketsData } from "@repo/markets/server";
+import { HomeMarketsFeed } from "@/features/market/components/home-markets-feed";
+import { getAppBettingSettings } from "@/lib/app-settings.server";
+import { getCurrentAuth } from "@/lib/auth.server";
 
-export default function AppHomePage() {
+export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: `${siteConfig.name} - Home`,
+  description: "Live markets, timings, and play options.",
+};
+
+export default async function HomePage() {
+  const session = await getCurrentAuth();
+  const [marketsData, settings] = await Promise.all([
+    getUserMarketsData(),
+    getAppBettingSettings(session?.user.id),
+  ]);
+
   return (
-    <AppPageShell
-      title="Home"
-      description="Markets & quick navigation"
-      links={[
-        { label: "Markets", href: "/market" },
-        { label: "Funds", href: "/funds" },
-        { label: "Bid History", href: "/bids" },
-        { label: "Winning History", href: "/winning-history" },
-        { label: "Bonuses", href: "/bonuses" },
-        { label: "More", href: "/more" },
-      ]}
+    <HomeMarketsFeed
+      initialData={marketsData}
+      maintenanceMode={settings.maintenanceMode}
+      livePlayersCount={settings.liveOnlinePlayersCount}
+      livePlayersVariance={settings.liveOnlinePlayersVariance}
     />
   );
 }
-
