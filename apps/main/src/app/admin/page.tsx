@@ -9,7 +9,7 @@ export default function AdminDashboardPage() {
         { label: "Users", href: "/admin/users" },
         { label: "Transactions", href: "/admin/transactions" },
         { label: "Payments", href: "/admin/payments" },
-        { label: "Declare Result", href: "/admin/main-market/declare-result" },
+        { label: "Declare Result", href: "/admin/declare-result" },
         { label: "Settings", href: "/admin/settings" },
       ]}
     />

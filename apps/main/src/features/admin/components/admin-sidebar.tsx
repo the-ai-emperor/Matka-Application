@@ -56,23 +56,23 @@ const navGroups: NavGroup[] = [
     ],
   },
   {
-    label: "Main Market",
+    label: "Game Management",
     items: [
       {
-        title: "Mechanics",
-        href: "/admin/main-market/mechanics",
+        title: "Markets",
+        href: "/admin/markets",
         icon: IconTopologyStar3,
       },
       {
         title: "Declare Result",
-        href: "/admin/main-market/declare-result",
+        href: "/admin/declare-result",
         icon: IconSpeakerphone,
       },
-      { title: "Bids", href: "/admin/main-market/bids", icon: IconTicket },
-      { title: "Results", href: "/admin/main-market/results", icon: IconTrophy },
+      { title: "Bids", href: "/admin/bids", icon: IconTicket },
+      { title: "Results", href: "/admin/results", icon: IconTrophy },
       {
         title: "Game Rates",
-        href: "/admin/main-market/game-rates",
+        href: "/admin/game-rates",
         icon: IconPercentage,
       },
     ],

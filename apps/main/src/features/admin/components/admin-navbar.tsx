@@ -20,18 +20,11 @@ function getSectionTitle(pathname: string): string {
   if (pathname.includes("/referrals")) return "Referrals Network";
   if (pathname.includes("/bonuses")) return "Bonuses";
   if (pathname.includes("/settings")) return "Settings";
-  if (pathname.includes("/main-market/mechanics"))
-    return "Main Market Mechanics";
-  if (pathname.includes("/main-market/declare-result")) return "Result Declare";
-  if (pathname.includes("/main-market/bids")) return "Main Market Bids";
-  if (pathname.includes("/main-market/results")) return "Main Market Results";
-  if (pathname.includes("/main-market/game-rates"))
-    return "Main Market Rates";
-  if (pathname.includes("/own-market/mechanics")) return "Own Market Mechanics";
-  if (pathname.includes("/own-market/bids")) return "Own Market Bids";
-  if (pathname.includes("/own-market/results")) return "Own Market Results";
-  if (pathname.includes("/own-market/game-rates")) return "Own Market Rates";
-  if (pathname.includes("/bids")) return "All Bids";
+  if (pathname.includes("/markets")) return "Markets";
+  if (pathname.includes("/declare-result")) return "Declare Result";
+  if (pathname.includes("/bids")) return "Bids";
+  if (pathname.includes("/results")) return "Results";
+  if (pathname.includes("/game-rates")) return "Game Rates";
   return "Admin Console";
 }
 
