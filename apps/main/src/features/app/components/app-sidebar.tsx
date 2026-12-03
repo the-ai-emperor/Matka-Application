@@ -18,6 +18,7 @@ import { formatDisplayPhone } from "@repo/auth/schemas";
 import { useAuthStore } from "@repo/auth/stores/auth-store";
 import { siteConfig } from "@repo/config";
 import logo from "@repo/config/logo.png";
+import { formatRupees } from "@repo/transactions/utils";
 import { Button } from "@repo/ui/components/ui/button";
 import { cn } from "@repo/ui/lib/utils";
 
@@ -133,7 +134,7 @@ export function AppSidebar({
               </div>
               {isActive ? (
                 <div className="shrink-0 rounded-full border border-primary/20 bg-primary/10 px-2 py-0.5 font-mono text-[11px] font-bold text-primary">
-                  ₹0
+                  {formatRupees(user.balance)}
                 </div>
               ) : null}
             </div>

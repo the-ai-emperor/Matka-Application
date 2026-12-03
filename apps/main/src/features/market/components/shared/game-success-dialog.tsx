@@ -101,6 +101,16 @@ export function GameSuccessDialog({
               <span>All Games</span>
             </Link>
           </div>
+
+          <Link
+            href="/bids"
+            className={cn(
+              buttonVariants({ variant: "default", size: "sm" }),
+              "w-full gap-1.5 text-xs font-semibold",
+            )}
+          >
+            <span>View Bid History</span>
+          </Link>
         </div>
       </DialogContent>
     </Dialog>

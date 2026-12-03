@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { gameTypeValues } from "@repo/database/enums/game_type";
+import { winningStatusValues } from "@repo/database/enums/winning_status";
 
 export const createMarketSchema = z
   .object({
@@ -100,3 +101,109 @@ export const updateGameRateSchema = z
   .strict();
 
 export type UpdateGameRateInput = z.infer<typeof updateGameRateSchema>;
+
+export const betSessionValues = ["open", "close"] as const;
+
+export const placeBetItemSchema = z
+  .object({
+    primaryOption: z.string().trim().min(1, "Option is required").max(16),
+    secondaryOption: z.string().trim().max(16).nullable().optional(),
+    session: z.enum(betSessionValues).nullable().optional(),
+    amount: z
+      .number()
+      .int("Stake amount must be a whole number")
+      .positive("Stake amount must be greater than zero"),
+  })
+  .strict();
+
+export type PlaceBetItemInput = z.infer<typeof placeBetItemSchema>;
+
+export const placeBetsSchema = z
+  .object({
+    marketId: z.string().uuid("Invalid market ID"),
+    gameType: z.enum(gameTypeValues),
+    session: z.enum(betSessionValues).nullable().optional(),
+    bets: z
+      .array(placeBetItemSchema)
+      .min(1, "Select at least one number to place a bet")
+      .max(250, "Too many bets in a single submission"),
+  })
+  .strict();
+
+export type PlaceBetsInput = z.infer<typeof placeBetsSchema>;
+
+export const listBetsSchema = z
+  .object({
+    authId: z.string().uuid().optional(),
+    marketId: z.union([z.string().uuid(), z.literal("all")]).optional(),
+    gameType: z.union([z.enum(gameTypeValues), z.literal("all")]).optional(),
+    session: z.union([z.enum(betSessionValues), z.literal("all")]).optional(),
+    winStatus: z
+      .union([z.enum(winningStatusValues), z.literal("all")])
+      .optional(),
+    dateFrom: z
+      .string()
+      .trim()
+      .regex(/^\d{4}-\d{2}-\d{2}$/)
+      .optional(),
+    dateTo: z
+      .string()
+      .trim()
+      .regex(/^\d{4}-\d{2}-\d{2}$/)
+      .optional(),
+    search: z.string().trim().max(100).optional(),
+    page: z.number().int().min(1).optional(),
+    limit: z.number().int().min(1).max(100).optional(),
+    sortBy: z
+      .enum(["created_at", "updated_at", "amount", "game_type", "win_status"])
+      .optional(),
+    sortOrder: z.enum(["asc", "desc"]).optional(),
+  })
+  .strict();
+
+export type ListBetsInput = z.infer<typeof listBetsSchema>;
+
+export const betIdSchema = z
+  .object({
+    id: z.string().uuid("Invalid bet ID"),
+  })
+  .strict();
+
+export const updateBetSchema = z
+  .object({
+    id: z.string().uuid("Invalid bet ID"),
+    amount: z
+      .number()
+      .int("Stake amount must be a whole number")
+      .positive("Stake amount must be greater than zero")
+      .optional(),
+    session: z.enum(betSessionValues).nullable().optional(),
+    primaryOption: z.string().trim().min(1).max(16).optional(),
+    secondaryOption: z.string().trim().max(16).nullable().optional(),
+    winStatus: z.enum(winningStatusValues).optional(),
+    winAmount: z
+      .number()
+      .int("Win amount must be a whole number")
+      .nonnegative("Win amount cannot be negative")
+      .optional(),
+  })
+  .strict();
+
+export type UpdateBetInput = z.infer<typeof updateBetSchema>;
+
+export const bidsOverviewSchema = z
+  .object({
+    dateFrom: z
+      .string()
+      .trim()
+      .regex(/^\d{4}-\d{2}-\d{2}$/)
+      .optional(),
+    dateTo: z
+      .string()
+      .trim()
+      .regex(/^\d{4}-\d{2}-\d{2}$/)
+      .optional(),
+  })
+  .strict();
+
+export type BidsOverviewInput = z.infer<typeof bidsOverviewSchema>;

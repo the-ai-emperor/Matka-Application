@@ -2,6 +2,7 @@ import { authErrors } from "./schema/auth/auth/auth.errors";
 import { authOtpsErrors } from "./schema/auth/auth_otps/auth_otps.errors";
 import { walletErrors } from "./schema/auth/wallet/wallet.errors";
 import { gameRatesErrors } from "./schema/markets/game_rates/game_rates.errors";
+import { marketBetsErrors } from "./schema/markets/market_bets/market_bets.errors";
 import { marketHolidaysErrors } from "./schema/markets/market_holidays/market_holidays.errors";
 import { marketsErrors } from "./schema/markets/markets/markets.errors";
 import { referralsErrors } from "./schema/referrals/referrals/referrals.errors";
@@ -68,6 +69,7 @@ export const dbErrors = composeDbErrors([
   marketsErrors,
   marketHolidaysErrors,
   gameRatesErrors,
+  marketBetsErrors,
   transactionsErrors,
   payoutMethodsErrors,
 ]);

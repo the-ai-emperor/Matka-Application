@@ -18,6 +18,7 @@ import { cn } from "@repo/ui/lib/utils";
 import { GameActionBar } from "../shared/game-action-bar";
 import { MarketGameHeader } from "../shared/game-header";
 import { GameSuccessDialog } from "../shared/game-success-dialog";
+import { usePlaceMarketBets } from "../../hooks/use-place-market-bets";
 
 type SangamSide = "open" | "close";
 
@@ -52,6 +53,8 @@ export function FullSangamGameView({
     bids: number;
     amount: number;
   } | null>(null);
+  const { submitBets, isSubmitting, errorMessage, clearError } =
+    usePlaceMarketBets();
 
   const displayedPannas = React.useMemo(
     () => getPannasByAnk(ALL_220_PANNAS, activeTab),
@@ -113,17 +116,29 @@ export function FullSangamGameView({
   const hasInvalidMinBid = effectiveBids.some((b) => b.amount < minBidRupees);
 
   const handleClear = () => {
+    clearError();
     setItems([]);
     setOpenPanna(null);
     setClosePanna(null);
     setActiveSide("open");
   };
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     if (effectiveBids.length === 0 || hasInvalidMinBid) return;
+    const res = await submitBets({
+      marketId: market.id,
+      gameType: "full_sangam",
+      session: null,
+      bets: effectiveBids.map((b) => ({
+        primaryOption: b.openPanna,
+        secondaryOption: b.closePanna,
+        amount: b.amount,
+      })),
+    });
+    if (!res) return;
     setSuccessSummary({
-      bids: effectiveBids.length,
-      amount: totalStakeRupees,
+      bids: res.betCount,
+      amount: res.totalAmount,
     });
     handleClear();
   };
@@ -393,7 +408,9 @@ export function FullSangamGameView({
         minBidRupees={minBidRupees}
         hasInvalidMinBid={hasInvalidMinBid}
         onClear={handleClear}
-        onSubmit={handleSubmit}
+        onSubmit={() => void handleSubmit()}
+        isSubmitting={isSubmitting}
+        errorMessage={errorMessage}
       />
 
       <GameSuccessDialog

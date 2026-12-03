@@ -15,7 +15,7 @@ export interface EffectiveGameRateResult {
 }
 
 export function isMarketRunning(status: MarketLiveStatus): boolean {
-  return status === "open" || status === "opened";
+  return status === "running" || status === "open" || status === "opened";
 }
 
 export function formatRateRatio(baseValue: number, rateValue: number): string {

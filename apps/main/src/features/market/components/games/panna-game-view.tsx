@@ -21,6 +21,7 @@ import { GameQuickFilters } from "../shared/game-quick-filters";
 import { GameSessionPicker } from "../shared/game-session-picker";
 import { GameSuccessDialog } from "../shared/game-success-dialog";
 import { InlineBidCell } from "../shared/number-matrix-cell";
+import { usePlaceMarketBets } from "../../hooks/use-place-market-bets";
 
 export type PannaGameKind = "single_panna" | "double_panna" | "triple_panna";
 
@@ -75,6 +76,8 @@ export function PannaGameView({
     amount: number;
     session: BetSession;
   } | null>(null);
+  const { submitBets, isSubmitting, errorMessage, clearError } =
+    usePlaceMarketBets();
 
   const effectiveSession: BetSession =
     selectedSession === "open" &&
@@ -149,11 +152,21 @@ export function PannaGameView({
   const totalStakeRupees = activeBets.reduce((sum, [, amt]) => sum + amt, 0);
   const hasInvalidMinBid = activeBets.some(([, amt]) => amt < minBidRupees);
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     if (activeBets.length === 0 || hasInvalidMinBid || isSessionBlocked) return;
+    const res = await submitBets({
+      marketId: market.id,
+      gameType: gameKind,
+      session: effectiveSession,
+      bets: activeBets.map(([panna, amount]) => ({
+        primaryOption: panna,
+        amount,
+      })),
+    });
+    if (!res) return;
     setSuccessSummary({
-      bids: activeBets.length,
-      amount: totalStakeRupees,
+      bids: res.betCount,
+      amount: res.totalAmount,
       session: effectiveSession,
     });
     setPannaAmounts({});
@@ -248,9 +261,14 @@ export function PannaGameView({
         betCount={activeBets.length}
         minBidRupees={minBidRupees}
         hasInvalidMinBid={hasInvalidMinBid}
-        onClear={() => setPannaAmounts({})}
-        onSubmit={handleSubmit}
+        onClear={() => {
+          clearError();
+          setPannaAmounts({});
+        }}
+        onSubmit={() => void handleSubmit()}
         disabled={isSessionBlocked}
+        isSubmitting={isSubmitting}
+        errorMessage={errorMessage}
       />
 
       <GameSuccessDialog

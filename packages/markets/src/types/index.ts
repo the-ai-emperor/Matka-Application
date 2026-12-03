@@ -1,6 +1,13 @@
 import { gameTypeValues, type GameType } from "@repo/database/enums/game_type";
+import {
+  winningStatusValues,
+  type WinningStatus,
+} from "@repo/database/enums/winning_status";
 
 export { gameTypeValues, type GameType };
+export { winningStatusValues, type WinningStatus };
+
+export type BetSession = "open" | "close";
 
 export type DayOfWeek =
   | "monday"
@@ -96,4 +103,80 @@ export interface UserMarketsData {
   holidays: MarketHoliday[];
   rates: GameRate[];
   fetchedAt: number;
+}
+
+export interface MarketBet {
+  id: string;
+  authId: string;
+  marketId: string;
+  gameType: GameType;
+  gameName: string;
+  session: BetSession | null;
+  primaryOption: string;
+  secondaryOption: string | null;
+  amount: number;
+  rateMultiplier: number;
+  potentialPayout: number;
+  winStatus: WinningStatus;
+  winAmount: number;
+  betDate: string;
+  resultId: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface BetUserSummary {
+  id: string;
+  name: string;
+  phone: string;
+  isActive: boolean;
+}
+
+export interface BetMarketSummary {
+  id: string;
+  name: string;
+  openingTime: string;
+  closingTime: string;
+}
+
+export interface MarketBetWithDetails extends MarketBet {
+  user: BetUserSummary | null;
+  market: BetMarketSummary | null;
+}
+
+export interface BetStats {
+  totalCount: number;
+  totalStake: number;
+  totalWin: number;
+  pendingCount: number;
+  wonCount: number;
+  lostCount: number;
+  lossStake: number;
+  pendingStake: number;
+}
+
+export interface GameTurnoverItem {
+  gameType: GameType;
+  gameName: string;
+  bidsCount: number;
+  totalAmount: number;
+}
+
+export interface ListBetsResult {
+  bets: MarketBetWithDetails[];
+  total: number;
+  stats: BetStats;
+}
+
+export interface AdminBidsOverviewData {
+  stats: BetStats;
+  turnover: GameTurnoverItem[];
+}
+
+export interface PlaceBetsResult {
+  success: true;
+  betCount: number;
+  totalAmount: number;
+  totalPotentialPayout: number;
+  newBalance: number;
 }

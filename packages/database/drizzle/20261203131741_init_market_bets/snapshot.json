@@ -1,0 +1,793 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "13b0dd00-6abb-4f32-afd3-a2f2de7649ca",
+  "prevIds": [
+    "0e22f324-344d-4392-a4f3-b9f457758202"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "winning_status"
+      ],
+      "writes": [
+        "s|enum|public.winning_status",
+        "n|enum|public.winning_status",
+        "e|enum|public.winning_status",
+        "n|type|public.winning_status"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "market_bets"
+      ],
+      "writes": [
+        "s|tbl|public.market_bets",
+        "n|tbl|public.market_bets",
+        "e|tbl|public.market_bets",
+        "n|rel|public.market_bets",
+        "n|type|public.market_bets",
+        "n|rel|public.market_bets_pkey"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.game_type",
+        "n|enum|public.winning_status"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "market_bets",
+        "market_bets_auth_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.market_bets_auth_id_idx",
+        "n|idx|public.market_bets_auth_id_idx",
+        "e|idx|public.market_bets_auth_id_idx",
+        "n|rel|public.market_bets_auth_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.market_bets",
+        "n|sch|public",
+        "n|col|public.market_bets.auth_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "market_bets",
+        "market_bets_market_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.market_bets_market_id_idx",
+        "n|idx|public.market_bets_market_id_idx",
+        "e|idx|public.market_bets_market_id_idx",
+        "n|rel|public.market_bets_market_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.market_bets",
+        "n|sch|public",
+        "n|col|public.market_bets.market_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "market_bets",
+        "market_bets_auth_updated_at_idx"
+      ],
+      "writes": [
+        "s|idx|public.market_bets_auth_updated_at_idx",
+        "n|idx|public.market_bets_auth_updated_at_idx",
+        "e|idx|public.market_bets_auth_updated_at_idx",
+        "n|rel|public.market_bets_auth_updated_at_idx"
+      ],
+      "reads": [
+        "n|tbl|public.market_bets",
+        "n|sch|public",
+        "n|col|public.market_bets.auth_id",
+        "n|col|public.market_bets.updated_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "market_bets",
+        "market_bets_created_at_primary_opt_idx"
+      ],
+      "writes": [
+        "s|idx|public.market_bets_created_at_primary_opt_idx",
+        "n|idx|public.market_bets_created_at_primary_opt_idx",
+        "e|idx|public.market_bets_created_at_primary_opt_idx",
+        "n|rel|public.market_bets_created_at_primary_opt_idx"
+      ],
+      "reads": [
+        "n|tbl|public.market_bets",
+        "n|sch|public",
+        "n|col|public.market_bets.created_at",
+        "n|col|public.market_bets.primary_option"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "market_bets",
+        "market_bets_market_bet_date_idx"
+      ],
+      "writes": [
+        "s|idx|public.market_bets_market_bet_date_idx",
+        "n|idx|public.market_bets_market_bet_date_idx",
+        "e|idx|public.market_bets_market_bet_date_idx",
+        "n|rel|public.market_bets_market_bet_date_idx"
+      ],
+      "reads": [
+        "n|tbl|public.market_bets",
+        "n|sch|public",
+        "n|col|public.market_bets.market_id",
+        "n|col|public.market_bets.bet_date"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "market_bets",
+        "market_bets_bet_date_game_type_idx"
+      ],
+      "writes": [
+        "s|idx|public.market_bets_bet_date_game_type_idx",
+        "n|idx|public.market_bets_bet_date_game_type_idx",
+        "e|idx|public.market_bets_bet_date_game_type_idx",
+        "n|rel|public.market_bets_bet_date_game_type_idx"
+      ],
+      "reads": [
+        "n|tbl|public.market_bets",
+        "n|sch|public",
+        "n|col|public.market_bets.bet_date",
+        "n|col|public.market_bets.game_type"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "market_bets",
+        "market_bets_win_status_idx"
+      ],
+      "writes": [
+        "s|idx|public.market_bets_win_status_idx",
+        "n|idx|public.market_bets_win_status_idx",
+        "e|idx|public.market_bets_win_status_idx",
+        "n|rel|public.market_bets_win_status_idx"
+      ],
+      "reads": [
+        "n|tbl|public.market_bets",
+        "n|sch|public",
+        "n|col|public.market_bets.win_status"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "market_bets"
+      ],
+      "writes": [
+        "s|fk|public.market_bets.market_bets_auth_id_auth_id_fkey",
+        "n|fk|public.market_bets.market_bets_auth_id_auth_id_fkey",
+        "e|fk|public.market_bets.market_bets_auth_id_auth_id_fkey",
+        "n|con|public.market_bets.market_bets_auth_id_auth_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.market_bets",
+        "n|sch|public",
+        "n|tbl|public.auth",
+        "n|sch|public",
+        "n|col|public.market_bets.auth_id",
+        "n|col|public.auth.id",
+        "e|uniqueness|public.auth.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "market_bets"
+      ],
+      "writes": [
+        "s|fk|public.market_bets.market_bets_market_id_markets_id_fkey",
+        "n|fk|public.market_bets.market_bets_market_id_markets_id_fkey",
+        "e|fk|public.market_bets.market_bets_market_id_markets_id_fkey",
+        "n|con|public.market_bets.market_bets_market_id_markets_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.market_bets",
+        "n|sch|public",
+        "n|tbl|public.markets",
+        "n|sch|public",
+        "n|col|public.market_bets.market_id",
+        "n|col|public.markets.id",
+        "e|uniqueness|public.markets.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "market_bets",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "winning_status",
+        "values": [
+          "pending",
+          "win",
+          "lost",
+          "refunded",
+          "cancelled"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "market_bets",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "market_bets",
+        "name": "auth_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "market_bets",
+        "name": "market_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "market_bets",
+        "name": "game_type",
+        "type": "game_type",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "market_bets",
+        "name": "session",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "market_bets",
+        "name": "primary_option",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "market_bets",
+        "name": "secondary_option",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "market_bets",
+        "name": "amount",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "market_bets",
+        "name": "rate_multiplier",
+        "type": "double precision",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "market_bets",
+        "name": "potential_payout",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "market_bets",
+        "name": "win_status",
+        "type": "winning_status",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'pending'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "market_bets",
+        "name": "win_amount",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "market_bets",
+        "name": "bet_date",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "(timezone('Asia/Kolkata', now()))",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "market_bets",
+        "name": "result_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "market_bets",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "market_bets",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "market_bets",
+        "name": "market_bets_auth_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "auth_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "market_bets",
+        "name": "market_bets_market_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "market_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "market_bets",
+        "name": "market_bets_auth_updated_at_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "auth_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "updated_at",
+            "isExpression": false,
+            "asc": false,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "market_bets",
+        "name": "market_bets_created_at_primary_opt_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "created_at",
+            "isExpression": false,
+            "asc": false,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "primary_option",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "market_bets",
+        "name": "market_bets_market_bet_date_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "market_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "bet_date",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "market_bets",
+        "name": "market_bets_bet_date_game_type_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "bet_date",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "game_type",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "market_bets",
+        "name": "market_bets_win_status_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "win_status",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "market_bets",
+        "name": "market_bets_auth_id_auth_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "auth_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "auth",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "market_bets",
+        "name": "market_bets_market_id_markets_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "market_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "markets",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "RESTRICT",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "market_bets",
+        "name": "market_bets_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "market_bets",
+        "name": "market_bets_amount_positive_ck",
+        "value": "\"amount\" > 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "market_bets",
+        "name": "market_bets_win_amount_non_negative_ck",
+        "value": "\"win_amount\" >= 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "market_bets",
+        "name": "market_bets_session_ck",
+        "value": "\"session\" IS NULL OR \"session\" IN ('open', 'close')",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

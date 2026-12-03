@@ -16,6 +16,7 @@ import { MarketGameHeader } from "../shared/game-header";
 import { GameQuickFilters } from "../shared/game-quick-filters";
 import { GameSuccessDialog } from "../shared/game-success-dialog";
 import { InlineBidCell } from "../shared/number-matrix-cell";
+import { usePlaceMarketBets } from "../../hooks/use-place-market-bets";
 
 export interface JodiGameViewProps {
   market: Market;
@@ -41,6 +42,8 @@ export function JodiGameView({
     bids: number;
     amount: number;
   } | null>(null);
+  const { submitBets, isSubmitting, errorMessage, clearError } =
+    usePlaceMarketBets();
 
   const visibleJodis = React.useMemo(
     () => getJodisByBracket(activeBracket),
@@ -95,9 +98,19 @@ export function JodiGameView({
   const totalStakeRupees = activeBets.reduce((sum, [, amt]) => sum + amt, 0);
   const hasInvalidMinBid = activeBets.some(([, amt]) => amt < minBidRupees);
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     if (activeBets.length === 0 || hasInvalidMinBid) return;
-    setSuccessSummary({ bids: activeBets.length, amount: totalStakeRupees });
+    const res = await submitBets({
+      marketId: market.id,
+      gameType: "jodi",
+      session: null,
+      bets: activeBets.map(([jodi, amount]) => ({
+        primaryOption: jodi,
+        amount,
+      })),
+    });
+    if (!res) return;
+    setSuccessSummary({ bids: res.betCount, amount: res.totalAmount });
     setJodiAmounts({});
   };
 
@@ -182,8 +195,13 @@ export function JodiGameView({
         betCount={activeBets.length}
         minBidRupees={minBidRupees}
         hasInvalidMinBid={hasInvalidMinBid}
-        onClear={() => setJodiAmounts({})}
-        onSubmit={handleSubmit}
+        onClear={() => {
+          clearError();
+          setJodiAmounts({});
+        }}
+        onSubmit={() => void handleSubmit()}
+        isSubmitting={isSubmitting}
+        errorMessage={errorMessage}
       />
 
       <GameSuccessDialog
