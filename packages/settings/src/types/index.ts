@@ -8,20 +8,16 @@ export { settingCategories, settingValueTypes };
 export type SettingValueType = (typeof settingValueTypes)[number];
 export type SettingCategory = (typeof settingCategories)[number];
 
-export interface AnnouncementBannerData {
+export type AnnouncementBannerData = {
   title: string;
   description: string;
   action_link: string;
   action_label: string;
   is_active: boolean;
-}
+};
 
 export type SettingParsedValue =
-  | string
-  | number
-  | boolean
-  | Record<string, unknown>
-  | AnnouncementBannerData;
+  string | number | boolean | Record<string, unknown> | AnnouncementBannerData;
 
 export interface ResolvedSettingItem {
   slug: string;
@@ -53,4 +49,3 @@ export interface ResetSettingInput {
 export interface ListSettingsInput {
   authId?: string | null;
 }
-

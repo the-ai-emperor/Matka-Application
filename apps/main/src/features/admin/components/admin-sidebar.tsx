@@ -51,7 +51,11 @@ const navGroups: NavGroup[] = [
   {
     label: "Funds",
     items: [
-      { title: "Transactions", href: "/admin/transactions", icon: IconReceipt2 },
+      {
+        title: "Transactions",
+        href: "/admin/transactions",
+        icon: IconReceipt2,
+      },
       { title: "Payments", href: "/admin/payments", icon: IconCurrencyRupee },
     ],
   },
@@ -123,7 +127,10 @@ function SidebarContent({
 
       <nav className="flex flex-1 flex-col gap-5 overflow-y-auto p-3">
         {navGroups.map((group) => (
-          <div key={group.label} className="flex flex-col gap-1">
+          <div
+            key={group.label}
+            className="flex flex-col gap-1"
+          >
             <h3 className="px-2 text-[11px] font-semibold tracking-wider text-muted-foreground/80 uppercase">
               {group.label}
             </h3>

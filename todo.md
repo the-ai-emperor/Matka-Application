@@ -8,4 +8,7 @@
 - [ ] **Public app settings consumer (`(app)`)**: Wire `getPublicSettings` from `@repo/settings/server` into `(app)` pages/notices (maintenance mode, announcement banner, deposit/withdrawal limits, support links, live players count) once those routes are ported.
 - [ ] **Referral activity progression & bonus triggers**: Update referral status (`registered` -> `active` on first bet, `success` + award `referral`/`referred` bonuses on first approved deposit) once `transactions` and `bonuses` modules are ported.
 - [ ] **User-facing referral pages (`(app)`)**: Port `/profile/referrals` and `/more/referrals` once `(app)` referral sub-routes are ready.
+- [ ] **Sync lockfile for `@repo/markets`**: Run `pnpm install` in your terminal to update `pnpm-lock.yaml` for `@repo/markets`.
+- [ ] **Wire `resultsMap` into `/admin/markets` status computation**: Pass today's market results into `MarketsView` / `computeMarketStatus` so `Opened` / `Closed` statuses reflect declared open/close results once the `results` module is ported.
+- [x] **Markets & Game Rates schema push**: `game_type` enum, `markets`, `market_holidays`, and `game_rates` tables pushed to PostgreSQL.
 - [x] **Database migration & SQL apply**: Tables (`auth`, `auth_otps`, `app_settings`, `user_referral_codes`, `referrals`) and `public.rpc_db_maintenance()` applied to PostgreSQL.

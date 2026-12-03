@@ -8,8 +8,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: `Settings - ${siteConfig.name} Admin`,
-  description:
-    "Configure dynamic app settings, limits, and support channels.",
+  description: "Configure dynamic app settings, limits, and support channels.",
 };
 
 export default async function AdminSettingsPage() {

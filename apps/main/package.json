@@ -14,6 +14,7 @@
     "@repo/config": "workspace:*",
     "@repo/core": "workspace:*",
     "@repo/database": "workspace:*",
+    "@repo/markets": "workspace:*",
     "@repo/referrals": "workspace:*",
     "@repo/settings": "workspace:*",
     "@repo/ui": "workspace:*",

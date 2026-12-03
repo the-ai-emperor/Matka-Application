@@ -24,6 +24,7 @@ function getSectionTitle(pathname: string): string {
   if (pathname.includes("/declare-result")) return "Declare Result";
   if (pathname.includes("/bids")) return "Bids";
   if (pathname.includes("/results")) return "Results";
+  if (pathname.startsWith("/admin/game-rates/")) return "Game Rate Details";
   if (pathname.includes("/game-rates")) return "Game Rates";
   return "Admin Console";
 }
@@ -53,7 +54,10 @@ export function AdminNavbar({ onMenuToggle }: { onMenuToggle: () => void }) {
         >
           <IconMenu2 className="size-5" />
         </Button>
-        <Link href="/admin" className="shrink-0 md:hidden">
+        <Link
+          href="/admin"
+          className="shrink-0 md:hidden"
+        >
           <div className="relative flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-border/70 bg-card/60 p-1 backdrop-blur-xs">
             <img
               src={logo.src}
@@ -80,4 +84,3 @@ export function AdminNavbar({ onMenuToggle }: { onMenuToggle: () => void }) {
     </header>
   );
 }
-

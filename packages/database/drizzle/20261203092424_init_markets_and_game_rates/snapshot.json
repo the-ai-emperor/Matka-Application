@@ -1,0 +1,939 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "b9fe6986-fd8e-47d9-95da-df58a75c7cf1",
+  "prevIds": [
+    "9ce66462-4636-484d-9511-ccd46d04a1c4"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "game_type"
+      ],
+      "writes": [
+        "s|enum|public.game_type",
+        "n|enum|public.game_type",
+        "e|enum|public.game_type",
+        "n|type|public.game_type"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "game_rates"
+      ],
+      "writes": [
+        "s|tbl|public.game_rates",
+        "n|tbl|public.game_rates",
+        "e|tbl|public.game_rates",
+        "n|rel|public.game_rates",
+        "n|type|public.game_rates",
+        "n|rel|public.game_rates_pkey"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.game_type"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "market_holidays"
+      ],
+      "writes": [
+        "s|tbl|public.market_holidays",
+        "n|tbl|public.market_holidays",
+        "e|tbl|public.market_holidays",
+        "n|rel|public.market_holidays",
+        "n|type|public.market_holidays",
+        "n|rel|public.market_holidays_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "markets"
+      ],
+      "writes": [
+        "s|tbl|public.markets",
+        "n|tbl|public.markets",
+        "e|tbl|public.markets",
+        "n|rel|public.markets",
+        "n|type|public.markets",
+        "n|rel|public.markets_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "game_rates",
+        "game_rates_is_deleted_idx"
+      ],
+      "writes": [
+        "s|idx|public.game_rates_is_deleted_idx",
+        "n|idx|public.game_rates_is_deleted_idx",
+        "e|idx|public.game_rates_is_deleted_idx",
+        "n|rel|public.game_rates_is_deleted_idx"
+      ],
+      "reads": [
+        "n|tbl|public.game_rates",
+        "n|sch|public",
+        "n|col|public.game_rates.is_deleted"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "game_rates",
+        "game_rates_market_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.game_rates_market_id_idx",
+        "n|idx|public.game_rates_market_id_idx",
+        "e|idx|public.game_rates_market_id_idx",
+        "n|rel|public.game_rates_market_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.game_rates",
+        "n|sch|public",
+        "n|col|public.game_rates.market_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "game_rates",
+        "game_rates_default_uq"
+      ],
+      "writes": [
+        "s|idx|public.game_rates_default_uq",
+        "n|idx|public.game_rates_default_uq",
+        "e|idx|public.game_rates_default_uq",
+        "n|rel|public.game_rates_default_uq"
+      ],
+      "reads": [
+        "n|tbl|public.game_rates",
+        "n|sch|public",
+        "n|col|public.game_rates.game_type"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "game_rates",
+        "game_rates_market_uq"
+      ],
+      "writes": [
+        "s|idx|public.game_rates_market_uq",
+        "n|idx|public.game_rates_market_uq",
+        "e|idx|public.game_rates_market_uq",
+        "n|rel|public.game_rates_market_uq"
+      ],
+      "reads": [
+        "n|tbl|public.game_rates",
+        "n|sch|public",
+        "n|col|public.game_rates.game_type",
+        "n|col|public.game_rates.market_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "market_holidays",
+        "market_holidays_market_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.market_holidays_market_id_idx",
+        "n|idx|public.market_holidays_market_id_idx",
+        "e|idx|public.market_holidays_market_id_idx",
+        "n|rel|public.market_holidays_market_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.market_holidays",
+        "n|sch|public",
+        "n|col|public.market_holidays.market_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "markets",
+        "markets_is_deleted_idx"
+      ],
+      "writes": [
+        "s|idx|public.markets_is_deleted_idx",
+        "n|idx|public.markets_is_deleted_idx",
+        "e|idx|public.markets_is_deleted_idx",
+        "n|rel|public.markets_is_deleted_idx"
+      ],
+      "reads": [
+        "n|tbl|public.markets",
+        "n|sch|public",
+        "n|col|public.markets.is_deleted"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "game_rates"
+      ],
+      "writes": [
+        "s|fk|public.game_rates.game_rates_market_id_markets_id_fkey",
+        "n|fk|public.game_rates.game_rates_market_id_markets_id_fkey",
+        "e|fk|public.game_rates.game_rates_market_id_markets_id_fkey",
+        "n|con|public.game_rates.game_rates_market_id_markets_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.game_rates",
+        "n|sch|public",
+        "n|tbl|public.markets",
+        "n|sch|public",
+        "n|col|public.game_rates.market_id",
+        "n|col|public.markets.id",
+        "e|uniqueness|public.markets.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "market_holidays"
+      ],
+      "writes": [
+        "s|fk|public.market_holidays.market_holidays_market_id_markets_id_fkey",
+        "n|fk|public.market_holidays.market_holidays_market_id_markets_id_fkey",
+        "e|fk|public.market_holidays.market_holidays_market_id_markets_id_fkey",
+        "n|con|public.market_holidays.market_holidays_market_id_markets_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.market_holidays",
+        "n|sch|public",
+        "n|tbl|public.markets",
+        "n|sch|public",
+        "n|col|public.market_holidays.market_id",
+        "n|col|public.markets.id",
+        "e|uniqueness|public.markets.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "game_rates",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "market_holidays",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "markets",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "game_type",
+        "values": [
+          "single_ank",
+          "jodi",
+          "single_panna",
+          "double_panna",
+          "triple_panna",
+          "half_sangam",
+          "full_sangam"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "game_rates",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "game_rates",
+        "name": "market_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "game_rates",
+        "name": "game_type",
+        "type": "game_type",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "game_rates",
+        "name": "base_value",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "1",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "game_rates",
+        "name": "rate_value",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "game_rates",
+        "name": "is_featured",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "game_rates",
+        "name": "is_active",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "true",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "game_rates",
+        "name": "is_deleted",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "game_rates",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "game_rates",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "market_holidays",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "market_holidays",
+        "name": "market_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "market_holidays",
+        "name": "date",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "market_holidays",
+        "name": "reason",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "market_holidays",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "market_holidays",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "markets",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "markets",
+        "name": "name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "markets",
+        "name": "opening_time",
+        "type": "time",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "markets",
+        "name": "closing_time",
+        "type": "time",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "markets",
+        "name": "is_active",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "true",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "markets",
+        "name": "is_holiday",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "markets",
+        "name": "weekly_holidays",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 1,
+        "default": "'{}'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "markets",
+        "name": "is_deleted",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "markets",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "markets",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "game_rates",
+        "name": "game_rates_is_deleted_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "is_deleted",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "game_rates",
+        "name": "game_rates_market_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "market_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "game_rates",
+        "name": "game_rates_default_uq",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "game_type",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"market_id\" IS NULL AND \"is_deleted\" = false",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "game_rates",
+        "name": "game_rates_market_uq",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "game_type",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "market_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"market_id\" IS NOT NULL AND \"is_deleted\" = false",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "market_holidays",
+        "name": "market_holidays_market_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "market_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "markets",
+        "name": "markets_is_deleted_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "is_deleted",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "game_rates",
+        "name": "game_rates_market_id_markets_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "market_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "markets",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "market_holidays",
+        "name": "market_holidays_market_id_markets_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "market_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "markets",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "game_rates",
+        "name": "game_rates_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "market_holidays",
+        "name": "market_holidays_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "markets",
+        "name": "markets_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    }
+  ]
+}

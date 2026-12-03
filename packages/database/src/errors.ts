@@ -1,5 +1,8 @@
 import { authErrors } from "./schema/auth/auth/auth.errors";
 import { authOtpsErrors } from "./schema/auth/auth_otps/auth_otps.errors";
+import { gameRatesErrors } from "./schema/markets/game_rates/game_rates.errors";
+import { marketHolidaysErrors } from "./schema/markets/market_holidays/market_holidays.errors";
+import { marketsErrors } from "./schema/markets/markets/markets.errors";
 import { referralsErrors } from "./schema/referrals/referrals/referrals.errors";
 import { userReferralCodesErrors } from "./schema/referrals/user_referral_codes/user_referral_codes.errors";
 import { appSettingsErrors } from "./schema/settings/app_settings/app_settings.errors";
@@ -58,4 +61,7 @@ export const dbErrors = composeDbErrors([
   appSettingsErrors,
   userReferralCodesErrors,
   referralsErrors,
+  marketsErrors,
+  marketHolidaysErrors,
+  gameRatesErrors,
 ]);

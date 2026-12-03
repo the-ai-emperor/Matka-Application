@@ -20,10 +20,7 @@ export default async function AdminReferralsPage({
 }: {
   searchParams: Promise<{ id?: string }>;
 }) {
-  const [{ id }, session] = await Promise.all([
-    searchParams,
-    getCurrentAuth(),
-  ]);
+  const [{ id }, session] = await Promise.all([searchParams, getCurrentAuth()]);
   const isAdmin = session?.user.userType === "admin";
 
   if (id) {

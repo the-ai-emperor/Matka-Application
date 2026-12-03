@@ -8,4 +8,3 @@ export default async function AdminUserDetailPage({
   const { id } = await params;
   return <UserDetailsView userId={id} />;
 }
-
