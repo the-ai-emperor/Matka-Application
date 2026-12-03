@@ -1,11 +1,14 @@
 import { authErrors } from "./schema/auth/auth/auth.errors";
 import { authOtpsErrors } from "./schema/auth/auth_otps/auth_otps.errors";
+import { walletErrors } from "./schema/auth/wallet/wallet.errors";
 import { gameRatesErrors } from "./schema/markets/game_rates/game_rates.errors";
 import { marketHolidaysErrors } from "./schema/markets/market_holidays/market_holidays.errors";
 import { marketsErrors } from "./schema/markets/markets/markets.errors";
 import { referralsErrors } from "./schema/referrals/referrals/referrals.errors";
 import { userReferralCodesErrors } from "./schema/referrals/user_referral_codes/user_referral_codes.errors";
 import { appSettingsErrors } from "./schema/settings/app_settings/app_settings.errors";
+import { payoutMethodsErrors } from "./schema/transactions/payout_methods/payout_methods.errors";
+import { transactionsErrors } from "./schema/transactions/transactions/transactions.errors";
 
 export interface DbErrorDefinition {
   readonly code: string;
@@ -58,10 +61,13 @@ export function composeDbErrors(
 export const dbErrors = composeDbErrors([
   authErrors,
   authOtpsErrors,
+  walletErrors,
   appSettingsErrors,
   userReferralCodesErrors,
   referralsErrors,
   marketsErrors,
   marketHolidaysErrors,
   gameRatesErrors,
+  transactionsErrors,
+  payoutMethodsErrors,
 ]);

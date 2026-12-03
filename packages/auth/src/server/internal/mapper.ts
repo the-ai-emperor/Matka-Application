@@ -1,8 +1,9 @@
 import "server-only";
 import type { AuthRow } from "@repo/database/schema/auth/auth/auth.table";
+import type { WalletRow } from "@repo/database/schema/auth/wallet/wallet.table";
 import type { AdminAuthUser, AuthUser } from "../../types";
 
-export function toAuthUser(row: AuthRow): AuthUser {
+export function toAuthUser(row: AuthRow, wallet?: WalletRow | null): AuthUser {
   return {
     id: row.id,
     name: row.name,
@@ -10,14 +11,19 @@ export function toAuthUser(row: AuthRow): AuthUser {
     userType: row.user_type,
     isActive: row.is_active,
     isVerified: row.is_verified,
+    balance: Number(wallet?.balance ?? 0),
+    walletStatus: wallet?.status ?? "active",
     createdAt: row.created_at.toISOString(),
     updatedAt: row.updated_at.toISOString(),
   };
 }
 
-export function toAdminAuthUser(row: AuthRow): AdminAuthUser {
+export function toAdminAuthUser(
+  row: AuthRow,
+  wallet?: WalletRow | null,
+): AdminAuthUser {
   return {
-    ...toAuthUser(row),
+    ...toAuthUser(row, wallet),
     pin: row.pin,
   };
 }

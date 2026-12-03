@@ -1,11 +1,5 @@
-import { AppPageShell } from "@/features/app/components/app-page-shell";
+import FundsPage from "../funds/page";
 
-export default function TransactionsPage() {
-  return (
-    <AppPageShell
-      title="Transactions"
-      description="Complete account ledger."
-    />
-  );
-}
+export const dynamic = "force-dynamic";
 
+export default FundsPage;

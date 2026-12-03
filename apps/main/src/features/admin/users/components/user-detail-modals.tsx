@@ -6,6 +6,8 @@ import {
   IconAlertTriangle,
   IconKey,
   IconLoader2,
+  IconLock,
+  IconLockOpen,
   IconPhone,
   IconShieldCheck,
 } from "@tabler/icons-react";
@@ -41,6 +43,7 @@ import {
   updateUserPinAction,
   updateUserProfileAction,
   updateUserStatusAction,
+  updateUserWalletStatusAction,
 } from "../actions/admin-users.actions";
 
 export function EditUserProfileDialog({
@@ -99,7 +102,10 @@ export function EditUserProfileDialog({
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
+    <Dialog
+      open={isOpen}
+      onOpenChange={(open) => !open && onClose()}
+    >
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Edit Profile</DialogTitle>
@@ -108,7 +114,10 @@ export function EditUserProfileDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="flex flex-col gap-3.5">
+        <form
+          onSubmit={handleSubmit}
+          className="flex flex-col gap-3.5"
+        >
           {errorMsg ? (
             <div className="rounded-md border border-destructive/20 bg-destructive/10 p-2.5 text-xs text-destructive">
               {errorMsg}
@@ -165,7 +174,11 @@ export function EditUserProfileDialog({
             >
               Cancel
             </Button>
-            <Button type="submit" size="sm" disabled={isExecuting}>
+            <Button
+              type="submit"
+              size="sm"
+              disabled={isExecuting}
+            >
               {isExecuting ? (
                 <IconLoader2
                   data-icon="inline-start"
@@ -225,7 +238,10 @@ export function ChangeUserPinDialog({
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
+    <Dialog
+      open={isOpen}
+      onOpenChange={(open) => !open && onClose()}
+    >
       <DialogContent className="sm:max-w-sm">
         <DialogHeader>
           <DialogTitle>Change PIN</DialogTitle>
@@ -234,7 +250,10 @@ export function ChangeUserPinDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+        <form
+          onSubmit={handleSubmit}
+          className="flex flex-col gap-4"
+        >
           {errorMsg ? (
             <div className="rounded-md border border-destructive/20 bg-destructive/10 p-2.5 text-xs text-destructive">
               {errorMsg}
@@ -322,7 +341,10 @@ export function ChangeUserStatusDialog({
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
+    <Dialog
+      open={isOpen}
+      onOpenChange={(open) => !open && onClose()}
+    >
       <DialogContent className="sm:max-w-sm">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
@@ -334,7 +356,10 @@ export function ChangeUserStatusDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="flex flex-col gap-3.5">
+        <form
+          onSubmit={handleSubmit}
+          className="flex flex-col gap-3.5"
+        >
           {errorMsg ? (
             <div className="rounded-md border border-destructive/20 bg-destructive/10 p-2.5 text-xs text-destructive">
               {errorMsg}
@@ -393,7 +418,11 @@ export function ChangeUserStatusDialog({
             >
               Cancel
             </Button>
-            <Button type="submit" size="sm" disabled={isExecuting}>
+            <Button
+              type="submit"
+              size="sm"
+              disabled={isExecuting}
+            >
               {isExecuting ? (
                 <IconLoader2
                   data-icon="inline-start"
@@ -439,13 +468,14 @@ export function DeleteUserAccountDialog({
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
+    <Dialog
+      open={isOpen}
+      onOpenChange={(open) => !open && onClose()}
+    >
       <DialogContent className="sm:max-w-sm">
         <DialogHeader>
           <DialogTitle>Delete Account</DialogTitle>
-          <DialogDescription>
-            This action cannot be undone.
-          </DialogDescription>
+          <DialogDescription>This action cannot be undone.</DialogDescription>
         </DialogHeader>
 
         <div className="flex flex-col gap-3 text-xs">
@@ -496,3 +526,97 @@ export function DeleteUserAccountDialog({
   );
 }
 
+export function ChangeUserWalletStatusDialog({
+  isOpen,
+  onClose,
+  user,
+  onUpdated,
+}: {
+  isOpen: boolean;
+  onClose: () => void;
+  user: AdminAuthUser;
+  onUpdated: (updated: AdminAuthUser) => void;
+}) {
+  const [errorMsg, setErrorMsg] = React.useState<string | null>(null);
+  const { executeAsync, isExecuting } = useAction(updateUserWalletStatusAction);
+
+  const isCurrentlyFrozen = user.walletStatus !== "active";
+  const nextStatus = isCurrentlyFrozen ? "active" : "frozen";
+
+  const handleConfirm = async () => {
+    setErrorMsg(null);
+    const res = await executeAsync({
+      id: user.id,
+      status: nextStatus,
+    });
+    if (res?.serverError?.message) {
+      setErrorMsg(res.serverError.message);
+      return;
+    }
+    if (res?.data) {
+      onUpdated(res.data);
+      onClose();
+    }
+  };
+
+  return (
+    <Dialog
+      open={isOpen}
+      onOpenChange={(open) => !open && onClose()}
+    >
+      <DialogContent className="sm:max-w-sm">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            {isCurrentlyFrozen ? (
+              <IconLockOpen className="size-4 text-emerald-500" />
+            ) : (
+              <IconLock className="size-4 text-rose-500" />
+            )}
+            <span>
+              {isCurrentlyFrozen ? "Unfreeze Wallet" : "Freeze Wallet"}
+            </span>
+          </DialogTitle>
+          <DialogDescription>
+            {isCurrentlyFrozen
+              ? "Restore active wallet access so transactions can resume."
+              : "Block all deposits, withdrawals, and transactions from this wallet."}
+          </DialogDescription>
+        </DialogHeader>
+
+        {errorMsg ? (
+          <div className="rounded-md border border-destructive/20 bg-destructive/10 p-2.5 text-xs text-destructive">
+            {errorMsg}
+          </div>
+        ) : null}
+
+        <DialogFooter>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={onClose}
+            disabled={isExecuting}
+          >
+            Cancel
+          </Button>
+          <Button
+            type="button"
+            variant={isCurrentlyFrozen ? "default" : "destructive"}
+            size="sm"
+            onClick={() => void handleConfirm()}
+            disabled={isExecuting}
+            className="border"
+          >
+            {isExecuting ? (
+              <IconLoader2
+                data-icon="inline-start"
+                className="animate-spin"
+              />
+            ) : null}
+            <span>{isCurrentlyFrozen ? "Unfreeze" : "Freeze Wallet"}</span>
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}

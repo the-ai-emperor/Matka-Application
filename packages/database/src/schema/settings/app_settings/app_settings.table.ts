@@ -48,4 +48,3 @@ export const appSettingsTable = t.pgTable(
 
 export type AppSettingRow = typeof appSettingsTable.$inferSelect;
 export type AppSettingInsert = typeof appSettingsTable.$inferInsert;
-

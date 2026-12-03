@@ -33,4 +33,3 @@ export const referralUpdateSchema = createUpdateSchema(referralsTable, {
 export type ReferralSelect = z.infer<typeof referralSelectSchema>;
 export type ReferralInsertInput = z.infer<typeof referralInsertSchema>;
 export type ReferralUpdateInput = z.infer<typeof referralUpdateSchema>;
-

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { otpPurposeValues } from "@repo/database/enums/otp_purpose";
 import { userTypeValues } from "@repo/database/enums/user_type";
+import { walletStatusValues } from "@repo/database/enums/wallet_status";
 
 export const AUTH_CONFIG = {
   countryCode: "+91",
@@ -146,7 +147,7 @@ export const adminListUsersSchema = z
     userType: z.enum(["all", ...userTypeValues]).default("all"),
     status: z.enum(["all", "active", "inactive"]).default("all"),
     sortBy: z
-      .enum(["created_at", "name", "user_type", "is_active"])
+      .enum(["created_at", "name", "user_type", "is_active", "balance"])
       .default("created_at"),
     sortDirection: z.enum(["asc", "desc"]).default("desc"),
     page: z.number().int().min(1).default(1),
@@ -198,6 +199,17 @@ export const adminUpdateUserStatusSchema = z
 
 export type AdminUpdateUserStatusInput = z.infer<
   typeof adminUpdateUserStatusSchema
+>;
+
+export const adminUpdateWalletStatusSchema = z
+  .object({
+    id: z.string().uuid("Invalid user ID"),
+    status: z.enum(walletStatusValues),
+  })
+  .strict();
+
+export type AdminUpdateWalletStatusInput = z.infer<
+  typeof adminUpdateWalletStatusSchema
 >;
 
 export const updateOwnProfileSchema = z

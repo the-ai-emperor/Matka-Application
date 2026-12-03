@@ -24,4 +24,3 @@ export const userReferralCodesTable = t.pgTable(
 
 export type UserReferralCodeRow = typeof userReferralCodesTable.$inferSelect;
 export type UserReferralCodeInsert = typeof userReferralCodesTable.$inferInsert;
-

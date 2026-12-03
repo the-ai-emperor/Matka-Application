@@ -1,33 +1,55 @@
 import "server-only";
-import { and, asc, count, desc, eq, ilike, or, sql, type SQL } from "drizzle-orm";
+import {
+  and,
+  asc,
+  count,
+  desc,
+  eq,
+  ilike,
+  or,
+  sql,
+  type SQL,
+} from "drizzle-orm";
 import { Err } from "@repo/core/errors";
 import { db, mapDbError, withTransaction } from "@repo/database/server";
 import { authTable } from "@repo/database/schema/auth/auth/auth.table";
 import { authOtpsTable } from "@repo/database/schema/auth/auth_otps/auth_otps.table";
+import {
+  walletTable,
+  type WalletRow,
+} from "@repo/database/schema/auth/wallet/wallet.table";
 import {
   adminCreateUserSchema,
   adminListUsersSchema,
   adminUpdateUserPinSchema,
   adminUpdateUserProfileSchema,
   adminUpdateUserStatusSchema,
+  adminUpdateWalletStatusSchema,
   adminUserIdSchema,
   type AdminCreateUserInput,
   type AdminListUsersInput,
   type AdminUpdateUserPinInput,
   type AdminUpdateUserProfileInput,
   type AdminUpdateUserStatusInput,
+  type AdminUpdateWalletStatusInput,
 } from "../schemas";
-import type {
-  AdminAuthUser,
-  AdminUsersListResult,
-  AuthUser,
-} from "../types";
+import type { AdminAuthUser, AdminUsersListResult, AuthUser } from "../types";
 import { toAdminAuthUser, toAuthUser } from "./internal/mapper";
 
 function assertAdmin(caller: AuthUser): void {
   if (caller.userType !== "admin") {
     throw Err.forbidden("Admin access required");
   }
+}
+
+async function getWalletForAuth(authId: string): Promise<WalletRow | null> {
+  const [wallet] = await db
+    .select()
+    .from(walletTable)
+    .where(eq(walletTable.auth_id, authId))
+    .limit(1);
+
+  return wallet ?? null;
 }
 
 export async function listUsersForAdmin(
@@ -67,7 +89,9 @@ export async function listUsersForAdmin(
         ? authTable.user_type
         : parsed.sortBy === "is_active"
           ? authTable.is_active
-          : authTable.created_at;
+          : parsed.sortBy === "balance"
+            ? sql`COALESCE(${walletTable.balance}, 0)`
+            : authTable.created_at;
 
   const orderExpr =
     parsed.sortDirection === "asc" ? asc(sortCol) : desc(sortCol);
@@ -78,8 +102,9 @@ export async function listUsersForAdmin(
 
   const [rows, totalRows, statsRows] = await Promise.all([
     db
-      .select()
+      .select({ auth: authTable, wallet: walletTable })
       .from(authTable)
+      .leftJoin(walletTable, eq(authTable.id, walletTable.auth_id))
       .where(whereClause)
       .orderBy(orderExpr, desc(authTable.created_at))
       .limit(parsed.limit)
@@ -100,7 +125,7 @@ export async function listUsersForAdmin(
   const statsRow = statsRows[0];
 
   return {
-    users: rows.map(toAuthUser),
+    users: rows.map((row) => toAuthUser(row.auth, row.wallet)),
     total: totalRows[0]?.total ?? 0,
     stats: {
       totalUsers: statsRow?.totalUsers ?? 0,
@@ -119,23 +144,31 @@ export async function createUserByAdmin(
   const parsed = adminCreateUserSchema.parse(input);
 
   try {
-    const [created] = await db
-      .insert(authTable)
-      .values({
-        name: parsed.name,
-        phone: parsed.phone,
-        pin: parsed.pin,
-        user_type: parsed.userType,
-        is_active: true,
-        is_verified: true,
-      })
-      .returning();
+    return await withTransaction(async (tx) => {
+      const [created] = await tx
+        .insert(authTable)
+        .values({
+          name: parsed.name,
+          phone: parsed.phone,
+          pin: parsed.pin,
+          user_type: parsed.userType,
+          is_active: true,
+          is_verified: true,
+        })
+        .returning();
 
-    if (!created) {
-      throw Err.internal("Failed to create user");
-    }
+      if (!created) {
+        throw Err.internal("Failed to create user");
+      }
 
-    return toAuthUser(created);
+      const [wallet] = await tx
+        .insert(walletTable)
+        .values({ auth_id: created.id })
+        .onConflictDoNothing({ target: walletTable.auth_id })
+        .returning();
+
+      return toAuthUser(created, wallet);
+    });
   } catch (err) {
     const dbErr = mapDbError(err);
     if (dbErr.mapped && dbErr.code === "PHONE_ALREADY_EXISTS") {
@@ -153,16 +186,17 @@ export async function getUserByIdForAdmin(
   const parsed = adminUserIdSchema.parse({ id });
 
   const [row] = await db
-    .select()
+    .select({ auth: authTable, wallet: walletTable })
     .from(authTable)
+    .leftJoin(walletTable, eq(authTable.id, walletTable.auth_id))
     .where(eq(authTable.id, parsed.id))
     .limit(1);
 
-  if (!row) {
+  if (!row?.auth) {
     throw Err.notFound("User");
   }
 
-  return toAdminAuthUser(row);
+  return toAdminAuthUser(row.auth, row.wallet);
 }
 
 export async function updateUserProfileByAdmin(
@@ -187,7 +221,8 @@ export async function updateUserProfileByAdmin(
       throw Err.notFound("User");
     }
 
-    return toAdminAuthUser(updated);
+    const wallet = await getWalletForAuth(updated.id);
+    return toAdminAuthUser(updated, wallet);
   } catch (err) {
     const dbErr = mapDbError(err);
     if (dbErr.mapped && dbErr.code === "PHONE_ALREADY_EXISTS") {
@@ -214,7 +249,8 @@ export async function updateUserPinByAdmin(
     throw Err.notFound("User");
   }
 
-  return toAdminAuthUser(updated);
+  const wallet = await getWalletForAuth(updated.id);
+  return toAdminAuthUser(updated, wallet);
 }
 
 export async function updateUserStatusByAdmin(
@@ -237,7 +273,38 @@ export async function updateUserStatusByAdmin(
     throw Err.notFound("User");
   }
 
-  return toAdminAuthUser(updated);
+  const wallet = await getWalletForAuth(updated.id);
+  return toAdminAuthUser(updated, wallet);
+}
+
+export async function updateUserWalletStatusByAdmin(
+  caller: AuthUser,
+  input: AdminUpdateWalletStatusInput,
+): Promise<AdminAuthUser> {
+  assertAdmin(caller);
+  const parsed = adminUpdateWalletStatusSchema.parse(input);
+
+  await withTransaction(async (tx) => {
+    const [existingUser] = await tx
+      .select({ id: authTable.id })
+      .from(authTable)
+      .where(eq(authTable.id, parsed.id))
+      .limit(1);
+
+    if (!existingUser) {
+      throw Err.notFound("User");
+    }
+
+    await tx
+      .insert(walletTable)
+      .values({ auth_id: parsed.id, status: parsed.status })
+      .onConflictDoUpdate({
+        target: walletTable.auth_id,
+        set: { status: parsed.status },
+      });
+  });
+
+  return getUserByIdForAdmin(caller, parsed.id);
 }
 
 export async function deleteUserByAdmin(

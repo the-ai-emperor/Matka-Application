@@ -4,9 +4,7 @@ import type {
   SettingValueType,
 } from "./types";
 
-export interface PreconfiguredSettingDefinition<
-  T = string | number | boolean,
-> {
+export interface PreconfiguredSettingDefinition<T = string | number | boolean> {
   slug: string;
   label: string;
   description: string;
@@ -60,9 +58,20 @@ export const PRECONFIGURED_SETTINGS: readonly PreconfiguredSettingDefinition[] =
       label: "Maximum Daily Withdrawal",
       description:
         "Maximum total rupees a user can withdraw within a 24-hour period.",
-      useCase:
-        "Caps the total money a player can withdraw in a single day.",
+      useCase: "Caps the total money a player can withdraw in a single day.",
       defaultValue: 50000,
+      valueType: "number",
+      category: "finance",
+      isPublic: true,
+    },
+    {
+      slug: "low_balance_threshold_rupees",
+      label: "Low Balance Threshold",
+      description:
+        "Balance threshold in rupees below which the user wallet indicator shows a red low-balance alert.",
+      useCase:
+        "Highlights the balance pill and deposit button in red when the player's balance drops below this amount.",
+      defaultValue: 100,
       valueType: "number",
       category: "finance",
       isPublic: true,
@@ -196,8 +205,7 @@ export const PRECONFIGURED_SETTINGS: readonly PreconfiguredSettingDefinition[] =
     {
       slug: "min_bid_rupees",
       label: "Minimum Bid Amount",
-      description:
-        "Minimum bet amount in rupees required on any single slip.",
+      description: "Minimum bet amount in rupees required on any single slip.",
       useCase:
         "Stops players from placing a bet smaller than this amount on any game.",
       defaultValue: 10,
@@ -282,8 +290,7 @@ export const DEFAULT_ANNOUNCEMENT_BANNER: AnnouncementBannerData = {
   is_active: true,
 };
 
-export type PreconfiguredSlug =
-  (typeof PRECONFIGURED_SETTINGS)[number]["slug"];
+export type PreconfiguredSlug = (typeof PRECONFIGURED_SETTINGS)[number]["slug"];
 
 export const PRECONFIGURED_SETTINGS_MAP = new Map<
   string,
@@ -295,4 +302,3 @@ export function getPreconfiguredSetting(
 ): PreconfiguredSettingDefinition | undefined {
   return PRECONFIGURED_SETTINGS_MAP.get(slug);
 }
-

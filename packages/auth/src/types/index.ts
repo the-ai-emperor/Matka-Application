@@ -1,6 +1,10 @@
+import type { WalletStatus } from "@repo/database/enums/wallet_status";
+
 export type OtpPurpose = "user_verification" | "password_reset";
 
 export type UserType = "admin" | "user" | "demo";
+
+export type { WalletStatus };
 
 export interface AuthUser {
   readonly id: string;
@@ -9,6 +13,8 @@ export interface AuthUser {
   readonly userType: UserType;
   readonly isActive: boolean;
   readonly isVerified: boolean;
+  readonly balance: number;
+  readonly walletStatus: WalletStatus;
   readonly createdAt: string;
   readonly updatedAt: string;
 }

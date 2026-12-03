@@ -9,12 +9,15 @@ import {
   IconCopy,
   IconEdit,
   IconKey,
+  IconLock,
+  IconLockOpen,
   IconPhone,
   IconShieldCheck,
   IconTrash,
 } from "@tabler/icons-react";
 import { formatDisplayPhone } from "@repo/auth/schemas";
 import type { AdminAuthUser } from "@repo/auth/types";
+import { formatRupees } from "@repo/transactions/utils";
 import { Badge } from "@repo/ui/components/ui/badge";
 import { Button } from "@repo/ui/components/ui/button";
 import {
@@ -62,16 +65,19 @@ export function UserProfileTab({
   onOpenEdit,
   onOpenPin,
   onOpenStatus,
+  onOpenWalletStatus,
   onOpenDelete,
 }: {
   user: AdminAuthUser;
   onOpenEdit: () => void;
   onOpenPin: () => void;
   onOpenStatus: () => void;
+  onOpenWalletStatus: () => void;
   onOpenDelete: () => void;
 }) {
   const [copied, setCopied] = React.useState(false);
   const clean10 = user.phone.replace(/\D/g, "").slice(-10);
+  const isWalletFrozen = user.walletStatus !== "active";
 
   const handleCopyId = () => {
     void navigator.clipboard.writeText(user.id);
@@ -165,7 +171,10 @@ export function UserProfileTab({
                   User Type
                 </span>
                 <div className="mt-1">
-                  <Badge variant="outline" className="text-[10px] capitalize">
+                  <Badge
+                    variant="outline"
+                    className="text-[10px] capitalize"
+                  >
                     {user.userType}
                   </Badge>
                 </div>
@@ -209,6 +218,35 @@ export function UserProfileTab({
                 </div>
               </div>
             </div>
+
+            <div className="grid grid-cols-1 gap-3 border-t border-border/40 pt-3 sm:grid-cols-2">
+              <div>
+                <span className="block text-[11px] font-semibold text-muted-foreground uppercase">
+                  Wallet Balance
+                </span>
+                <p className="mt-1 font-mono text-sm font-bold text-foreground">
+                  {formatRupees(user.balance)}
+                </p>
+              </div>
+
+              <div>
+                <span className="block text-[11px] font-semibold text-muted-foreground uppercase">
+                  Wallet Status
+                </span>
+                <div className="mt-1">
+                  <Badge
+                    variant="outline"
+                    className={
+                      isWalletFrozen
+                        ? "border-rose-500/30 bg-rose-500/10 text-[10px] text-rose-500"
+                        : "border-emerald-500/30 bg-emerald-500/10 text-[10px] text-emerald-500"
+                    }
+                  >
+                    {isWalletFrozen ? "Frozen" : "Active"}
+                  </Badge>
+                </div>
+              </div>
+            </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2 border-t border-border/40 pt-3">
@@ -217,7 +255,7 @@ export function UserProfileTab({
               variant="outline"
               size="sm"
               onClick={onOpenEdit}
-              className="h-8 gap-1.5 text-xs font-semibold"
+              className="h-8 gap-1.5 border border-border text-xs font-semibold"
             >
               <IconEdit className="size-3.5" />
               <span>Edit Profile</span>
@@ -228,7 +266,7 @@ export function UserProfileTab({
               variant="outline"
               size="sm"
               onClick={onOpenPin}
-              className="h-8 gap-1.5 text-xs font-semibold"
+              className="h-8 gap-1.5 border border-border text-xs font-semibold"
             >
               <IconKey className="size-3.5" />
               <span>Change PIN</span>
@@ -239,10 +277,31 @@ export function UserProfileTab({
               variant="outline"
               size="sm"
               onClick={onOpenStatus}
-              className="h-8 gap-1.5 text-xs font-semibold"
+              className="h-8 gap-1.5 border border-border text-xs font-semibold"
             >
               <IconShieldCheck className="size-3.5" />
               <span>Change Status</span>
+            </Button>
+
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={onOpenWalletStatus}
+              className={
+                isWalletFrozen
+                  ? "h-8 gap-1.5 border border-emerald-500/40 text-xs font-semibold text-emerald-500 hover:bg-emerald-500/10 hover:text-emerald-500"
+                  : "h-8 gap-1.5 border border-rose-500/40 text-xs font-semibold text-rose-500 hover:bg-rose-500/10 hover:text-rose-500"
+              }
+            >
+              {isWalletFrozen ? (
+                <IconLockOpen className="size-3.5" />
+              ) : (
+                <IconLock className="size-3.5" />
+              )}
+              <span>
+                {isWalletFrozen ? "Unfreeze Wallet" : "Freeze Wallet"}
+              </span>
             </Button>
           </div>
         </CardContent>

@@ -7,7 +7,9 @@ import { LiveUsersBox } from "@repo/common/components/live-users-box";
 import { LiveWinningsTicker } from "@repo/common/components/live-winnings-ticker";
 import { MarketCard } from "@repo/common/components/market-card";
 import type { UserMarketsData } from "@repo/markets/types";
+import type { UserFundsSettings } from "@repo/transactions/types";
 import { Card, CardContent } from "@repo/ui/components/ui/card";
+import { HomeQuickActions } from "./home-quick-actions";
 
 const toSec = (t?: string): number => {
   if (!t) return 0;
@@ -20,6 +22,10 @@ export interface HomeMarketsFeedProps {
   maintenanceMode: boolean;
   livePlayersCount: number;
   livePlayersVariance: number;
+  fundsSettings: UserFundsSettings;
+  lowBalanceThreshold: number;
+  referralCode?: string | null;
+  siteUrl?: string;
 }
 
 export function HomeMarketsFeed({
@@ -27,6 +33,10 @@ export function HomeMarketsFeed({
   maintenanceMode,
   livePlayersCount,
   livePlayersVariance,
+  fundsSettings,
+  lowBalanceThreshold,
+  referralCode,
+  siteUrl,
 }: HomeMarketsFeedProps) {
   const user = useAuthStore((state) => state.user);
   const isUserActive = user ? user.isActive : true;
@@ -56,6 +66,12 @@ export function HomeMarketsFeed({
   return (
     <div className="space-y-3">
       <LiveWinningsTicker />
+      <HomeQuickActions
+        fundsSettings={fundsSettings}
+        lowBalanceThreshold={lowBalanceThreshold}
+        referralCode={referralCode}
+        siteUrl={siteUrl}
+      />
       <LiveUsersBox
         baseCount={livePlayersCount}
         variance={livePlayersVariance}

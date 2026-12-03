@@ -53,7 +53,18 @@ const LAST_NAMES = [
   "Malhotra",
 ];
 
-const PHONE_PREFIXES = ["98", "97", "96", "95", "94", "88", "87", "79", "70", "63"];
+const PHONE_PREFIXES = [
+  "98",
+  "97",
+  "96",
+  "95",
+  "94",
+  "88",
+  "87",
+  "79",
+  "70",
+  "63",
+];
 
 function buildDummyUsers(): AuthInsert[] {
   const now = Date.now();
@@ -61,8 +72,7 @@ function buildDummyUsers(): AuthInsert[] {
 
   for (let i = 0; i < 100; i += 1) {
     const first = FIRST_NAMES[i % FIRST_NAMES.length] ?? "Player";
-    const last =
-      LAST_NAMES[Math.floor(i / 5) % LAST_NAMES.length] ?? "Kumar";
+    const last = LAST_NAMES[Math.floor(i / 5) % LAST_NAMES.length] ?? "Kumar";
     const prefix = PHONE_PREFIXES[i % PHONE_PREFIXES.length] ?? "98";
     const suffix = String(10000001 + i).padStart(8, "0");
     const phone = `${prefix}${suffix}`;
@@ -97,7 +107,9 @@ function buildDummyUsers(): AuthInsert[] {
   return rows;
 }
 
-export async function seed(db: NodePgDatabase<typeof relations>): Promise<void> {
+export async function seed(
+  db: NodePgDatabase<typeof relations>,
+): Promise<void> {
   const users = buildDummyUsers();
 
   await db
@@ -105,4 +117,3 @@ export async function seed(db: NodePgDatabase<typeof relations>): Promise<void> 
     .values(users)
     .onConflictDoNothing({ target: authTable.phone });
 }
-

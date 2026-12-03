@@ -91,7 +91,11 @@ export function AppSidebar({
         )}
       >
         <div className="flex shrink-0 flex-row items-center justify-between border-b border-border/70 p-3.5">
-          <Link href="/" onClick={onClose} className="flex items-center gap-2">
+          <Link
+            href="/"
+            onClick={onClose}
+            className="flex items-center gap-2"
+          >
             <div className="size-8 overflow-hidden rounded-full border border-border/70 bg-background/80 p-0.5">
               <img
                 src={logo.src}
@@ -141,7 +145,10 @@ export function AppSidebar({
             {links.map((item) => {
               const Icon = item.icon;
               return (
-                <li key={item.href} className="relative list-none">
+                <li
+                  key={item.href}
+                  className="relative list-none"
+                >
                   <Link
                     href={item.href}
                     onClick={onClose}

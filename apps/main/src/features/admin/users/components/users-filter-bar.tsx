@@ -87,7 +87,10 @@ export function UsersFilterBar({
             });
           }}
         >
-          <SelectTrigger size="sm" className="h-8 min-w-32 text-xs">
+          <SelectTrigger
+            size="sm"
+            className="h-8 min-w-32 text-xs"
+          >
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -110,7 +113,10 @@ export function UsersFilterBar({
             });
           }}
         >
-          <SelectTrigger size="sm" className="h-8 min-w-36 text-xs">
+          <SelectTrigger
+            size="sm"
+            className="h-8 min-w-36 text-xs"
+          >
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -125,4 +131,3 @@ export function UsersFilterBar({
     </div>
   );
 }
-

@@ -13,6 +13,7 @@ import {
 } from "@tabler/icons-react";
 import { formatDisplayPhone } from "@repo/auth/schemas";
 import type { AdminAuthUser } from "@repo/auth/types";
+import { formatRupees } from "@repo/transactions/utils";
 import { Badge } from "@repo/ui/components/ui/badge";
 import {
   Card,
@@ -27,7 +28,7 @@ export function UserOverviewTab({ user }: { user: AdminAuthUser }) {
   const financeCards = [
     {
       label: "Total Balance",
-      value: "-",
+      value: formatRupees(user.balance),
       icon: IconCoins,
       color: "text-primary",
       bg: "bg-primary/10 border-primary/25",

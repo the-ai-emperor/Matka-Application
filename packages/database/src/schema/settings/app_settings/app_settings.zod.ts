@@ -51,4 +51,3 @@ export const appSettingUpdateSchema = createUpdateSchema(appSettingsTable, {
 export type AppSettingSelect = z.infer<typeof appSettingSelectSchema>;
 export type AppSettingInsertInput = z.infer<typeof appSettingInsertSchema>;
 export type AppSettingUpdateInput = z.infer<typeof appSettingUpdateSchema>;
-

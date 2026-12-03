@@ -40,4 +40,3 @@ export const referralsTable = t.pgTable(
 
 export type ReferralRow = typeof referralsTable.$inferSelect;
 export type ReferralInsert = typeof referralsTable.$inferInsert;
-

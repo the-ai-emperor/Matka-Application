@@ -12,4 +12,3 @@ export const referralStatusEnum = t.pgEnum(
   "referral_status",
   referralStatusValues,
 );
-

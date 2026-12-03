@@ -1,8 +1,17 @@
 import "server-only";
 import { eq } from "drizzle-orm";
 import { Err } from "@repo/core/errors";
-import { db, mapDbError, withTransaction } from "@repo/database/server";
+import {
+  db,
+  mapDbError,
+  withTransaction,
+  type DbTransaction,
+} from "@repo/database/server";
 import { authTable } from "@repo/database/schema/auth/auth/auth.table";
+import {
+  walletTable,
+  type WalletRow,
+} from "@repo/database/schema/auth/wallet/wallet.table";
 import {
   changeOwnPhoneSchema,
   changeOwnPinSchema,
@@ -32,6 +41,34 @@ import { signAuthToken, verifyAuthToken } from "./internal/jwt";
 import { toAuthUser } from "./internal/mapper";
 import { consumeOtp, issueOtp } from "./otp";
 
+async function ensureWallet(
+  executor: DbTransaction | typeof db,
+  authId: string,
+): Promise<WalletRow | null> {
+  await executor
+    .insert(walletTable)
+    .values({ auth_id: authId })
+    .onConflictDoNothing({ target: walletTable.auth_id });
+
+  const [wallet] = await executor
+    .select()
+    .from(walletTable)
+    .where(eq(walletTable.auth_id, authId))
+    .limit(1);
+
+  return wallet ?? null;
+}
+
+async function getWalletByAuthId(authId: string): Promise<WalletRow | null> {
+  const [wallet] = await db
+    .select()
+    .from(walletTable)
+    .where(eq(walletTable.auth_id, authId))
+    .limit(1);
+
+  return wallet ?? null;
+}
+
 export async function registerUser(
   input: RegisterInput,
 ): Promise<RegisterResult> {
@@ -60,14 +97,21 @@ export async function registerUser(
           })
           .where(eq(authTable.id, existing.id));
       } else {
-        await tx.insert(authTable).values({
-          name: parsed.name,
-          phone: parsed.phone,
-          pin: parsed.pin,
-          user_type: "user",
-          is_active: true,
-          is_verified: false,
-        });
+        const [inserted] = await tx
+          .insert(authTable)
+          .values({
+            name: parsed.name,
+            phone: parsed.phone,
+            pin: parsed.pin,
+            user_type: "user",
+            is_active: true,
+            is_verified: false,
+          })
+          .returning({ id: authTable.id });
+
+        if (inserted) {
+          await ensureWallet(tx, inserted.id);
+        }
       }
 
       await issueOtp(tx, parsed.phone, "user_verification");
@@ -111,6 +155,8 @@ export async function loginWithPin(input: LoginInput): Promise<LoginResult> {
     };
   }
 
+  const wallet = await ensureWallet(db, user.id);
+
   const token = await signAuthToken({
     sub: user.id,
     phone: user.phone,
@@ -119,7 +165,7 @@ export async function loginWithPin(input: LoginInput): Promise<LoginResult> {
   return {
     status: "authenticated",
     session: {
-      user: toAuthUser(user),
+      user: toAuthUser(user, wallet),
       token,
     },
   };
@@ -155,13 +201,15 @@ export async function verifyRegistrationOtp(input: {
     return updated;
   });
 
+  const wallet = await ensureWallet(db, user.id);
+
   const token = await signAuthToken({
     sub: user.id,
     phone: user.phone,
     userType: user.user_type,
   });
   return {
-    user: toAuthUser(user),
+    user: toAuthUser(user, wallet),
     token,
   };
 }
@@ -263,30 +311,33 @@ export async function getSessionFromToken(
   const payload = await verifyAuthToken(token);
   if (!payload) return null;
 
-  const [user] = await db
-    .select()
+  const [row] = await db
+    .select({ auth: authTable, wallet: walletTable })
     .from(authTable)
+    .leftJoin(walletTable, eq(authTable.id, walletTable.auth_id))
     .where(eq(authTable.id, payload.sub))
     .limit(1);
 
+  const user = row?.auth;
   if (!user || !user.is_active || !user.is_verified) {
     return null;
   }
 
   return {
-    user: toAuthUser(user),
+    user: toAuthUser(user, row.wallet),
     token,
   };
 }
 
 export async function getAuthUserById(id: string): Promise<AuthUser | null> {
-  const [user] = await db
-    .select()
+  const [row] = await db
+    .select({ auth: authTable, wallet: walletTable })
     .from(authTable)
+    .leftJoin(walletTable, eq(authTable.id, walletTable.auth_id))
     .where(eq(authTable.id, id))
     .limit(1);
 
-  return user ? toAuthUser(user) : null;
+  return row?.auth ? toAuthUser(row.auth, row.wallet) : null;
 }
 
 export async function updateOwnProfile(
@@ -305,7 +356,8 @@ export async function updateOwnProfile(
     throw Err.notFound("Account");
   }
 
-  return toAuthUser(updated);
+  const wallet = await getWalletByAuthId(updated.id);
+  return toAuthUser(updated, wallet);
 }
 
 export async function changeOwnPin(
@@ -365,8 +417,10 @@ export async function changeOwnPhone(
       userType: updated.user_type,
     });
 
+    const wallet = await getWalletByAuthId(updated.id);
+
     return {
-      user: toAuthUser(updated),
+      user: toAuthUser(updated, wallet),
       token,
     };
   } catch (err) {

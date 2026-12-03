@@ -19,10 +19,10 @@ export function AppPageShell({
   return (
     <Card className="border-border/70">
       <CardHeader>
-        <CardTitle className="font-heading text-lg font-bold">{title}</CardTitle>
-        {description ? (
-          <CardDescription>{description}</CardDescription>
-        ) : null}
+        <CardTitle className="font-heading text-lg font-bold">
+          {title}
+        </CardTitle>
+        {description ? <CardDescription>{description}</CardDescription> : null}
       </CardHeader>
       {links && links.length > 0 ? (
         <CardContent className="flex flex-wrap gap-2">
@@ -40,4 +40,3 @@ export function AppPageShell({
     </Card>
   );
 }
-

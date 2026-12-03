@@ -72,9 +72,7 @@ export function RegisterForm({
       const fromUrl = new URLSearchParams(window.location.search)
         .get("ref")
         ?.trim();
-      const stored = localStorage
-        .getItem(PENDING_REFERRAL_STORAGE_KEY)
-        ?.trim();
+      const stored = localStorage.getItem(PENDING_REFERRAL_STORAGE_KEY)?.trim();
       const code = (fromUrl || stored || "").toUpperCase();
       if (code) {
         setValue("referralCode", code);

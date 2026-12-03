@@ -15,6 +15,7 @@ import {
 import { IconBrandWhatsapp, IconExternalLink } from "@tabler/icons-react";
 import { formatDisplayPhone } from "@repo/auth/schemas";
 import type { AuthUser } from "@repo/auth/types";
+import { formatRupees } from "@repo/transactions/utils";
 import {
   AdvanceDataTable,
   RowPinButton,
@@ -115,7 +116,10 @@ export function UsersTable({
         accessorKey: "name",
         meta: { title: "Player Name" },
         header: ({ column }) => (
-          <TableColumnHeader column={column} title="Player Name" />
+          <TableColumnHeader
+            column={column}
+            title="Player Name"
+          />
         ),
         cell: ({ row }) => (
           <Link
@@ -132,15 +136,15 @@ export function UsersTable({
         id: "phone",
         meta: { title: "Mobile Number" },
         header: ({ column }) => (
-          <TableColumnHeader column={column} title="Mobile Number" />
+          <TableColumnHeader
+            column={column}
+            title="Mobile Number"
+          />
         ),
         cell: ({ row }) => {
           const clean10 = row.original.phone.replace(/\D/g, "").slice(-10);
           return (
             <div className="flex items-center gap-1.5">
-              <span className="font-mono text-xs text-foreground">
-                {formatDisplayPhone(row.original.phone)}
-              </span>
               {clean10.length === 10 ? (
                 <a
                   href={`https://wa.me/91${clean10}`}
@@ -153,6 +157,9 @@ export function UsersTable({
                   <IconBrandWhatsapp className="size-3.5" />
                 </a>
               ) : null}
+              <span className="font-mono text-xs text-foreground">
+                {formatDisplayPhone(row.original.phone)}
+              </span>
             </div>
           );
         },
@@ -164,7 +171,10 @@ export function UsersTable({
         accessorKey: "userType",
         meta: { title: "Role" },
         header: ({ column }) => (
-          <TableColumnHeader column={column} title="Role" />
+          <TableColumnHeader
+            column={column}
+            title="Role"
+          />
         ),
         cell: ({ row }) => {
           const userType = row.original.userType;
@@ -182,7 +192,10 @@ export function UsersTable({
                 : "Player";
 
           return (
-            <Badge variant="outline" className={`text-[10px] ${badgeClass}`}>
+            <Badge
+              variant="outline"
+              className={`text-[10px] ${badgeClass}`}
+            >
               {label}
             </Badge>
           );
@@ -194,7 +207,10 @@ export function UsersTable({
         accessorKey: "isActive",
         meta: { title: "Status" },
         header: ({ column }) => (
-          <TableColumnHeader column={column} title="Status" />
+          <TableColumnHeader
+            column={column}
+            title="Status"
+          />
         ),
         cell: ({ row }) => {
           if (!row.original.isActive) {
@@ -204,6 +220,16 @@ export function UsersTable({
                 className="border-rose-500/20 bg-rose-500/10 text-[10px] text-rose-400"
               >
                 Inactive
+              </Badge>
+            );
+          }
+          if (row.original.walletStatus !== "active") {
+            return (
+              <Badge
+                variant="outline"
+                className="border-rose-500/20 bg-rose-500/10 text-[10px] text-rose-400"
+              >
+                Wallet Frozen
               </Badge>
             );
           }
@@ -229,11 +255,31 @@ export function UsersTable({
         size: 110,
       },
       {
+        id: "balance",
+        accessorKey: "balance",
+        meta: { title: "Balance" },
+        header: ({ column }) => (
+          <TableColumnHeader
+            column={column}
+            title="Balance"
+          />
+        ),
+        cell: ({ row }) => (
+          <span className="font-mono text-xs font-bold text-foreground">
+            {formatRupees(row.original.balance ?? 0)}
+          </span>
+        ),
+        size: 120,
+      },
+      {
         id: "created_at",
         accessorKey: "createdAt",
         meta: { title: "Registered" },
         header: ({ column }) => (
-          <TableColumnHeader column={column} title="Registered" />
+          <TableColumnHeader
+            column={column}
+            title="Registered"
+          />
         ),
         cell: ({ row }) => (
           <span className="font-mono text-xs text-muted-foreground">

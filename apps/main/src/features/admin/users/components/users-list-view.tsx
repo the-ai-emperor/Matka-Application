@@ -127,7 +127,10 @@ export function UsersListView() {
           title="Refresh users"
         >
           <IconRefresh
-            className={cn("size-3.5", isExecuting && "animate-spin text-primary")}
+            className={cn(
+              "size-3.5",
+              isExecuting && "animate-spin text-primary",
+            )}
           />
           <span className="hidden sm:inline">
             {isExecuting ? "Refreshing..." : "Refresh"}
@@ -143,7 +146,10 @@ export function UsersListView() {
         isLoading={isInitialLoading}
       />
 
-      <UsersFilterBar filters={filters} onFilterChange={handleFilterChange} />
+      <UsersFilterBar
+        filters={filters}
+        onFilterChange={handleFilterChange}
+      />
 
       {errorMsg ? (
         <div className="flex items-center justify-between rounded-lg border border-destructive/20 bg-destructive/10 p-3 text-xs text-destructive">
@@ -178,4 +184,3 @@ export function UsersListView() {
     </div>
   );
 }
-
