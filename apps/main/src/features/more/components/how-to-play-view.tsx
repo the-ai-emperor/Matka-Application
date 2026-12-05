@@ -92,7 +92,7 @@ export function HowToPlayView() {
             size="sm"
             className="h-8 shrink-0 gap-1.5 border border-border text-xs"
             nativeButton={false}
-            render={<Link href="/more" />}
+            render={<Link href="/" />}
           >
             <IconArrowLeft className="size-3.5" />
             <span>Back</span>
@@ -103,7 +103,7 @@ export function HowToPlayView() {
         </div>
 
         <Link
-          href="/more/game-rates"
+          href="/game-rates"
           className="inline-flex items-center gap-1 rounded-lg border border-primary/25 bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary hover:bg-primary/15"
         >
           <IconBook className="size-3.5" />

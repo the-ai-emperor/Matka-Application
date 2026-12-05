@@ -389,12 +389,6 @@ export async function placeMarketBets(
   caller: AuthUser,
   input: PlaceBetsInput,
 ): Promise<PlaceBetsResult> {
-  if (caller.userType === "admin") {
-    throw Err.forbidden(
-      "Only player accounts can place bets. Admin accounts cannot place bets.",
-    );
-  }
-
   const parsed = placeBetsSchema.parse(input);
   const now = new Date();
   const { dateStr: todayIst } = getCurrentIstTimeInfo(now);
@@ -433,7 +427,6 @@ export async function placeMarketBets(
       const userRows = await tx
         .select({
           id: authTable.id,
-          userType: authTable.user_type,
           isActive: authTable.is_active,
         })
         .from(authTable)
@@ -523,9 +516,6 @@ export async function placeMarketBets(
       const authRow = userRows[0];
       if (!authRow) {
         throw Err.unauthorized("User account not found.");
-      }
-      if (authRow.userType === "admin") {
-        throw Err.forbidden("Admin accounts cannot place bets.");
       }
       if (!authRow.isActive) {
         throw Err.forbidden(

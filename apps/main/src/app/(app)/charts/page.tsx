@@ -35,3 +35,4 @@ export default async function ChartsPage({ searchParams }: ChartsPageProps) {
     />
   );
 }
+

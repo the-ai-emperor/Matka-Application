@@ -26,18 +26,18 @@ const ACTIVE_SIDEBAR_LINKS = [
   { title: "My Profile", href: "/profile", icon: IconUser },
   { title: "Offers & Bonuses", href: "/bonuses", icon: IconSparkles },
   { title: "Winning History", href: "/winning-history", icon: IconAward },
-  { title: "Past History", href: "/more/charts", icon: IconChartBar },
-  { title: "Support & Help", href: "/more/support", icon: IconBrandWhatsapp },
-  { title: "Game Rates", href: "/more/game-rates", icon: IconPercentage },
-  { title: "How to Play", href: "/more/how-to-play", icon: IconBook },
+  { title: "Past History", href: "/charts", icon: IconChartBar },
+  { title: "Support & Help", href: "/support", icon: IconBrandWhatsapp },
+  { title: "Game Rates", href: "/game-rates", icon: IconPercentage },
+  { title: "How to Play", href: "/how-to-play", icon: IconBook },
   { title: "Refer & Earn", href: "/profile/referrals", icon: IconGift },
 ];
 
 const INACTIVE_SIDEBAR_LINKS = [
-  { title: "Past History", href: "/more/charts", icon: IconChartBar },
-  { title: "Support & Help", href: "/more/support", icon: IconBrandWhatsapp },
-  { title: "Game Rates", href: "/more/game-rates", icon: IconPercentage },
-  { title: "How to Play", href: "/more/how-to-play", icon: IconBook },
+  { title: "Past History", href: "/charts", icon: IconChartBar },
+  { title: "Support & Help", href: "/support", icon: IconBrandWhatsapp },
+  { title: "Game Rates", href: "/game-rates", icon: IconPercentage },
+  { title: "How to Play", href: "/how-to-play", icon: IconBook },
 ];
 
 export function AppSidebar({

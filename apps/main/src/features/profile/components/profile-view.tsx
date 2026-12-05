@@ -8,7 +8,6 @@ import type { UserReferralSummary } from "@repo/referrals/types";
 import { Skeleton } from "@repo/ui/components/ui/skeleton";
 import { logoutAction } from "@/features/auth/actions/auth.actions";
 import { ChangePasswordModal } from "./change-password-modal";
-import { ChangePhoneModal } from "./change-phone-modal";
 import { EditProfileModal } from "./edit-profile-modal";
 import { ProfileHeaderCard } from "./profile-header-card";
 import { ProfileQuickLinks } from "./profile-quick-links";
@@ -60,7 +59,6 @@ export function ProfileView({
   const [isEditProfileOpen, setIsEditProfileOpen] = React.useState(false);
   const [isChangePasswordOpen, setIsChangePasswordOpen] = React.useState(false);
   const [isResetPasswordOpen, setIsResetPasswordOpen] = React.useState(false);
-  const [isChangePhoneOpen, setIsChangePhoneOpen] = React.useState(false);
 
   const { executeAsync: execLogout } = useAction(logoutAction);
 
@@ -114,7 +112,6 @@ export function ProfileView({
         <ProfileSecurityCard
           onChangePassword={() => setIsChangePasswordOpen(true)}
           onResetPassword={() => setIsResetPasswordOpen(true)}
-          onChangePhone={() => setIsChangePhoneOpen(true)}
         />
       </div>
 
@@ -145,12 +142,6 @@ export function ProfileView({
         isOpen={isResetPasswordOpen}
         onClose={() => setIsResetPasswordOpen(false)}
         phone={user.phone}
-      />
-
-      <ChangePhoneModal
-        isOpen={isChangePhoneOpen}
-        onClose={() => setIsChangePhoneOpen(false)}
-        currentPhone={user.phone}
       />
     </div>
   );

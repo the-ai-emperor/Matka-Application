@@ -7,6 +7,7 @@ export const metadata: Metadata = {
   description: "Step-by-step guide to playing and placing bids.",
 };
 
-export default function MoreHowToPlayPage() {
+export default function HowToPlayPage() {
   return <HowToPlayView />;
 }
+

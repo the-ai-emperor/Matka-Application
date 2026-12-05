@@ -26,7 +26,7 @@ export function ChartsView({
       <MarketPanelChart
         marketName={selectedMarket.name}
         results={selectedMarketResults}
-        backHref="/more/charts"
+        backHref="/charts"
       />
     );
   }
@@ -39,7 +39,7 @@ export function ChartsView({
         </h1>
       </div>
 
-      <ChartsMarketList markets={markets} baseHref="/more/charts" />
+      <ChartsMarketList markets={markets} baseHref="/charts" />
     </div>
   );
 }

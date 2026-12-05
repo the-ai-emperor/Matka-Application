@@ -89,7 +89,7 @@ export function HomeQuickActions({
         )}
       >
         <Link
-          href="/more/support"
+          href="/support"
           className="group relative flex cursor-pointer flex-col items-center justify-start gap-2 overflow-hidden rounded-xl border-2 border-border bg-gradient-to-r from-emerald-500/10 via-card to-card p-2 text-left shadow-2xs transition-all hover:border-emerald-500/60 hover:shadow-xs active:scale-95 sm:flex-row sm:gap-2.5 sm:p-2.5"
           title="24/7 WhatsApp Support"
         >

@@ -12,7 +12,7 @@ export interface ChartsMarketListProps {
 
 export function ChartsMarketList({
   markets,
-  baseHref = "/more/charts",
+  baseHref = "/charts",
 }: ChartsMarketListProps) {
   const sortedMarkets = React.useMemo(
     () =>

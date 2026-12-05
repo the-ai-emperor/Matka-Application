@@ -1,24 +1,17 @@
 "use client";
 
 import * as React from "react";
-import {
-  IconChevronRight,
-  IconKey,
-  IconPhone,
-  IconRefresh,
-} from "@tabler/icons-react";
+import { IconChevronRight, IconKey, IconRefresh } from "@tabler/icons-react";
 import { Card, CardContent } from "@repo/ui/components/ui/card";
 
 export interface ProfileSecurityCardProps {
   onChangePassword: () => void;
   onResetPassword: () => void;
-  onChangePhone: () => void;
 }
 
 export function ProfileSecurityCard({
   onChangePassword,
   onResetPassword,
-  onChangePhone,
 }: ProfileSecurityCardProps) {
   const items = [
     {
@@ -33,12 +26,6 @@ export function ProfileSecurityCard({
         "Send a one-time reset code to your registered mobile number",
       icon: IconRefresh,
       action: onResetPassword,
-    },
-    {
-      title: "Change Mobile Number",
-      description: "Update your account login mobile number",
-      icon: IconPhone,
-      action: onChangePhone,
     },
   ];
 

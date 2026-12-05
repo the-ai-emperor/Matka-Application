@@ -30,7 +30,7 @@ export interface MarketPanelChartProps {
 export function MarketPanelChart({
   marketName,
   results,
-  backHref = "/more/charts",
+  backHref = "/charts",
   onBack,
   isLoading = false,
   error = null,

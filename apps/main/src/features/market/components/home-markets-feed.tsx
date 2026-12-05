@@ -101,7 +101,7 @@ export function HomeMarketsFeed({
               result={initialData.resultsMap?.[market.id] ?? null}
               now={now}
               playHref={`/market/${market.id}`}
-              chartsHref={`/more/charts?id=${market.id}`}
+              chartsHref={`/charts?id=${market.id}`}
               isMaintenance={isMaintenance}
               isUserActive={isUserActive}
             />

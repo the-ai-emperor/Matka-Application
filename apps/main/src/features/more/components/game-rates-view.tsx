@@ -108,7 +108,7 @@ export function GameRatesView({ markets, rates }: GameRatesViewProps) {
             size="sm"
             className="h-8 shrink-0 gap-1.5 border border-border text-xs"
             nativeButton={false}
-            render={<Link href="/more" />}
+            render={<Link href="/" />}
           >
             <IconArrowLeft className="size-3.5" />
             <span>Back</span>
@@ -120,22 +120,18 @@ export function GameRatesView({ markets, rates }: GameRatesViewProps) {
       </div>
 
       <Card className="border-border/80 bg-card shadow-xs">
-        <CardHeader className="border-b border-border/40 pb-2.5">
-          <CardTitle className="flex items-center gap-2 text-xs font-bold tracking-wider text-muted-foreground uppercase">
+        <CardHeader className="border-b border-border/40 ">
+          <CardTitle className="flex items-center text-xs font-bold tracking-wider text-muted-foreground uppercase">
             <IconTrophy className="size-4 text-primary" />
             <span>Standard Winning Rates</span>
           </CardTitle>
         </CardHeader>
         <CardContent className="divide-y divide-border/40 p-0">
           {defaultRates.map((item) => {
-            const multiplier = getEffectiveMultiplier(
-              item.baseValue,
-              item.rateValue,
-            );
             return (
               <div
                 key={item.key}
-                className="flex items-center justify-between gap-3 px-4 py-3"
+                className="flex items-center justify-between px-4 space-y-2"
               >
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
@@ -151,21 +147,11 @@ export function GameRatesView({ markets, rates }: GameRatesViewProps) {
                       </Badge>
                     )}
                   </div>
-                  {item.description && (
-                    <p className="mt-0.5 truncate text-xs text-muted-foreground">
-                      {item.description}
-                    </p>
-                  )}
                 </div>
 
-                <div className="flex shrink-0 flex-col items-end gap-0.5">
-                  <span className="rounded-md border border-primary/25 bg-primary/10 px-2.5 py-0.5 font-mono text-xs font-bold text-primary">
-                    {formatRatio(item.baseValue, item.rateValue)}
-                  </span>
-                  <span className="font-mono text-[10px] text-muted-foreground">
-                    {multiplier}x payout
-                  </span>
-                </div>
+                <span className="rounded-md border border-primary/25 bg-primary/10 px-2.5 font-mono text-xs font-bold text-primary">
+                  {formatRatio(item.baseValue, item.rateValue)}
+                </span>
               </div>
             );
           })}
@@ -214,10 +200,6 @@ export function GameRatesView({ markets, rates }: GameRatesViewProps) {
                   {isOpen && (
                     <CardContent className="divide-y divide-border/40 border-t border-border/40 p-0">
                       {mRates.map((rate) => {
-                        const multiplier = getEffectiveMultiplier(
-                          rate.baseValue,
-                          rate.rateValue,
-                        );
                         return (
                           <div
                             key={rate.id}
@@ -234,9 +216,6 @@ export function GameRatesView({ markets, rates }: GameRatesViewProps) {
                               )}
                             </div>
                             <div className="flex shrink-0 items-center gap-2">
-                              <span className="font-mono text-[11px] text-muted-foreground">
-                                {multiplier}x
-                              </span>
                               <span className="rounded border border-primary/20 bg-primary/10 px-2 py-0.5 font-mono text-xs font-bold text-primary">
                                 {formatRatio(rate.baseValue, rate.rateValue)}
                               </span>
@@ -255,4 +234,3 @@ export function GameRatesView({ markets, rates }: GameRatesViewProps) {
     </div>
   );
 }
-

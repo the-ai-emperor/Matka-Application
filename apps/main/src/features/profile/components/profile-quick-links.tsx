@@ -25,7 +25,7 @@ export function ProfileQuickLinks({
     { title: "Funds & Balance", href: "/funds", icon: IconCoins },
     { title: "My Bid History", href: "/bids", icon: IconReceipt2 },
     { title: "Referrals & Network", href: "/profile/referrals", icon: IconGift },
-    { title: "Help & Support", href: "/more/support", icon: IconHeadset },
+    { title: "Help & Support", href: "/support", icon: IconHeadset },
   ];
 
   return (

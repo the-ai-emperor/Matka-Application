@@ -114,9 +114,33 @@ function resolveRows(
     }
   }
 
-  return PRECONFIGURED_SETTINGS.map((def) =>
-    toResolvedSettingItem(def, dbMap.get(def.slug)),
-  );
+  const customRows: ResolvedSettingItem[] = [];
+  const preconfiguredSlugs = new Set(PRECONFIGURED_SETTINGS.map((s) => s.slug));
+  for (const row of rows) {
+    if (preconfiguredSlugs.has(row.setting_slug)) continue;
+    if (row.auth_id && row.auth_id !== targetAuthId) continue;
+    customRows.push({
+      slug: row.setting_slug,
+      label: row.label || row.setting_slug,
+      description: row.description || "",
+      value: parseSettingValue(row.value, row.value_type, row.value),
+      rawValue: row.value,
+      valueType: row.value_type as ResolvedSettingItem["valueType"],
+      category: row.category as ResolvedSettingItem["category"],
+      isPublic: row.is_public,
+      isOverridden: true,
+      recordId: row.id,
+      authId: row.auth_id,
+      updatedAt: row.updated_at.toISOString(),
+    });
+  }
+
+  return [
+    ...PRECONFIGURED_SETTINGS.map((def) =>
+      toResolvedSettingItem(def, dbMap.get(def.slug)),
+    ),
+    ...customRows,
+  ];
 }
 
 export async function getAuthWhatsAppSupportUrl(): Promise<
@@ -171,6 +195,19 @@ export async function getPublicSettings(
 
   const rows = await db.select().from(appSettingsTable).where(whereClause);
   return resolveRows(rows, targetAuthId).filter((item) => item.isPublic);
+}
+
+export async function getSupportSettings(): Promise<ResolvedSettingItem[]> {
+  const rows = await db
+    .select()
+    .from(appSettingsTable)
+    .where(
+      and(
+        eq(appSettingsTable.category, "support"),
+        isNull(appSettingsTable.auth_id),
+      ),
+    );
+  return resolveRows(rows).filter((item) => item.category === "support");
 }
 
 export async function listSettingsForAdmin(
@@ -234,6 +271,7 @@ export async function upsertSettingByAdmin(
         value: rawValue,
         label,
         description,
+        is_public: isPublic,
         updated_at: new Date(),
       },
     })

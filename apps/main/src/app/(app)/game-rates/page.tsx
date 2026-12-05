@@ -10,7 +10,8 @@ export const metadata: Metadata = {
   description: "View standard and market game payout rates.",
 };
 
-export default async function MoreGameRatesPage() {
+export default async function GameRatesPage() {
   const data = await getUserMarketsData();
   return <GameRatesView markets={data.markets} rates={data.rates} />;
 }
+

@@ -52,7 +52,7 @@ export function MarketCard({
   const canPlayMarket = isUserActive && canPlay && Boolean(playHref);
   const isMarketOpened =
     statusInfo.status === "opened" || statusInfo.status === "open";
-  const resolvedChartsHref = chartsHref ?? `/more/charts?id=${market.id}`;
+  const resolvedChartsHref = chartsHref ?? `/charts?id=${market.id}`;
 
   return (
     <Card
