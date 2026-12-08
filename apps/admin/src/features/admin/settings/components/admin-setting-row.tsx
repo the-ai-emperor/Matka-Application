@@ -16,10 +16,24 @@ import type {
 } from "@repo/settings/types";
 import { Button } from "@repo/ui/components/ui/button";
 import { Input } from "@repo/ui/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@repo/ui/components/ui/select";
 import { cn } from "@repo/ui/lib/utils";
 import { AdminBannerModal } from "./admin-banner-modal";
 import { SettingInfoDialog } from "./setting-info-dialog";
 import { ToggleSwitch } from "./toggle-switch";
+
+const ADMIN_SCOPE_OPTIONS = [
+  { value: "user", label: "Real Users Only (Default)" },
+  { value: "demo", label: "Demo Users Only" },
+  { value: "both", label: "Both (Real + Demo)" },
+];
 
 export interface AdminSettingRowProps {
   item: ResolvedSettingItem;
@@ -131,6 +145,30 @@ export function AdminSettingRow({
               </span>
             ) : null}
           </div>
+        ) : item.slug === "admin_user_data_scope" ? (
+          <Select
+            items={ADMIN_SCOPE_OPTIONS}
+            value={String(val || "user")}
+            onValueChange={(nextVal) => {
+              if (nextVal) setDraft(nextVal);
+            }}
+          >
+            <SelectTrigger className="h-8 w-full max-w-xs bg-card text-xs">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectGroup>
+                {ADMIN_SCOPE_OPTIONS.map((opt) => (
+                  <SelectItem
+                    key={opt.value}
+                    value={opt.value}
+                  >
+                    {opt.label}
+                  </SelectItem>
+                ))}
+              </SelectGroup>
+            </SelectContent>
+          </Select>
         ) : (
           <Input
             type="text"

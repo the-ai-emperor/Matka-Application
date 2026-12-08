@@ -1,11 +1,13 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import {
   adminCreateUserSchema,
   adminListUsersSchema,
   adminUpdateUserPinSchema,
   adminUpdateUserProfileSchema,
   adminUpdateUserStatusSchema,
+  adminUpdateUserTypeSchema,
   adminUpdateWalletStatusSchema,
   adminUserIdSchema,
 } from "@repo/auth/schemas";
@@ -52,6 +54,20 @@ export const updateUserStatusAction = adminAction
   .inputSchema(adminUpdateUserStatusSchema)
   .action(async ({ ctx, parsedInput }) => {
     return authService.updateUserStatusByAdmin(ctx.user, parsedInput);
+  });
+
+export const updateUserTypeAction = adminAction
+  .metadata({ name: "admin.users.updateType" })
+  .inputSchema(adminUpdateUserTypeSchema)
+  .action(async ({ ctx, parsedInput }) => {
+    const updated = await authService.updateUserTypeByAdmin(
+      ctx.user,
+      parsedInput,
+    );
+    revalidatePath("/users");
+    revalidatePath(`/user/${parsedInput.id}`);
+    revalidatePath("/");
+    return updated;
   });
 
 export const updateUserWalletStatusAction = adminAction

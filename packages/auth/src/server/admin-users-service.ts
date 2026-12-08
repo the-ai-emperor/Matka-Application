@@ -11,7 +11,12 @@ import {
   type SQL,
 } from "drizzle-orm";
 import { Err } from "@repo/core/errors";
-import { db, mapDbError, withTransaction } from "@repo/database/server";
+import {
+  db,
+  getAdminUserDataScope,
+  mapDbError,
+  withTransaction,
+} from "@repo/database/server";
 import { authTable } from "@repo/database/schema/auth/auth/auth.table";
 import { authOtpsTable } from "@repo/database/schema/auth/auth_otps/auth_otps.table";
 import {
@@ -24,6 +29,7 @@ import {
   adminUpdateUserPinSchema,
   adminUpdateUserProfileSchema,
   adminUpdateUserStatusSchema,
+  adminUpdateUserTypeSchema,
   adminUpdateWalletStatusSchema,
   adminUserIdSchema,
   type AdminCreateUserInput,
@@ -31,6 +37,7 @@ import {
   type AdminUpdateUserPinInput,
   type AdminUpdateUserProfileInput,
   type AdminUpdateUserStatusInput,
+  type AdminUpdateUserTypeInput,
   type AdminUpdateWalletStatusInput,
 } from "../schemas";
 import type {
@@ -105,6 +112,10 @@ export async function listUsersForAdmin(
   const startOfToday = new Date();
   startOfToday.setHours(0, 0, 0, 0);
 
+  const scope = await getAdminUserDataScope();
+  const statsScopeWhere =
+    scope !== "both" ? eq(authTable.user_type, scope) : undefined;
+
   const [rows, totalRows, statsRows] = await Promise.all([
     db
       .select({ auth: authTable, wallet: walletTable })
@@ -124,7 +135,8 @@ export async function listUsersForAdmin(
           sql`case when ${authTable.created_at} >= ${startOfToday.toISOString()}::timestamptz then 1 end`,
         ),
       })
-      .from(authTable),
+      .from(authTable)
+      .where(statsScopeWhere),
   ]);
 
   const statsRow = statsRows[0];
@@ -271,6 +283,27 @@ export async function updateUserStatusByAdmin(
       is_active: parsed.isActive,
       is_verified: parsed.isVerified,
     })
+    .where(eq(authTable.id, parsed.id))
+    .returning();
+
+  if (!updated) {
+    throw Err.notFound("User");
+  }
+
+  const wallet = await getWalletForAuth(updated.id);
+  return toAdminAuthUser(updated, wallet);
+}
+
+export async function updateUserTypeByAdmin(
+  caller: AdminActor,
+  input: AdminUpdateUserTypeInput,
+): Promise<AdminAuthUser> {
+  assertAdmin(caller);
+  const parsed = adminUpdateUserTypeSchema.parse(input);
+
+  const [updated] = await db
+    .update(authTable)
+    .set({ user_type: parsed.userType })
     .where(eq(authTable.id, parsed.id))
     .returning();
 

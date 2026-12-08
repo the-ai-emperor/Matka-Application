@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import {
   listSettingsSchema,
   resetSettingSchema,
@@ -19,12 +20,22 @@ export const upsertSettingAction = adminAction
   .metadata({ name: "admin.settings.upsert" })
   .inputSchema(upsertSettingSchema)
   .action(async ({ ctx, parsedInput }) => {
-    return settingsService.upsertSettingByAdmin(ctx.user, parsedInput);
+    const updated = await settingsService.upsertSettingByAdmin(
+      ctx.user,
+      parsedInput,
+    );
+    revalidatePath("/", "layout");
+    return updated;
   });
 
 export const resetSettingAction = adminAction
   .metadata({ name: "admin.settings.reset" })
   .inputSchema(resetSettingSchema)
   .action(async ({ ctx, parsedInput }) => {
-    return settingsService.resetSettingByAdmin(ctx.user, parsedInput);
+    const reset = await settingsService.resetSettingByAdmin(
+      ctx.user,
+      parsedInput,
+    );
+    revalidatePath("/", "layout");
+    return reset;
   });

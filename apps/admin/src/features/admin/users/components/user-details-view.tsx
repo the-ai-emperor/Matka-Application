@@ -28,7 +28,10 @@ import { cn } from "@repo/ui/lib/utils";
 import { adjustUserWalletFundsAction } from "@/features/admin/transactions/actions/admin-transactions.actions";
 import { AdminWalletFundsModal } from "@/features/admin/transactions/components/transaction-modals";
 import { TransactionsView } from "@/features/admin/transactions/components/transactions-view";
-import { getUserDetailsAction } from "../actions/admin-users.actions";
+import {
+  getUserDetailsAction,
+  updateUserTypeAction,
+} from "../actions/admin-users.actions";
 import { UserBetsTab } from "./user-bets-tab";
 import {
   ChangeUserPinDialog,
@@ -72,6 +75,25 @@ export function UserDetailsView({ userId }: { userId: string }) {
   const { executeAsync, isExecuting } = useAction(getUserDetailsAction);
   const { executeAsync: executeAdjustFunds, isExecuting: isAdjustingFunds } =
     useAction(adjustUserWalletFundsAction);
+  const { executeAsync: executeUpdateType, isExecuting: isUpdatingUserType } =
+    useAction(updateUserTypeAction);
+
+  const handleToggleUserType = React.useCallback(async () => {
+    if (!user) return;
+    setErrorMsg(null);
+    const nextType = user.userType === "demo" ? "user" : "demo";
+    const res = await executeUpdateType({
+      id: user.id,
+      userType: nextType,
+    });
+    if (res?.serverError?.message) {
+      setErrorMsg(res.serverError.message);
+      return;
+    }
+    if (res?.data) {
+      setUser(res.data);
+    }
+  }, [executeUpdateType, user]);
 
   const loadUser = React.useCallback(async () => {
     setErrorMsg(null);
@@ -244,6 +266,8 @@ export function UserDetailsView({ userId }: { userId: string }) {
           onOpenStatus={() => setIsStatusOpen(true)}
           onOpenWalletStatus={() => setIsWalletOpen(true)}
           onOpenDelete={() => setIsDeleteOpen(true)}
+          onToggleUserType={() => void handleToggleUserType()}
+          isUpdatingUserType={isUpdatingUserType}
         />
       ) : null}
 

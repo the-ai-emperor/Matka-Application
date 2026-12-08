@@ -28,7 +28,11 @@ import { marketResultsTable } from "@repo/database/schema/markets/market_results
 import { marketsTable } from "@repo/database/schema/markets/markets/markets.table";
 import { appSettingsTable } from "@repo/database/schema/settings/app_settings/app_settings.table";
 import { transactionsTable } from "@repo/database/schema/transactions/transactions/transactions.table";
-import { db, withTransaction } from "@repo/database/server";
+import {
+  db,
+  getAdminUserDataScope,
+  withTransaction,
+} from "@repo/database/server";
 import {
   betIdSchema,
   bidsOverviewSchema,
@@ -807,6 +811,11 @@ export async function listBetsForAdmin(
     includeUserSearch: true,
   });
 
+  const scope = parsed.authId ? "both" : await getAdminUserDataScope();
+  if (scope !== "both") {
+    conditions.push(eq(authTable.user_type, scope));
+  }
+
   const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
 
   const sortCol =
@@ -871,7 +880,7 @@ export async function listBetsForAdmin(
       .orderBy(...orderByArgs)
       .limit(limit)
       .offset(offset),
-    queryBetStats(whereClause, hasSearch, hasSearch),
+    queryBetStats(whereClause, hasSearch || scope !== "both", hasSearch),
   ]);
 
   return {
@@ -920,14 +929,18 @@ export async function getAdminBidsOverview(
   assertAdmin(caller);
   const parsed = bidsOverviewSchema.parse(input);
 
+  const scope = await getAdminUserDataScope();
   const conditions = buildBetConditions({
     dateFrom: parsed.dateFrom,
     dateTo: parsed.dateTo,
   });
+  if (scope !== "both") {
+    conditions.push(eq(authTable.user_type, scope));
+  }
   const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
 
   const [stats, turnoverRows] = await Promise.all([
-    queryBetStats(whereClause, false),
+    queryBetStats(whereClause, scope !== "both"),
     db
       .select({
         gameType: marketBetsTable.game_type,
@@ -935,6 +948,7 @@ export async function getAdminBidsOverview(
         totalAmount: sql<number>`COALESCE(SUM(${marketBetsTable.amount}), 0)`,
       })
       .from(marketBetsTable)
+      .leftJoin(authTable, eq(marketBetsTable.auth_id, authTable.id))
       .where(whereClause)
       .groupBy(marketBetsTable.game_type)
       .orderBy(desc(sql`COALESCE(SUM(${marketBetsTable.amount}), 0)`)),

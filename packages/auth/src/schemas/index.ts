@@ -191,6 +191,15 @@ export const adminUpdateUserPinSchema = z
 
 export type AdminUpdateUserPinInput = z.infer<typeof adminUpdateUserPinSchema>;
 
+export const adminUpdateUserTypeSchema = z
+  .object({
+    id: z.string().uuid("Invalid user ID"),
+    userType: userTypeSchema,
+  })
+  .strict();
+
+export type AdminUpdateUserTypeInput = z.infer<typeof adminUpdateUserTypeSchema>;
+
 export const adminUpdateUserStatusSchema = z
   .object({
     id: z.string().uuid("Invalid user ID"),

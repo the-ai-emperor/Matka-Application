@@ -18,8 +18,10 @@ import type { AdminActor } from "@repo/auth/types";
 import { Err } from "@repo/core/errors";
 import {
   db,
+  getAdminUserDataScope,
   mapDbError,
   withTransaction,
+  type AdminUserDataScope,
   type DbTransaction,
 } from "@repo/database/server";
 import { authTable } from "@repo/database/schema/auth/auth/auth.table";
@@ -183,15 +185,31 @@ export async function completeSignupReferral(
 
 export async function getAdminReferralStats(
   caller: AdminActor,
+  preloadedScope?: AdminUserDataScope,
 ): Promise<AdminReferralKPIs> {
   assertAdmin(caller);
 
+  const scope = preloadedScope ?? (await getAdminUserDataScope());
+  const scopedType = scope === "both" ? undefined : scope;
+
   const [totalRows, activeReferrersRows, topRows] = await Promise.all([
-    db.select({ total: count() }).from(referralsTable),
+    db
+      .select({ total: count() })
+      .from(referralsTable)
+      .leftJoin(authTable, eq(referralsTable.referred_auth_id, authTable.id))
+      .where(scopedType ? eq(authTable.user_type, scopedType) : undefined),
     db
       .select({ total: count() })
       .from(userReferralCodesTable)
-      .where(gt(userReferralCodesTable.total_referrals, 0)),
+      .leftJoin(authTable, eq(userReferralCodesTable.auth_id, authTable.id))
+      .where(
+        scopedType
+          ? and(
+              gt(userReferralCodesTable.total_referrals, 0),
+              eq(authTable.user_type, scopedType),
+            )
+          : gt(userReferralCodesTable.total_referrals, 0),
+      ),
     db
       .select({
         id: authTable.id,
@@ -201,7 +219,14 @@ export async function getAdminReferralStats(
       })
       .from(userReferralCodesTable)
       .innerJoin(authTable, eq(userReferralCodesTable.auth_id, authTable.id))
-      .where(gt(userReferralCodesTable.total_referrals, 0))
+      .where(
+        scopedType
+          ? and(
+              gt(userReferralCodesTable.total_referrals, 0),
+              eq(authTable.user_type, scopedType),
+            )
+          : gt(userReferralCodesTable.total_referrals, 0),
+      )
       .orderBy(desc(userReferralCodesTable.total_referrals))
       .limit(1),
   ]);
@@ -232,7 +257,13 @@ export async function listReferralsForAdmin(
   const referrerAuth = alias(authTable, "referrer_auth");
   const referredAuth = alias(authTable, "referred_auth");
 
+  const scope = await getAdminUserDataScope();
+
   const conditions: SQL[] = [];
+
+  if (scope !== "both") {
+    conditions.push(eq(referredAuth.user_type, scope));
+  }
 
   if (parsed.status !== "all") {
     conditions.push(eq(referralsTable.status, parsed.status));
@@ -313,7 +344,7 @@ export async function listReferralsForAdmin(
         eq(referralsTable.referred_auth_id, referredAuth.id),
       )
       .where(whereClause),
-    getAdminReferralStats(caller),
+    getAdminReferralStats(caller, scope),
   ]);
 
   const items: AdminReferralItem[] = rows.map((r) => ({

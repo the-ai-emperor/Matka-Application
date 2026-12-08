@@ -246,6 +246,15 @@ export async function upsertSettingByAdmin(
       ? JSON.stringify(parsed.value)
       : String(parsed.value);
 
+  if (
+    parsed.slug === "admin_user_data_scope" &&
+    rawValue !== "user" &&
+    rawValue !== "demo" &&
+    rawValue !== "both"
+  ) {
+    throw Err.validation("Please select Real Users, Demo Users, or Both.");
+  }
+
   const [saved] = await db
     .insert(appSettingsTable)
     .values({

@@ -8,3 +8,9 @@ export {
   type DbTransaction,
 } from "./client";
 export { mapDbError, type DbErrorInfo, type DbErrorKind } from "./map-db-error";
+export {
+  ADMIN_USER_DATA_SCOPE_SLUG,
+  getAdminUserDataScope,
+  parseAdminUserDataScope,
+  type AdminUserDataScope,
+} from "./admin-scope";

@@ -18,8 +18,10 @@ import {
   IconCopy,
   IconEdit,
   IconKey,
+  IconLoader2,
   IconLock,
   IconLockOpen,
+  IconRefresh,
   IconShieldCheck,
   IconTrash,
 } from "@tabler/icons-react";
@@ -65,6 +67,8 @@ export function UserProfileTab({
   onOpenStatus,
   onOpenWalletStatus,
   onOpenDelete,
+  onToggleUserType,
+  isUpdatingUserType = false,
 }: {
   user: AdminAuthUser;
   onOpenEdit: () => void;
@@ -72,6 +76,8 @@ export function UserProfileTab({
   onOpenStatus: () => void;
   onOpenWalletStatus: () => void;
   onOpenDelete: () => void;
+  onToggleUserType?: () => void;
+  isUpdatingUserType?: boolean;
 }) {
   const [copied, setCopied] = React.useState(false);
   const isWalletFrozen = user.walletStatus !== "active";
@@ -157,12 +163,16 @@ export function UserProfileTab({
                 <span className="block text-[11px] font-semibold text-muted-foreground uppercase">
                   User Type
                 </span>
-                <div className="mt-1">
+                <div className="mt-1 flex items-center gap-2">
                   <Badge
                     variant="outline"
-                    className="text-[10px] capitalize"
+                    className={
+                      user.userType === "demo"
+                        ? "border-amber-500/30 bg-amber-500/10 text-[10px] text-amber-500"
+                        : "border-blue-500/30 bg-blue-500/10 text-[10px] text-blue-500"
+                    }
                   >
-                    {user.userType}
+                    {user.userType === "demo" ? "Demo" : "Real User"}
                   </Badge>
                 </div>
               </div>
@@ -269,6 +279,32 @@ export function UserProfileTab({
               <IconShieldCheck className="size-3.5" />
               <span>Change Status</span>
             </Button>
+
+            {onToggleUserType ? (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={onToggleUserType}
+                disabled={isUpdatingUserType}
+                className={
+                  user.userType === "demo"
+                    ? "h-8 gap-1.5 border border-blue-500/40 text-xs font-semibold text-blue-500 hover:bg-blue-500/10 hover:text-blue-500"
+                    : "h-8 gap-1.5 border border-amber-500/40 text-xs font-semibold text-amber-500 hover:bg-amber-500/10 hover:text-amber-500"
+                }
+              >
+                {isUpdatingUserType ? (
+                  <IconLoader2 className="size-3.5 animate-spin" />
+                ) : (
+                  <IconRefresh className="size-3.5" />
+                )}
+                <span>
+                  {user.userType === "demo"
+                    ? "Convert to Real"
+                    : "Convert to Demo"}
+                </span>
+              </Button>
+            ) : null}
 
             <Button
               type="button"

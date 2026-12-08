@@ -14,6 +14,7 @@ import {
 } from "drizzle-orm";
 import type { AdminActor } from "@repo/auth/types";
 import { Err } from "@repo/core/errors";
+import { authTable } from "@repo/database/schema/auth/auth/auth.table";
 import {
   gameRatesTable,
   type GameRateRow,
@@ -28,7 +29,7 @@ import {
   marketsTable,
   type MarketRow,
 } from "@repo/database/schema/markets/markets/markets.table";
-import { db, mapDbError } from "@repo/database/server";
+import { db, getAdminUserDataScope, mapDbError } from "@repo/database/server";
 import {
   createGameRateSchema,
   createMarketHolidaySchema,
@@ -501,6 +502,16 @@ export async function getMarketDashboardSummaryForAdmin(
   const dateFrom = parsed.dateFrom || todayIst;
   const dateTo = parsed.dateTo || todayIst;
   const resultLookupDate = dateFrom === dateTo ? dateFrom : todayIst;
+  const scope = await getAdminUserDataScope();
+
+  const kpiConditions = [
+    eq(marketBetsTable.market_id, parsed.marketId),
+    gte(marketBetsTable.bet_date, dateFrom),
+    lte(marketBetsTable.bet_date, dateTo),
+  ];
+  if (scope !== "both") {
+    kpiConditions.push(eq(authTable.user_type, scope));
+  }
 
   const [
     marketRows,
@@ -562,13 +573,8 @@ export async function getMarketDashboardSummaryForAdmin(
         pendingCount: sql<number>`COUNT(*) FILTER (WHERE ${marketBetsTable.win_status} = 'pending')`,
       })
       .from(marketBetsTable)
-      .where(
-        and(
-          eq(marketBetsTable.market_id, parsed.marketId),
-          gte(marketBetsTable.bet_date, dateFrom),
-          lte(marketBetsTable.bet_date, dateTo),
-        ),
-      ),
+      .leftJoin(authTable, eq(marketBetsTable.auth_id, authTable.id))
+      .where(and(...kpiConditions)),
   ]);
 
   const marketRow = marketRows[0];

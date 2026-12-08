@@ -33,6 +33,7 @@ import { referralsTable } from "@repo/database/schema/referrals/referrals/referr
 import { transactionsTable } from "@repo/database/schema/transactions/transactions/transactions.table";
 import {
   db,
+  getAdminUserDataScope,
   mapDbError,
   withTransaction,
   type DbTransaction,
@@ -176,6 +177,10 @@ export async function listBonusClaimsForAdmin(
   const conditions: SQL[] = [];
   if (parsed.bonusId) {
     conditions.push(eq(bonusClaimsTable.bonus_id, parsed.bonusId));
+  }
+  const scope = await getAdminUserDataScope();
+  if (scope !== "both") {
+    conditions.push(eq(authTable.user_type, scope));
   }
 
   const rows = await db
@@ -371,10 +376,14 @@ export async function getAdminBonusStats(
   const fromDate = parseValidBoundary(parsed.dateFrom, "start");
   const toDate = parseValidBoundary(parsed.dateTo, "end");
 
+  const scope = await getAdminUserDataScope();
   const claimConditions: SQL[] = [];
   if (fromDate)
     claimConditions.push(gte(bonusClaimsTable.created_at, fromDate));
   if (toDate) claimConditions.push(lte(bonusClaimsTable.created_at, toDate));
+  if (scope !== "both") {
+    claimConditions.push(eq(authTable.user_type, scope));
+  }
   const claimWhere =
     claimConditions.length > 0 ? and(...claimConditions) : undefined;
 
@@ -393,6 +402,7 @@ export async function getAdminBonusStats(
         totalClaimsCount: count(),
       })
       .from(bonusClaimsTable)
+      .leftJoin(authTable, eq(bonusClaimsTable.auth_id, authTable.id))
       .where(claimWhere),
     db
       .select({
@@ -408,11 +418,14 @@ export async function getAdminBonusStats(
       .from(bonusesTable)
       .innerJoin(
         bonusClaimsTable,
-        claimWhere
-          ? and(eq(bonusClaimsTable.bonus_id, bonusesTable.id), claimWhere)
-          : eq(bonusClaimsTable.bonus_id, bonusesTable.id),
+        eq(bonusClaimsTable.bonus_id, bonusesTable.id),
       )
-      .where(eq(bonusesTable.is_deleted, false))
+      .leftJoin(authTable, eq(bonusClaimsTable.auth_id, authTable.id))
+      .where(
+        claimWhere
+          ? and(eq(bonusesTable.is_deleted, false), claimWhere)
+          : eq(bonusesTable.is_deleted, false),
+      )
       .groupBy(bonusesTable.id)
       .orderBy(desc(sql`COALESCE(SUM(${bonusClaimsTable.amount}), 0)`))
       .limit(10),

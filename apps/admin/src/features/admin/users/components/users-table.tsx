@@ -156,12 +156,11 @@ export function UsersTable({
           />
         ),
         cell: ({ row }) => {
-          const userType = row.original.userType;
-          const badgeClass =
-            userType === "demo"
-              ? "border-amber-500/20 bg-amber-500/10 text-amber-400"
-              : "border-blue-500/20 bg-blue-500/10 text-blue-400";
-          const label = userType === "demo" ? "Demo" : "Player";
+          const isDemo = row.original.userType === "demo";
+          const badgeClass = isDemo
+            ? "border-amber-500/20 bg-amber-500/10 text-amber-400"
+            : "border-blue-500/20 bg-blue-500/10 text-blue-400";
+          const label = isDemo ? "Demo" : "Real";
 
           return (
             <Badge

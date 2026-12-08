@@ -21,6 +21,7 @@ export {
   updateUserProfileByAdmin,
   updateUserPinByAdmin,
   updateUserStatusByAdmin,
+  updateUserTypeByAdmin,
   updateUserWalletStatusByAdmin,
   deleteUserByAdmin,
 } from "./admin-users-service";

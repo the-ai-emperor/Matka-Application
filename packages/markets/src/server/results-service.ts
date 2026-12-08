@@ -13,7 +13,11 @@ import {
   type MarketRow,
 } from "@repo/database/schema/markets/markets/markets.table";
 import { transactionsTable } from "@repo/database/schema/transactions/transactions/transactions.table";
-import { db, withTransaction } from "@repo/database/server";
+import {
+  db,
+  getAdminUserDataScope,
+  withTransaction,
+} from "@repo/database/server";
 import { rethrowMappedDbError } from "./internal/bet-wallet-tx";
 import {
   declareMarketResultSchema,
@@ -225,6 +229,9 @@ export async function getResultsListDateSummary(
 ): Promise<ResultsListDateSummary> {
   assertAdmin(caller);
   const parsed = resultByDateSchema.parse({ resultDate });
+  const scope = await getAdminUserDataScope();
+  const scopeFilterSql =
+    scope === "both" ? sql`` : sql`AND a.user_type = ${scope}`;
 
   const [resultRows, aggResult] = await Promise.all([
     db
@@ -246,15 +253,19 @@ export async function getResultsListDateSummary(
         COALESCE(SUM(CASE WHEN b.win_status = 'win' THEN b.win_amount ELSE 0 END), 0)::bigint AS payout,
         COUNT(DISTINCT b.auth_id)::int AS users_count
       FROM market_bets b
+      LEFT JOIN auth a ON a.id = b.auth_id
       WHERE b.bet_date = ${parsed.resultDate}::date
+        ${scopeFilterSql}
       GROUP BY b.market_id
     `),
   ]);
 
   const uniqueRes = await db.execute<{ unique_users: string | number }>(sql`
-    SELECT COUNT(DISTINCT auth_id)::int AS unique_users
-    FROM market_bets
-    WHERE bet_date = ${parsed.resultDate}::date
+    SELECT COUNT(DISTINCT b.auth_id)::int AS unique_users
+    FROM market_bets b
+    LEFT JOIN auth a ON a.id = b.auth_id
+    WHERE b.bet_date = ${parsed.resultDate}::date
+      ${scopeFilterSql}
   `);
 
   const statsMap: Record<string, MarketDailyStatItem> = {};
@@ -351,6 +362,9 @@ export async function previewMarketResult(
   const limit = parsed.limit ?? 25;
   const page = parsed.page ?? 1;
   const offset = (Math.max(1, page) - 1) * limit;
+  const scope = await getAdminUserDataScope();
+  const scopeFilterSql =
+    scope === "both" ? sql`` : sql`AND a.user_type = ${scope}`;
 
   const queryResult = await db.execute<{
     payload: {
@@ -427,6 +441,7 @@ export async function previewMarketResult(
       WHERE b.market_id = ${parsed.marketId}::uuid
         AND b.bet_date = ${parsed.resultDate}::date
         AND b.win_status = 'pending'
+        ${scopeFilterSql}
     ),
     stats AS (
       SELECT
@@ -512,6 +527,9 @@ export async function getResultDetailsForAdmin(
   const limit = parsed.limit ?? 25;
   const page = parsed.page ?? 1;
   const offset = (Math.max(1, page) - 1) * limit;
+  const scope = await getAdminUserDataScope();
+  const scopeFilterSql =
+    scope === "both" ? sql`` : sql`AND a.user_type = ${scope}`;
 
   const queryResult = await db.execute<{
     payload: {
@@ -543,8 +561,11 @@ export async function getResultDetailsForAdmin(
         b.created_at
       FROM market_bets b
       LEFT JOIN auth a ON a.id = b.auth_id
-      WHERE b.result_id = ${resultRow.id}::uuid
-         OR (b.market_id = ${resultRow.market_id}::uuid AND b.bet_date = ${resultRow.result_date}::date)
+      WHERE (
+        b.result_id = ${resultRow.id}::uuid
+        OR (b.market_id = ${resultRow.market_id}::uuid AND b.bet_date = ${resultRow.result_date}::date)
+      )
+      ${scopeFilterSql}
     ),
     stats AS (
       SELECT

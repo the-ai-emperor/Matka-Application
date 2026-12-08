@@ -21,7 +21,12 @@ import {
   transactionsTable,
   type TransactionRow,
 } from "@repo/database/schema/transactions/transactions/transactions.table";
-import { db, mapDbError, withTransaction } from "@repo/database/server";
+import {
+  db,
+  getAdminUserDataScope,
+  mapDbError,
+  withTransaction,
+} from "@repo/database/server";
 import {
   adminWalletAdjustmentSchema,
   listTransactionsSchema,
@@ -160,6 +165,12 @@ export async function listTransactionsForAdmin(
   const offset = (page - 1) * limit;
 
   const conditions = buildTransactionConditions(parsed);
+  if (!parsed.authId) {
+    const scope = await getAdminUserDataScope();
+    if (scope !== "both") {
+      conditions.push(eq(authTable.user_type, scope));
+    }
+  }
   const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
 
   const sortCol =
@@ -218,6 +229,12 @@ export async function getTransactionStatsForAdmin(
     dateFrom: parsed.dateFrom,
     dateTo: parsed.dateTo,
   });
+  if (!parsed.authId) {
+    const scope = await getAdminUserDataScope();
+    if (scope !== "both") {
+      conditions.push(eq(authTable.user_type, scope));
+    }
+  }
   const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
 
   const [row] = await db
@@ -236,6 +253,7 @@ export async function getTransactionStatsForAdmin(
       settlementSubtract: sql<number>`COALESCE(SUM(${transactionsTable.amount}) FILTER (WHERE ${transactionsTable.status} = 'success' AND ${transactionsTable.kind} = 'settlement_subtract'), 0)`,
     })
     .from(transactionsTable)
+    .leftJoin(authTable, eq(transactionsTable.auth_id, authTable.id))
     .where(whereClause);
 
   const totalDeposit = Number(row?.totalDeposit ?? 0);

@@ -227,6 +227,18 @@ export const PRECONFIGURED_SETTINGS: readonly PreconfiguredSettingDefinition[] =
     },
     // General
     {
+      slug: "admin_user_data_scope",
+      label: "Admin Analytics & Data Scope",
+      description:
+        "Controls whether admin dashboard stats, profit/loss, transactions, bids, referrals, and bonus reports show Real Users, Demo Users, or Both.",
+      useCase:
+        "Keep this set to Real Users so dummy/test demo accounts do not skew real profit, loss, turnover, or activity reports.",
+      defaultValue: "user",
+      valueType: "string",
+      category: "general",
+      isPublic: false,
+    },
+    {
       slug: "maintenance_mode",
       label: "App Maintenance Mode",
       description:
