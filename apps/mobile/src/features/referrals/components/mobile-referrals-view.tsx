@@ -7,6 +7,7 @@ import {
   UserReferralsList,
 } from "@repo/common/components/referral-views";
 import { siteConfig } from "@repo/config";
+import { sanitizeClientErrorMessage } from "@repo/core/http";
 import type { UserReferralsPageData } from "@repo/referrals/types";
 import { Card, CardContent } from "@repo/ui/components/ui/card";
 import { Skeleton } from "@repo/ui/components/ui/skeleton";
@@ -34,9 +35,7 @@ export function MobileReferralsView() {
         ) {
           return;
         }
-        setError(
-          err instanceof Error ? err.message : "Failed to load referrals",
-        );
+        setError(sanitizeClientErrorMessage(err));
       })
       .finally(() => {
         if (active) setIsLoading(false);

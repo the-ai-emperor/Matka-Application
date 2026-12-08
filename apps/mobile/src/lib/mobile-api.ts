@@ -18,7 +18,10 @@ import type {
 } from "@repo/auth/types";
 import type { SupportConfig } from "@repo/common/components/support-view";
 import { siteConfig } from "@repo/config";
-import type { ApiResult } from "@repo/core/http";
+import {
+  parseApiResponse,
+  sanitizeClientErrorMessage,
+} from "@repo/core/http";
 import type {
   GameRate,
   Market,
@@ -69,19 +72,22 @@ async function requestJson<T>(
     }
   }
 
-  const response = await fetch(`${siteConfig.apps.mainUrl}${path}`, {
-    method: options.method ?? "GET",
-    headers,
-    body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
-    signal: options.signal,
-  });
+  try {
+    const response = await fetch(`${siteConfig.apps.mainUrl}${path}`, {
+      method: options.method ?? "GET",
+      headers,
+      body:
+        options.body !== undefined ? JSON.stringify(options.body) : undefined,
+      signal: options.signal,
+    });
 
-  const payload = (await response.json()) as ApiResult<T>;
-  if (!payload.ok) {
-    throw new Error(payload.error.message || `Request failed (${response.status})`);
+    return await parseApiResponse<T>(response);
+  } catch (err) {
+    if (err instanceof DOMException && err.name === "AbortError") {
+      throw err;
+    }
+    throw new Error(sanitizeClientErrorMessage(err));
   }
-
-  return payload.data;
 }
 
 async function toSafeActionOutcome<T>(
@@ -93,7 +99,7 @@ async function toSafeActionOutcome<T>(
   } catch (err) {
     return {
       serverError: {
-        message: err instanceof Error ? err.message : "Something went wrong",
+        message: sanitizeClientErrorMessage(err),
       },
     };
   }

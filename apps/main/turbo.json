@@ -1,0 +1,10 @@
+{
+  "$schema": "https://turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "build": {
+      "env": ["BLACKSMS_API_KEY", "BLACKSMS_SENDER_ID", "BLACKSMS_ROUTE"]
+    }
+  }
+}
+

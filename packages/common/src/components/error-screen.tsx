@@ -18,16 +18,14 @@ export interface ErrorScreenProps {
 export function ErrorScreen({
   error,
   reset,
-  title = "Something went wrong!",
-  description = "An unexpected error occurred. Please try again or return to the home page.",
+  title = "Something went wrong",
+  description = "A temporary issue occurred. It will be fixed shortly — please try again or return home.",
   homeHref = "/",
   homeLabel = "Return Home",
   className,
 }: ErrorScreenProps) {
   React.useEffect(() => {
-    if (error) {
-      console.error("Application Error:", error);
-    }
+    void error;
   }, [error]);
 
   return (

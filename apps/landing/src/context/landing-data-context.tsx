@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { sanitizeClientErrorMessage } from "@repo/core/http";
 import type { GameRate, Market, MarketHoliday, MarketResult } from "@repo/markets/types";
 import {
   EMPTY_SUPPORT_CONFIG,
@@ -81,9 +82,7 @@ export function LandingDataProvider({
         setError(null);
       })
       .catch((err: unknown) => {
-        setError(
-          err instanceof Error ? err.message : "Failed to load live markets",
-        );
+        setError(sanitizeClientErrorMessage(err));
       })
       .finally(() => {
         setIsLoading(false);
@@ -112,9 +111,7 @@ export function LandingDataProvider({
           ) {
             return;
           }
-          setError(
-            err instanceof Error ? err.message : "Failed to load live markets",
-          );
+          setError(sanitizeClientErrorMessage(err));
         })
         .finally(() => {
           if (active) setIsLoading(false);

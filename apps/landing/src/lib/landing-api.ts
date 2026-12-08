@@ -1,5 +1,8 @@
 import { siteConfig } from "@repo/config";
-import type { ApiResult } from "@repo/core/http";
+import {
+  parseApiResponse,
+  sanitizeClientErrorMessage,
+} from "@repo/core/http";
 import type {
   GameRate,
   Market,
@@ -65,22 +68,20 @@ async function fetchJsonEndpoint<T>(
   path: string,
   signal?: AbortSignal,
 ): Promise<T> {
-  const response = await fetch(`${siteConfig.apps.mainUrl}${path}`, {
-    method: "GET",
-    headers: { Accept: "application/json" },
-    signal,
-  });
+  try {
+    const response = await fetch(`${siteConfig.apps.mainUrl}${path}`, {
+      method: "GET",
+      headers: { Accept: "application/json" },
+      signal,
+    });
 
-  if (!response.ok) {
-    throw new Error(`HTTP ${response.status}`);
+    return await parseApiResponse<T>(response);
+  } catch (err) {
+    if (err instanceof DOMException && err.name === "AbortError") {
+      throw err;
+    }
+    throw new Error(sanitizeClientErrorMessage(err));
   }
-
-  const payload = (await response.json()) as ApiResult<T>;
-  if (!payload.ok) {
-    throw new Error(payload.error.message || "Request failed");
-  }
-
-  return payload.data;
 }
 
 export function fetchLiveMarketsApi(

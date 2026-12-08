@@ -2,9 +2,16 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getSessionFromToken } from "@repo/auth/server";
 import type { AuthUser } from "@repo/auth/types";
-import { AppError, Err } from "@repo/core/errors";
+import {
+  AppError,
+  Err,
+  looksTechnicalMessage,
+  sanitizeError,
+  USER_FIX_DEFAULT_MESSAGE,
+} from "@repo/core/errors";
 import type { ApiResult } from "@repo/core/http";
 import { logger } from "@repo/core/logger";
+import "@/lib/otp.server";
 
 export interface PublicRouteOptions {
   cacheControl?: string;
@@ -46,35 +53,18 @@ function handleRouteError<T>(
 ): NextResponse<ApiResult<T>> {
   const errorHeaders = buildHeaders("private, no-store", corsOrigin);
 
-  if (error instanceof AppError) {
-    logger.warn("api.app_error", {
-      requestId,
-      code: error.code,
-      status: error.status,
-      message: error.message,
-    });
-    return NextResponse.json(
-      {
-        ok: false,
-        error: {
-          code: error.code,
-          message: error.message,
-          ...(error.details ? { details: error.details } : {}),
-        },
-        requestId,
-      },
-      { status: error.status, headers: errorHeaders },
-    );
-  }
-
   if (error instanceof z.ZodError) {
-    const firstIssue = error.issues[0];
+    const rawIssue = error.issues[0]?.message ?? "";
+    const message =
+      rawIssue && !looksTechnicalMessage(rawIssue)
+        ? rawIssue
+        : USER_FIX_DEFAULT_MESSAGE;
     return NextResponse.json(
       {
         ok: false,
         error: {
           code: "VALIDATION",
-          message: firstIssue?.message || "Invalid request input",
+          message,
         },
         requestId,
       },
@@ -82,21 +72,33 @@ function handleRouteError<T>(
     );
   }
 
-  logger.error("api.unexpected_error", {
-    requestId,
-    error: error instanceof Error ? error.message : String(error),
-  });
+  const sanitized = sanitizeError(error);
+
+  if (sanitized.isServerIssue || !(error instanceof AppError)) {
+    logger.error("api.server_error", {
+      requestId,
+      code: sanitized.code,
+      rawMessage: error instanceof Error ? error.message : String(error),
+    });
+  } else {
+    logger.warn("api.user_error", {
+      requestId,
+      code: sanitized.code,
+      status: sanitized.status,
+      message: sanitized.message,
+    });
+  }
 
   return NextResponse.json(
     {
       ok: false,
       error: {
-        code: "INTERNAL",
-        message: "Something went wrong",
+        code: sanitized.code,
+        message: sanitized.message,
       },
       requestId,
     },
-    { status: 500, headers: errorHeaders },
+    { status: sanitized.status, headers: errorHeaders },
   );
 }
 
@@ -106,14 +108,14 @@ async function parseJsonBody<TBody>(
 ): Promise<TBody> {
   const contentType = request.headers.get("content-type") ?? "";
   if (!contentType.toLowerCase().includes("application/json")) {
-    throw Err.badRequest("Content-Type must be application/json");
+    throw Err.badRequest("Please submit valid details and try again.");
   }
 
   let raw: unknown;
   try {
     raw = await request.json();
   } catch {
-    throw Err.badRequest("Malformed JSON body");
+    throw Err.badRequest("Please check your entered details and try again.");
   }
 
   return schema.parse(raw);
@@ -204,12 +206,12 @@ export function authedRoute<TBody, TResult>(
     try {
       const token = extractBearerToken(request);
       if (!token) {
-        throw Err.unauthorized("Authentication required");
+        throw Err.unauthorized("Please sign in to continue.");
       }
 
       const session = await getSessionFromToken(token);
       if (!session) {
-        throw Err.unauthorized("Invalid or expired session");
+        throw Err.unauthorized("Your session expired. Please sign in again.");
       }
 
       const parsedBody = config.body

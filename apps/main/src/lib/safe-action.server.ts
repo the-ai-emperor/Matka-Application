@@ -2,9 +2,10 @@ import "server-only";
 import crypto from "node:crypto";
 import { createSafeActionClient } from "next-safe-action";
 import { z } from "zod";
-import { AppError, Err } from "@repo/core/errors";
+import { AppError, Err, sanitizeError } from "@repo/core/errors";
 import { logger } from "@repo/core/logger";
 import { getCurrentAuth } from "./auth.server";
+import "@/lib/otp.server";
 
 export const actionClient = createSafeActionClient({
   defineMetadataSchema() {
@@ -13,23 +14,26 @@ export const actionClient = createSafeActionClient({
     });
   },
   handleServerError(error) {
-    if (error instanceof AppError) {
-      return {
-        code: error.code,
-        message: error.message,
-      };
+    const sanitized = sanitizeError(error);
+    const requestId = crypto.randomUUID();
+
+    if (sanitized.isServerIssue || !(error instanceof AppError)) {
+      logger.error("action.server_error", {
+        requestId,
+        code: sanitized.code,
+        rawMessage: error instanceof Error ? error.message : String(error),
+      });
+    } else {
+      logger.warn("action.user_error", {
+        requestId,
+        code: sanitized.code,
+        message: sanitized.message,
+      });
     }
 
-    const requestId = crypto.randomUUID();
-    logger.error("action.unhandled_error", {
-      requestId,
-      message: error instanceof Error ? error.message : "Unknown error",
-    });
-
-    const fallback = Err.internal();
     return {
-      code: fallback.code,
-      message: fallback.message,
+      code: sanitized.code,
+      message: sanitized.message,
     };
   },
 }).use(async ({ next, metadata }) => {
