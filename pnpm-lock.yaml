@@ -129,9 +129,18 @@ importers:
       '@repo/config':
         specifier: workspace:*
         version: link:../../packages/config
+      '@repo/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      '@repo/markets':
+        specifier: workspace:*
+        version: link:../../packages/markets
       '@repo/ui':
         specifier: workspace:*
         version: link:../../packages/ui
+      '@tabler/icons-react':
+        specifier: ^3.31.0
+        version: 3.54.0(react@19.3.1)
       next:
         specifier: 16.5.0
         version: 16.5.0(@babel/core@8.0.1)(@types/node@20.19.43)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)

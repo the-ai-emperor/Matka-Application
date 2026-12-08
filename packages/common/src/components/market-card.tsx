@@ -68,6 +68,7 @@ export function MarketCard({
         <Link
           href={resolvedChartsHref}
           title="View Market Charts"
+          aria-label={`View ${market.name} market charts`}
           className={cn(
             "flex size-8.5 shrink-0 cursor-pointer items-center justify-center rounded-lg border shadow-2xs transition-transform active:scale-95 sm:size-9",
             canPlay

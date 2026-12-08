@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, isNull } from "drizzle-orm";
 import {
   gameRatesTable,
   type GameRateRow,
@@ -119,4 +119,21 @@ export async function getUserMarketsData(): Promise<UserMarketsData> {
     resultsMap,
     fetchedAt: Date.now(),
   };
+}
+
+export async function getDefaultGameRates(): Promise<GameRate[]> {
+  const rateRows = await db
+    .select()
+    .from(gameRatesTable)
+    .where(
+      and(
+        isNull(gameRatesTable.market_id),
+        eq(gameRatesTable.is_deleted, false),
+        eq(gameRatesTable.is_active, true),
+      ),
+    )
+    .orderBy(asc(gameRatesTable.created_at));
+
+  const emptyNameMap = new Map<string, string>();
+  return rateRows.map((row) => mapUserGameRateRow(row, emptyNameMap));
 }

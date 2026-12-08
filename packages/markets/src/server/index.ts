@@ -17,6 +17,7 @@ export {
 } from "./markets-service";
 
 export {
+  getDefaultGameRates,
   getUserMarketsData,
   type UserMarketsData,
 } from "./user-markets-service";

@@ -6,6 +6,9 @@
     "NODE_ENV",
     "APP_ENV",
     "SITE_URL",
+    "NEXT_PUBLIC_MAIN_SITE_URL",
+    "NEXT_PUBLIC_LANDING_SITE_URL",
+    "NEXT_PUBLIC_APK_URL",
     "DB_URL",
     "JWT_SECRET",
     "ADMIN_USERNAME",
@@ -15,7 +18,7 @@
     "build": {
       "dependsOn": ["^build"],
       "inputs": ["$TURBO_DEFAULT$", ".env*"],
-      "outputs": [".next/**", "!.next/cache/**", "!.next/dev/**"]
+      "outputs": [".next/**", "!.next/cache/**", "!.next/dev/**", "out/**"]
     },
     "lint": {
       "dependsOn": ["^lint"]

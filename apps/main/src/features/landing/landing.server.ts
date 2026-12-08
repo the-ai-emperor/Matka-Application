@@ -1,0 +1,88 @@
+import "server-only";
+import {
+  getDefaultGameRates,
+  getUserMarketsData,
+  type UserMarketsData,
+} from "@repo/markets/server";
+import type { GameRate } from "@repo/markets/types";
+import { getPublicSettings } from "@repo/settings/server";
+import type { SettingParsedValue } from "@repo/settings/types";
+
+export interface LandingSupportConfig {
+  whatsappNumber: string;
+  whatsappLink: string;
+  telegramLink: string;
+  instagramLink: string;
+  youtubeLink: string;
+  supportPhone: string;
+  supportEmail: string;
+  supportWorkingHours: string;
+}
+
+export interface PublicSettingsPayload {
+  settings: Record<string, SettingParsedValue>;
+  support: LandingSupportConfig;
+  fetchedAt: number;
+}
+
+export interface LandingPayload extends UserMarketsData {
+  defaultRates: GameRate[];
+  support: LandingSupportConfig;
+}
+
+function asString(value: unknown): string {
+  return typeof value === "string" ? value.trim() : "";
+}
+
+function extractSupportConfig(
+  bySlug: ReadonlyMap<string, SettingParsedValue>,
+): LandingSupportConfig {
+  return {
+    whatsappNumber: asString(bySlug.get("whatsapp_number")),
+    whatsappLink: asString(bySlug.get("whatsapp_link")),
+    telegramLink: asString(bySlug.get("telegram_link")),
+    instagramLink: asString(bySlug.get("instagram_link")),
+    youtubeLink: asString(bySlug.get("youtube_link")),
+    supportPhone: asString(bySlug.get("support_phone")),
+    supportEmail: asString(bySlug.get("support_email")),
+    supportWorkingHours: asString(bySlug.get("support_working_hours")),
+  };
+}
+
+export async function getPublicSettingsPayload(): Promise<PublicSettingsPayload> {
+  const publicSettings = await getPublicSettings();
+  const bySlug = new Map(publicSettings.map((item) => [item.slug, item.value]));
+
+  return {
+    settings: Object.fromEntries(bySlug),
+    support: extractSupportConfig(bySlug),
+    fetchedAt: Date.now(),
+  };
+}
+
+export async function getDefaultGameRatesPayload(): Promise<{
+  rates: GameRate[];
+  fetchedAt: number;
+}> {
+  const rates = await getDefaultGameRates();
+  return {
+    rates,
+    fetchedAt: Date.now(),
+  };
+}
+
+export async function getLandingPayload(): Promise<LandingPayload> {
+  const [marketsData, defaultRates, publicSettings] = await Promise.all([
+    getUserMarketsData(),
+    getDefaultGameRates(),
+    getPublicSettings(),
+  ]);
+
+  const bySlug = new Map(publicSettings.map((item) => [item.slug, item.value]));
+
+  return {
+    ...marketsData,
+    defaultRates,
+    support: extractSupportConfig(bySlug),
+  };
+}

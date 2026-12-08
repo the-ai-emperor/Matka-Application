@@ -19,6 +19,7 @@ for (const file of [
 
 const nextConfig: NextConfig = {
   /* config options here */
+  poweredByHeader: false,
   reactCompiler: true,
   devIndicators: {
     position: "bottom-right",

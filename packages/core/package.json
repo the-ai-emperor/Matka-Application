@@ -5,6 +5,7 @@
   "private": true,
   "exports": {
     "./errors": "./src/errors.ts",
+    "./http": "./src/http.ts",
     "./logger": "./src/logger.ts"
   },
   "scripts": {
@@ -19,4 +20,3 @@
     "typescript": "^5"
   }
 }
-
