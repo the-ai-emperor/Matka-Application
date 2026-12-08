@@ -1,14 +1,18 @@
 import "server-only";
 import type { AuthRow } from "@repo/database/schema/auth/auth/auth.table";
 import type { WalletRow } from "@repo/database/schema/auth/wallet/wallet.table";
-import type { AdminAuthUser, AuthUser } from "../../types";
+import type { AdminAuthUser, AuthUser, UserType } from "../../types";
+
+export function normalizeDbUserType(raw: string): UserType {
+  return raw === "demo" ? "demo" : "user";
+}
 
 export function toAuthUser(row: AuthRow, wallet?: WalletRow | null): AuthUser {
   return {
     id: row.id,
     name: row.name,
     phone: row.phone,
-    userType: row.user_type,
+    userType: normalizeDbUserType(row.user_type),
     isActive: row.is_active,
     isVerified: row.is_verified,
     balance: Number(wallet?.balance ?? 0),

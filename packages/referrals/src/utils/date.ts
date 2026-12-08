@@ -86,4 +86,3 @@ export function istDateToUtcRange(
     toUtc: istDateToUtcEnd(t),
   };
 }
-

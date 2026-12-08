@@ -1,11 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { useAction } from "next-safe-action/hooks";
 import { IconLogout, IconMenu2 } from "@tabler/icons-react";
 import { siteConfig } from "@repo/config";
 import logo from "@repo/config/logo.png";
 import { Button } from "@repo/ui/components/ui/button";
+import { adminLogoutAction } from "@/features/admin/auth/actions/admin-auth.actions";
 
 function getSectionTitle(pathname: string): string {
   if (pathname === "/") return "Dashboard Overview";
@@ -28,6 +30,14 @@ function getSectionTitle(pathname: string): string {
 
 export function AdminNavbar({ onMenuToggle }: { onMenuToggle: () => void }) {
   const pathname = usePathname();
+  const router = useRouter();
+  const { executeAsync: execLogout, isExecuting } =
+    useAction(adminLogoutAction);
+
+  const handleSignOut = async () => {
+    await execLogout();
+    router.refresh();
+  };
 
   return (
     <header className="sticky top-0 z-30 flex h-16 max-h-16 min-h-16 w-full shrink-0 items-center justify-between border-b border-border/60 bg-card/85 px-4 backdrop-blur-md sm:px-6">
@@ -59,11 +69,12 @@ export function AdminNavbar({ onMenuToggle }: { onMenuToggle: () => void }) {
         </h2>
       </div>
 
-      {/* TODO: Wire env-based admin sign-out when admin auth is implemented. */}
       <Button
+        type="button"
         variant="outline"
         size="sm"
-        disabled
+        onClick={handleSignOut}
+        disabled={isExecuting}
         className="h-8 shrink-0 gap-1.5 px-2.5 text-xs text-destructive hover:bg-destructive/10 hover:text-destructive"
       >
         <IconLogout className="size-3.5" />

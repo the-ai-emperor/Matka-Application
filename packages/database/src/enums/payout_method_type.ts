@@ -8,4 +8,3 @@ export const payoutMethodTypeEnum = t.pgEnum(
   "payout_method_type",
   payoutMethodTypeValues,
 );
-

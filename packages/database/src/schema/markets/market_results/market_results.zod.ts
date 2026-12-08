@@ -29,4 +29,3 @@ export const marketResultUpdateSchema = createUpdateSchema(marketResultsTable)
 export type MarketResultSelect = z.infer<typeof marketResultSelectSchema>;
 export type MarketResultInsertInput = z.infer<typeof marketResultInsertSchema>;
 export type MarketResultUpdateInput = z.infer<typeof marketResultUpdateSchema>;
-

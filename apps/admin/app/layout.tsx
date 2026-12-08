@@ -3,7 +3,9 @@ import { Geist, Geist_Mono, Inter } from "next/font/google";
 import { siteConfig } from "@repo/config";
 import logo from "@repo/config/logo.png";
 import { cn } from "@repo/ui/lib/utils";
+import { AdminLoginOverlay } from "@/features/admin/auth/components/admin-login-overlay";
 import { AdminShell } from "@/features/admin/components/admin-shell";
+import { getCurrentAuth } from "@/lib/auth.server";
 import "./globals.css";
 
 export const dynamic = "force-dynamic";
@@ -26,7 +28,9 @@ export const metadata: Metadata = {
   icons: [logo.src],
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const session = await getCurrentAuth();
+
   return (
     <html
       lang="en"
@@ -41,7 +45,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
     >
       <body className="flex min-h-full flex-col">
-        <AdminShell>{children}</AdminShell>
+        {session ? <AdminShell>{children}</AdminShell> : <AdminLoginOverlay />}
       </body>
     </html>
   );

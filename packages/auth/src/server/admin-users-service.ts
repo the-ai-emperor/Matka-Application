@@ -33,10 +33,15 @@ import {
   type AdminUpdateUserStatusInput,
   type AdminUpdateWalletStatusInput,
 } from "../schemas";
-import type { AdminAuthUser, AdminUsersListResult, AuthUser } from "../types";
+import type {
+  AdminActor,
+  AdminAuthUser,
+  AdminUsersListResult,
+  AuthUser,
+} from "../types";
 import { toAdminAuthUser, toAuthUser } from "./internal/mapper";
 
-function assertAdmin(caller: AuthUser): void {
+function assertAdmin(caller: AdminActor): void {
   if (caller.userType !== "admin") {
     throw Err.forbidden("Admin access required");
   }
@@ -53,7 +58,7 @@ async function getWalletForAuth(authId: string): Promise<WalletRow | null> {
 }
 
 export async function listUsersForAdmin(
-  caller: AuthUser,
+  caller: AdminActor,
   input: AdminListUsersInput,
 ): Promise<AdminUsersListResult> {
   assertAdmin(caller);
@@ -137,7 +142,7 @@ export async function listUsersForAdmin(
 }
 
 export async function createUserByAdmin(
-  caller: AuthUser,
+  caller: AdminActor,
   input: AdminCreateUserInput,
 ): Promise<AuthUser> {
   assertAdmin(caller);
@@ -179,7 +184,7 @@ export async function createUserByAdmin(
 }
 
 export async function getUserByIdForAdmin(
-  caller: AuthUser,
+  caller: AdminActor,
   id: string,
 ): Promise<AdminAuthUser> {
   assertAdmin(caller);
@@ -200,7 +205,7 @@ export async function getUserByIdForAdmin(
 }
 
 export async function updateUserProfileByAdmin(
-  caller: AuthUser,
+  caller: AdminActor,
   input: AdminUpdateUserProfileInput,
 ): Promise<AdminAuthUser> {
   assertAdmin(caller);
@@ -233,7 +238,7 @@ export async function updateUserProfileByAdmin(
 }
 
 export async function updateUserPinByAdmin(
-  caller: AuthUser,
+  caller: AdminActor,
   input: AdminUpdateUserPinInput,
 ): Promise<AdminAuthUser> {
   assertAdmin(caller);
@@ -254,7 +259,7 @@ export async function updateUserPinByAdmin(
 }
 
 export async function updateUserStatusByAdmin(
-  caller: AuthUser,
+  caller: AdminActor,
   input: AdminUpdateUserStatusInput,
 ): Promise<AdminAuthUser> {
   assertAdmin(caller);
@@ -278,7 +283,7 @@ export async function updateUserStatusByAdmin(
 }
 
 export async function updateUserWalletStatusByAdmin(
-  caller: AuthUser,
+  caller: AdminActor,
   input: AdminUpdateWalletStatusInput,
 ): Promise<AdminAuthUser> {
   assertAdmin(caller);
@@ -308,7 +313,7 @@ export async function updateUserWalletStatusByAdmin(
 }
 
 export async function deleteUserByAdmin(
-  caller: AuthUser,
+  caller: AdminActor,
   id: string,
 ): Promise<{ readonly deleted: true }> {
   assertAdmin(caller);

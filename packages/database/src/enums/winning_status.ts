@@ -14,4 +14,3 @@ export const winningStatusEnum = t.pgEnum(
   "winning_status",
   winningStatusValues,
 );
-

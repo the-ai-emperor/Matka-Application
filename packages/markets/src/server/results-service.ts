@@ -1,6 +1,6 @@
 import "server-only";
 import { and, desc, eq, inArray, or, sql } from "drizzle-orm";
-import type { AuthUser } from "@repo/auth/types";
+import type { AdminActor } from "@repo/auth/types";
 import { Err } from "@repo/core/errors";
 import { walletTable } from "@repo/database/schema/auth/wallet/wallet.table";
 import { marketBetsTable } from "@repo/database/schema/markets/market_bets/market_bets.table";
@@ -49,13 +49,15 @@ import { getGameName } from "../utils/game-rates";
 import { isCanonicalPanna } from "../utils/panna-rules";
 import { deriveResultDigits } from "../utils/result-helpers";
 
-function assertAdmin(caller: AuthUser): void {
+function assertAdmin(caller: AdminActor): void {
   if (caller.userType !== "admin") {
     throw Err.forbidden("Admin access required");
   }
 }
 
-function toIsoStringOrNull(value: Date | string | null | undefined): string | null {
+function toIsoStringOrNull(
+  value: Date | string | null | undefined,
+): string | null {
   if (!value) return null;
   if (value instanceof Date) return value.toISOString();
   const d = new Date(value);
@@ -165,7 +167,7 @@ function mapEvaluatedBetRow(row: RawEvaluatedBetRow): PreviewEvaluatedBet {
 }
 
 export async function getResultsByDate(
-  caller: AuthUser,
+  caller: AdminActor,
   resultDate: string,
 ): Promise<MarketResult[]> {
   assertAdmin(caller);
@@ -180,7 +182,7 @@ export async function getResultsByDate(
 }
 
 export async function getResultForMarket(
-  caller: AuthUser,
+  caller: AdminActor,
   marketId: string,
   resultDate: string,
 ): Promise<MarketResult | null> {
@@ -202,7 +204,7 @@ export async function getResultForMarket(
 }
 
 export async function getResultById(
-  caller: AuthUser,
+  caller: AdminActor,
   resultId: string,
 ): Promise<MarketResult | null> {
   assertAdmin(caller);
@@ -218,7 +220,7 @@ export async function getResultById(
 }
 
 export async function getResultsListDateSummary(
-  caller: AuthUser,
+  caller: AdminActor,
   resultDate: string,
 ): Promise<ResultsListDateSummary> {
   assertAdmin(caller);
@@ -317,7 +319,7 @@ export async function getMarketChartResults(
  * (marketId, resultDate) in PostgreSQL in one query without mutating any state.
  */
 export async function previewMarketResult(
-  caller: AuthUser,
+  caller: AdminActor,
   input: PreviewMarketResultInput,
 ): Promise<PreviewResultResponse> {
   assertAdmin(caller);
@@ -350,11 +352,13 @@ export async function previewMarketResult(
   const page = parsed.page ?? 1;
   const offset = (Math.max(1, page) - 1) * limit;
 
-  const queryResult = await db.execute<{ payload: {
-    stats: RawStatsRow;
-    total_filtered: number | string;
-    bets: RawEvaluatedBetRow[];
-  } }>(sql`
+  const queryResult = await db.execute<{
+    payload: {
+      stats: RawStatsRow;
+      total_filtered: number | string;
+      bets: RawEvaluatedBetRow[];
+    };
+  }>(sql`
     WITH evaluated_bets AS (
       SELECT
         b.id,
@@ -476,7 +480,7 @@ export async function previewMarketResult(
 }
 
 export async function getResultDetailsForAdmin(
-  caller: AuthUser,
+  caller: AdminActor,
   input: ResultDetailsInput,
 ): Promise<ResultDetailsResponse | null> {
   assertAdmin(caller);
@@ -509,11 +513,13 @@ export async function getResultDetailsForAdmin(
   const page = parsed.page ?? 1;
   const offset = (Math.max(1, page) - 1) * limit;
 
-  const queryResult = await db.execute<{ payload: {
-    stats: RawStatsRow;
-    total_filtered: number | string;
-    bets: RawEvaluatedBetRow[];
-  } }>(sql`
+  const queryResult = await db.execute<{
+    payload: {
+      stats: RawStatsRow;
+      total_filtered: number | string;
+      bets: RawEvaluatedBetRow[];
+    };
+  }>(sql`
     WITH scoped_bets AS (
       SELECT
         b.id,
@@ -601,7 +607,9 @@ function formatWinTransactionNote(params: {
   secondaryOption: string | null;
 }): string {
   const gameName = getGameName(params.gameType);
-  const sessionPart = params.session ? ` (${params.session.toUpperCase()})` : "";
+  const sessionPart = params.session
+    ? ` (${params.session.toUpperCase()})`
+    : "";
   const optionPart = params.secondaryOption
     ? `${params.primaryOption} × ${params.secondaryOption}`
     : params.primaryOption;
@@ -609,7 +617,7 @@ function formatWinTransactionNote(params: {
 }
 
 export async function declareMarketResult(
-  caller: AuthUser,
+  caller: AdminActor,
   input: DeclareMarketResultInput,
 ): Promise<DeclareResultResponse> {
   assertAdmin(caller);
@@ -624,7 +632,9 @@ export async function declareMarketResult(
   if (parsed.declareType === "full") {
     closePanna = parsed.closePanna?.trim() || null;
     if (!closePanna || !isCanonicalPanna(closePanna)) {
-      throw Err.validation("Valid canonical 3-digit Close Panna is required for full result.");
+      throw Err.validation(
+        "Valid canonical 3-digit Close Panna is required for full result.",
+      );
     }
   }
 
@@ -998,7 +1008,7 @@ export async function declareMarketResult(
 }
 
 export async function deleteMarketResult(
-  caller: AuthUser,
+  caller: AdminActor,
   resultId: string,
 ): Promise<DeleteResultResponse> {
   assertAdmin(caller);

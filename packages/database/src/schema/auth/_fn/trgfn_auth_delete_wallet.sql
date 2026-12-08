@@ -14,4 +14,3 @@ $$;
 REVOKE ALL ON FUNCTION public.trgfn_auth_delete_wallet ()
 FROM
     PUBLIC;
-

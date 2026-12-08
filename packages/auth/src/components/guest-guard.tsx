@@ -2,18 +2,24 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { useAuthStore } from "@repo/auth/stores/auth-store";
+import { useAuthStore } from "../stores/auth-store";
 
-export function GuestGuard({ children }: { children: React.ReactNode }) {
+export function GuestGuard({
+  homeHref = "/",
+  children,
+}: {
+  homeHref?: string;
+  children: React.ReactNode;
+}) {
   const router = useRouter();
   const isInitialized = useAuthStore((state) => state.isInitialized);
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
 
   React.useEffect(() => {
     if (isInitialized && isAuthenticated) {
-      router.replace("/");
+      router.replace(homeHref);
     }
-  }, [isInitialized, isAuthenticated, router]);
+  }, [isInitialized, isAuthenticated, homeHref, router]);
 
   if (isInitialized && isAuthenticated) {
     return null;
@@ -21,3 +27,4 @@ export function GuestGuard({ children }: { children: React.ReactNode }) {
 
   return <>{children}</>;
 }
+

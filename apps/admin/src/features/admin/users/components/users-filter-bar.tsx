@@ -96,7 +96,6 @@ export function UsersFilterBar({
           <SelectContent>
             <SelectGroup>
               <SelectItem value="all">All Roles</SelectItem>
-              <SelectItem value="admin">Admins</SelectItem>
               <SelectItem value="user">Players</SelectItem>
               <SelectItem value="demo">Demo</SelectItem>
             </SelectGroup>

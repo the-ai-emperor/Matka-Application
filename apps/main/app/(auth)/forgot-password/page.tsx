@@ -1,7 +1,12 @@
 import type { Metadata } from "next";
+import { ForgotPasswordSection } from "@repo/auth/components/forgot-password-section";
 import { siteConfig } from "@repo/config";
 import { getAuthWhatsAppSupportUrl } from "@repo/settings/server";
-import { ForgotPasswordSection } from "@/features/auth/components/forgot-password-section";
+import {
+  forgotPasswordRequestAction,
+  resendOtpAction,
+  resetPasswordAction,
+} from "@/features/auth/actions/auth.actions";
 
 export const dynamic = "force-dynamic";
 
@@ -12,5 +17,12 @@ export const metadata: Metadata = {
 
 export default async function ForgotPasswordPage() {
   const whatsappHref = await getAuthWhatsAppSupportUrl();
-  return <ForgotPasswordSection whatsappHref={whatsappHref} />;
+  return (
+    <ForgotPasswordSection
+      whatsappHref={whatsappHref}
+      onRequestReset={forgotPasswordRequestAction}
+      onResetPassword={resetPasswordAction}
+      onResendOtp={resendOtpAction}
+    />
+  );
 }

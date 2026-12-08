@@ -94,4 +94,3 @@ export async function lockAndApplyBetWalletDelta(
 
   return Number(updated.balance);
 }
-

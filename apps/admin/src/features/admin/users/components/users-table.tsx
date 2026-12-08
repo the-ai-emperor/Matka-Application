@@ -158,17 +158,10 @@ export function UsersTable({
         cell: ({ row }) => {
           const userType = row.original.userType;
           const badgeClass =
-            userType === "admin"
-              ? "border-purple-500/20 bg-purple-500/10 text-purple-400"
-              : userType === "demo"
-                ? "border-amber-500/20 bg-amber-500/10 text-amber-400"
-                : "border-blue-500/20 bg-blue-500/10 text-blue-400";
-          const label =
-            userType === "admin"
-              ? "Admin"
-              : userType === "demo"
-                ? "Demo"
-                : "Player";
+            userType === "demo"
+              ? "border-amber-500/20 bg-amber-500/10 text-amber-400"
+              : "border-blue-500/20 bg-blue-500/10 text-blue-400";
+          const label = userType === "demo" ? "Demo" : "Player";
 
           return (
             <Badge

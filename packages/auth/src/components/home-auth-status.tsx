@@ -1,10 +1,8 @@
 "use client";
 
+import * as React from "react";
 import { useRouter } from "next/navigation";
-import { useAction } from "next-safe-action/hooks";
 import { IconLogout } from "@tabler/icons-react";
-import { PhoneLink } from "@repo/common/components/phone-link";
-import { useAuthStore } from "@repo/auth/stores/auth-store";
 import { Button } from "@repo/ui/components/ui/button";
 import {
   Card,
@@ -13,18 +11,32 @@ import {
   CardHeader,
   CardTitle,
 } from "@repo/ui/components/ui/card";
-import { logoutAction } from "../actions/auth.actions";
+import { formatDisplayPhone } from "../schemas";
+import { useAuthStore } from "../stores/auth-store";
 
-export function HomeAuthStatus() {
+export interface HomeAuthStatusProps {
+  onLogout: () => Promise<unknown>;
+  loginHref?: string;
+}
+
+export function HomeAuthStatus({
+  onLogout,
+  loginHref = "/login",
+}: HomeAuthStatusProps) {
   const router = useRouter();
   const user = useAuthStore((state) => state.user);
   const clearSession = useAuthStore((state) => state.clearSession);
-  const { executeAsync: execLogout, isExecuting } = useAction(logoutAction);
+  const [isExecuting, setIsExecuting] = React.useState(false);
 
   const handleLogout = async () => {
-    await execLogout();
-    clearSession();
-    router.replace("/login");
+    setIsExecuting(true);
+    try {
+      await onLogout();
+      clearSession();
+      router.replace(loginHref);
+    } finally {
+      setIsExecuting(false);
+    }
   };
 
   return (
@@ -34,7 +46,7 @@ export function HomeAuthStatus() {
           {user?.name ?? "User"}
         </CardTitle>
         <CardDescription className="flex flex-wrap items-center gap-1.5">
-          <PhoneLink phone={user?.phone} />
+          <span className="font-mono">{formatDisplayPhone(user?.phone)}</span>
           <span>• {user?.userType ?? "user"}</span>
         </CardDescription>
       </CardHeader>
@@ -53,3 +65,4 @@ export function HomeAuthStatus() {
     </Card>
   );
 }
+

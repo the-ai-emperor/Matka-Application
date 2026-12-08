@@ -94,4 +94,3 @@ export const marketBetsTable = t.pgTable(
 
 export type MarketBetRow = typeof marketBetsTable.$inferSelect;
 export type MarketBetInsert = typeof marketBetsTable.$inferInsert;
-

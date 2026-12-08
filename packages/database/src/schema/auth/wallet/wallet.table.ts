@@ -30,4 +30,3 @@ export const walletTable = t.pgTable(
 
 export type WalletRow = typeof walletTable.$inferSelect;
 export type WalletInsert = typeof walletTable.$inferInsert;
-

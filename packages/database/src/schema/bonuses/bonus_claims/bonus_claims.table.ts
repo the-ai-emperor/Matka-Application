@@ -47,4 +47,3 @@ export const bonusClaimsTable = t.pgTable(
 
 export type BonusClaimRow = typeof bonusClaimsTable.$inferSelect;
 export type BonusClaimInsert = typeof bonusClaimsTable.$inferInsert;
-

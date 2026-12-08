@@ -13,7 +13,7 @@ import {
   sql,
   type SQL,
 } from "drizzle-orm";
-import type { AuthUser } from "@repo/auth/types";
+import type { AdminActor } from "@repo/auth/types";
 import { processDepositApprovalBonusesInTx } from "@repo/bonuses/server";
 import { Err } from "@repo/core/errors";
 import { authTable } from "@repo/database/schema/auth/auth/auth.table";
@@ -46,7 +46,7 @@ import {
   lockAndApplyWalletDelta,
 } from "./internal/wallet-tx";
 
-function assertAdmin(caller: AuthUser): void {
+function assertAdmin(caller: AdminActor): void {
   if (caller.userType !== "admin") {
     throw Err.forbidden("Admin access required");
   }
@@ -150,7 +150,7 @@ function buildTransactionConditions(params: {
 }
 
 export async function listTransactionsForAdmin(
-  caller: AuthUser,
+  caller: AdminActor,
   input: ListTransactionsInput = {},
 ): Promise<ListTransactionsResult> {
   assertAdmin(caller);
@@ -208,7 +208,7 @@ export async function listTransactionsForAdmin(
 }
 
 export async function getTransactionStatsForAdmin(
-  caller: AuthUser,
+  caller: AdminActor,
   input: TransactionStatsParamsInput = {},
 ): Promise<TransactionStats> {
   assertAdmin(caller);
@@ -262,7 +262,7 @@ export async function getTransactionStatsForAdmin(
 }
 
 export async function getTransactionByIdForAdmin(
-  caller: AuthUser,
+  caller: AdminActor,
   id: string,
 ): Promise<Transaction | null> {
   assertAdmin(caller);
@@ -288,7 +288,7 @@ export async function getTransactionByIdForAdmin(
 }
 
 export async function updateTransactionStatusByAdmin(
-  caller: AuthUser,
+  caller: AdminActor,
   input: UpdateTransactionStatusInput,
 ): Promise<Transaction> {
   assertAdmin(caller);
@@ -372,7 +372,7 @@ export async function updateTransactionStatusByAdmin(
 }
 
 export async function updateTransactionDetailsByAdmin(
-  caller: AuthUser,
+  caller: AdminActor,
   input: UpdateTransactionDetailsInput,
 ): Promise<Transaction> {
   assertAdmin(caller);
@@ -449,7 +449,7 @@ export async function updateTransactionDetailsByAdmin(
 }
 
 export async function deleteTransactionByAdmin(
-  caller: AuthUser,
+  caller: AdminActor,
   id: string,
 ): Promise<{ id: string }> {
   assertAdmin(caller);
@@ -491,7 +491,7 @@ export async function deleteTransactionByAdmin(
 }
 
 export async function adjustUserWalletByAdmin(
-  caller: AuthUser,
+  caller: AdminActor,
   input: AdminWalletAdjustmentInput,
 ): Promise<{ transaction: Transaction; balance: number }> {
   assertAdmin(caller);

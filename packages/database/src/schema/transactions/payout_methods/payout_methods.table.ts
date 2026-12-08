@@ -42,4 +42,3 @@ export const payoutMethodsTable = t.pgTable(
 
 export type PayoutMethodRow = typeof payoutMethodsTable.$inferSelect;
 export type PayoutMethodInsert = typeof payoutMethodsTable.$inferInsert;
-

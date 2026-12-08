@@ -40,4 +40,3 @@ export const completeSignupReferralSchema = z
 export type CompleteSignupReferralInput = z.infer<
   typeof completeSignupReferralSchema
 >;
-

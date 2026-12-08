@@ -10,6 +10,7 @@ import {
   verifyOtpSchema,
 } from "@repo/auth/schemas";
 import * as authService from "@repo/auth/server";
+import type { SessionHydrationData } from "@repo/auth/components/auth-bootstrap";
 import type { AuthSession } from "@repo/auth/types";
 import * as bonusesService from "@repo/bonuses/server";
 import * as referralsService from "@repo/referrals/server";
@@ -101,26 +102,23 @@ export const resetPasswordAction = actionClient
 export const getSessionAction = actionClient
   .metadata({ name: "auth.getSession" })
   .inputSchema(getSessionInputSchema)
-  .action(async ({ parsedInput }): Promise<AuthSession | null> => {
+  .action(async ({ parsedInput }): Promise<SessionHydrationData> => {
     const cookieToken = await getAuthCookie();
-    const token = cookieToken ?? parsedInput?.token ?? null;
-    if (!token) {
-      return null;
+    const resolved = await authService.resolveSessionFromTokens({
+      cookieToken,
+      fallbackToken: parsedInput?.token ?? null,
+    });
+
+    if (resolved.cookieRestored && resolved.session) {
+      await setAuthCookie(resolved.session.token);
+    } else if (resolved.shouldClearCookie) {
+      await clearAuthCookie();
     }
 
-    const session = await authService.getSessionFromToken(token);
-    if (!session) {
-      if (cookieToken) {
-        await clearAuthCookie();
-      }
-      return null;
-    }
-
-    if (!cookieToken) {
-      await setAuthCookie(session.token);
-    }
-
-    return session;
+    return {
+      session: resolved.session,
+      cookieRestored: resolved.cookieRestored,
+    };
   });
 
 export const logoutAction = actionClient

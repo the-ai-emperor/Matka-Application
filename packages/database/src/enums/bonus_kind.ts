@@ -13,4 +13,3 @@ export const bonusKindValues = [
 export type BonusKind = (typeof bonusKindValues)[number];
 
 export const bonusKindEnum = t.pgEnum("bonus_kind", bonusKindValues);
-

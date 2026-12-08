@@ -8,4 +8,3 @@ export {
   upsertSettingByAdmin,
   resetSettingByAdmin,
 } from "./settings-service";
-

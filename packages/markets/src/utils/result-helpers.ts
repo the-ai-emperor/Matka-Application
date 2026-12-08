@@ -147,4 +147,3 @@ export function evaluateSimulatedBet(params: {
 
   return "unknown";
 }
-

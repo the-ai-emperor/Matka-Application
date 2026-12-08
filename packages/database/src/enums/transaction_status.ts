@@ -12,4 +12,3 @@ export const transactionStatusEnum = t.pgEnum(
   "transaction_status",
   transactionStatusValues,
 );
-

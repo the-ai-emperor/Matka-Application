@@ -1,8 +1,9 @@
+import type { UserType as DbUserType } from "@repo/database/enums/user_type";
 import type { WalletStatus } from "@repo/database/enums/wallet_status";
 
 export type OtpPurpose = "user_verification" | "password_reset";
 
-export type UserType = "admin" | "user" | "demo";
+export type UserType = DbUserType;
 
 export type { WalletStatus };
 
@@ -21,6 +22,17 @@ export interface AuthUser {
 
 export interface AuthSession {
   readonly user: AuthUser;
+  readonly token: string;
+}
+
+export interface AdminActor {
+  readonly id: string;
+  readonly username: string;
+  readonly userType: "admin";
+}
+
+export interface AdminSession {
+  readonly user: AdminActor;
   readonly token: string;
 }
 

@@ -33,4 +33,3 @@ export const payoutMethodUpdateSchema = createUpdateSchema(payoutMethodsTable, {
 export type PayoutMethodSelect = z.infer<typeof payoutMethodSelectSchema>;
 export type PayoutMethodInsertInput = z.infer<typeof payoutMethodInsertSchema>;
 export type PayoutMethodUpdateInput = z.infer<typeof payoutMethodUpdateSchema>;
-

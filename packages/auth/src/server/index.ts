@@ -8,6 +8,7 @@ export {
   requestPasswordReset,
   resetPasswordWithOtp,
   getSessionFromToken,
+  resolveSessionFromTokens,
   getAuthUserById,
   updateOwnProfile,
   changeOwnPin,

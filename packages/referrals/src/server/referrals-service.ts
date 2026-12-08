@@ -14,7 +14,7 @@ import {
   type SQL,
 } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
-import type { AuthUser } from "@repo/auth/types";
+import type { AdminActor } from "@repo/auth/types";
 import { Err } from "@repo/core/errors";
 import {
   db,
@@ -47,7 +47,7 @@ import { istDateToUtcRange } from "../utils/date";
 
 const REFERRAL_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
-function assertAdmin(caller: AuthUser): void {
+function assertAdmin(caller: AdminActor): void {
   if (caller.userType !== "admin") {
     throw Err.forbidden("Admin access required");
   }
@@ -182,7 +182,7 @@ export async function completeSignupReferral(
 }
 
 export async function getAdminReferralStats(
-  caller: AuthUser,
+  caller: AdminActor,
 ): Promise<AdminReferralKPIs> {
   assertAdmin(caller);
 
@@ -200,10 +200,7 @@ export async function getAdminReferralStats(
         count: userReferralCodesTable.total_referrals,
       })
       .from(userReferralCodesTable)
-      .innerJoin(
-        authTable,
-        eq(userReferralCodesTable.auth_id, authTable.id),
-      )
+      .innerJoin(authTable, eq(userReferralCodesTable.auth_id, authTable.id))
       .where(gt(userReferralCodesTable.total_referrals, 0))
       .orderBy(desc(userReferralCodesTable.total_referrals))
       .limit(1),
@@ -226,7 +223,7 @@ export async function getAdminReferralStats(
 }
 
 export async function listReferralsForAdmin(
-  caller: AuthUser,
+  caller: AdminActor,
   input: AdminListReferralsInput,
 ): Promise<AdminReferralsListResult> {
   assertAdmin(caller);
@@ -346,7 +343,7 @@ export async function listReferralsForAdmin(
 }
 
 export async function getReferralByIdForAdmin(
-  caller: AuthUser,
+  caller: AdminActor,
   id: string,
 ): Promise<AdminReferralItem | null> {
   assertAdmin(caller);
@@ -501,4 +498,3 @@ export async function getUserReferralsPageData(
     referrals,
   };
 }
-

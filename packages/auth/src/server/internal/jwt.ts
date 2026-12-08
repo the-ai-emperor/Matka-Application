@@ -36,9 +36,9 @@ export async function verifyAuthToken(
     if (
       typeof payload.sub !== "string" ||
       typeof payload.phone !== "string" ||
-      (payload.userType !== "admin" &&
-        payload.userType !== "user" &&
-        payload.userType !== "demo")
+      (payload.userType !== "user" &&
+        payload.userType !== "demo" &&
+        payload.userType !== "admin")
     ) {
       return null;
     }
@@ -46,7 +46,7 @@ export async function verifyAuthToken(
     return {
       sub: payload.sub,
       phone: payload.phone,
-      userType: payload.userType,
+      userType: payload.userType === "demo" ? "demo" : "user",
     };
   } catch {
     return null;

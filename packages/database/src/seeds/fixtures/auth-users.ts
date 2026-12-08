@@ -77,8 +77,7 @@ function buildDummyUsers(): AuthInsert[] {
     const suffix = String(10000001 + i).padStart(8, "0");
     const phone = `${prefix}${suffix}`;
 
-    const userType: AuthInsert["user_type"] =
-      i < 5 ? "admin" : i < 20 ? "demo" : "user";
+    const userType: AuthInsert["user_type"] = i < 20 ? "demo" : "user";
     const isVerified = i < 5 ? true : i % 4 !== 0;
     const isActive = i < 5 ? true : i % 5 !== 0;
 

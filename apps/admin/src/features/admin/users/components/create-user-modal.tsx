@@ -185,7 +185,6 @@ export function CreateUserModal({
                 <SelectGroup>
                   <SelectItem value="user">User</SelectItem>
                   <SelectItem value="demo">Demo</SelectItem>
-                  <SelectItem value="admin">Admin</SelectItem>
                 </SelectGroup>
               </SelectContent>
             </Select>

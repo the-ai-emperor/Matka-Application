@@ -34,7 +34,12 @@ export function getSessionAvailability(
   now: Date = new Date(),
   result?: MarketResultSummary | null,
 ): SessionAvailability {
-  const computed = computeMarketStatus(market, [...holidays], result ?? null, now);
+  const computed = computeMarketStatus(
+    market,
+    [...holidays],
+    result ?? null,
+    now,
+  );
 
   if (!market.isActive || computed.status === "inactive") {
     return {

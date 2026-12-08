@@ -57,6 +57,7 @@ export function PinInput({
         <div className="flex items-center justify-between">
           {label ? (
             <div className="flex select-none items-center gap-1.5 text-xs font-medium tracking-wider text-muted-foreground uppercase">
+              {icon}
               <span>{label}</span>
             </div>
           ) : (

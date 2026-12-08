@@ -218,7 +218,11 @@ export function checkDateHoliday(
   for (const m of targetMarkets) {
     const info = isMarketHolidayOnDate(m, dateStr, holidays);
     if (info.isHoliday && info.holidayReason) {
-      reasons.push(specificMarketId ? info.holidayReason : `${m.name}: ${info.holidayReason}`);
+      reasons.push(
+        specificMarketId
+          ? info.holidayReason
+          : `${m.name}: ${info.holidayReason}`,
+      );
     }
   }
 

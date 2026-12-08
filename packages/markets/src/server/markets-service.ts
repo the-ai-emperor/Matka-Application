@@ -1,6 +1,18 @@
 import "server-only";
-import { and, asc, count, desc, eq, gte, isNull, lte, or, sql, type SQL } from "drizzle-orm";
-import type { AuthUser } from "@repo/auth/types";
+import {
+  and,
+  asc,
+  count,
+  desc,
+  eq,
+  gte,
+  isNull,
+  lte,
+  or,
+  sql,
+  type SQL,
+} from "drizzle-orm";
+import type { AdminActor } from "@repo/auth/types";
 import { Err } from "@repo/core/errors";
 import {
   gameRatesTable,
@@ -49,7 +61,7 @@ import { getGameName, sortGameRates } from "../utils/game-rates";
 import { getCurrentIstTimeInfo } from "../utils/market-status";
 import { mapMarketResultRow } from "./results-service";
 
-function assertAdmin(caller: AuthUser): void {
+function assertAdmin(caller: AdminActor): void {
   if (caller.userType !== "admin") {
     throw Err.forbidden("Admin access required");
   }
@@ -115,7 +127,7 @@ export async function listMarkets(): Promise<Market[]> {
 }
 
 export async function listMarketsForAdmin(
-  caller: AuthUser,
+  caller: AdminActor,
 ): Promise<AdminMarketsData> {
   assertAdmin(caller);
   const { dateStr: todayIst } = getCurrentIstTimeInfo();
@@ -149,7 +161,7 @@ export async function listMarketsForAdmin(
 }
 
 export async function createMarketByAdmin(
-  caller: AuthUser,
+  caller: AdminActor,
   input: CreateMarketInput,
 ): Promise<Market> {
   assertAdmin(caller);
@@ -176,7 +188,7 @@ export async function createMarketByAdmin(
 }
 
 export async function updateMarketByAdmin(
-  caller: AuthUser,
+  caller: AdminActor,
   input: UpdateMarketInput,
 ): Promise<Market> {
   assertAdmin(caller);
@@ -214,7 +226,7 @@ export async function updateMarketByAdmin(
 }
 
 export async function deleteMarketByAdmin(
-  caller: AuthUser,
+  caller: AdminActor,
   id: string,
 ): Promise<{ deleted: true }> {
   assertAdmin(caller);
@@ -240,7 +252,7 @@ export async function deleteMarketByAdmin(
 }
 
 export async function createMarketHolidayByAdmin(
-  caller: AuthUser,
+  caller: AdminActor,
   input: CreateMarketHolidayInput,
 ): Promise<MarketHoliday> {
   assertAdmin(caller);
@@ -263,7 +275,7 @@ export async function createMarketHolidayByAdmin(
 }
 
 export async function deleteMarketHolidayByAdmin(
-  caller: AuthUser,
+  caller: AdminActor,
   id: string,
 ): Promise<{ deleted: true }> {
   assertAdmin(caller);
@@ -277,7 +289,7 @@ export async function deleteMarketHolidayByAdmin(
 }
 
 export async function listGameRatesForAdmin(
-  caller: AuthUser,
+  caller: AdminActor,
   input: ListGameRatesInput = {},
 ): Promise<AdminGameRatesData> {
   assertAdmin(caller);
@@ -320,7 +332,7 @@ export async function listGameRatesForAdmin(
 }
 
 export async function getGameRateByIdForAdmin(
-  caller: AuthUser,
+  caller: AdminActor,
   id: string,
 ): Promise<GameRate | null> {
   assertAdmin(caller);
@@ -352,7 +364,7 @@ export async function getGameRateByIdForAdmin(
 }
 
 export async function createGameRateByAdmin(
-  caller: AuthUser,
+  caller: AdminActor,
   input: CreateGameRateInput,
 ): Promise<GameRate> {
   assertAdmin(caller);
@@ -405,7 +417,7 @@ export async function createGameRateByAdmin(
 }
 
 export async function updateGameRateByAdmin(
-  caller: AuthUser,
+  caller: AdminActor,
   input: UpdateGameRateInput,
 ): Promise<GameRate> {
   assertAdmin(caller);
@@ -467,7 +479,7 @@ export async function updateGameRateByAdmin(
 }
 
 export async function deleteGameRateByAdmin(
-  caller: AuthUser,
+  caller: AdminActor,
   id: string,
 ): Promise<{ deleted: true }> {
   assertAdmin(caller);
@@ -479,7 +491,7 @@ export async function deleteGameRateByAdmin(
 }
 
 export async function getMarketDashboardSummaryForAdmin(
-  caller: AuthUser,
+  caller: AdminActor,
   input: MarketDashboardSummaryInput,
 ): Promise<MarketDashboardSummary | null> {
   assertAdmin(caller);
@@ -490,68 +502,74 @@ export async function getMarketDashboardSummaryForAdmin(
   const dateTo = parsed.dateTo || todayIst;
   const resultLookupDate = dateFrom === dateTo ? dateFrom : todayIst;
 
-  const [marketRows, allMarketRows, holidayRows, rateRows, resultRows, kpiRows] =
-    await Promise.all([
-      db
-        .select()
-        .from(marketsTable)
-        .where(
-          and(
-            eq(marketsTable.id, parsed.marketId),
-            eq(marketsTable.is_deleted, false),
-          ),
-        )
-        .limit(1),
-      db
-        .select()
-        .from(marketsTable)
-        .where(eq(marketsTable.is_deleted, false))
-        .orderBy(asc(marketsTable.opening_time), asc(marketsTable.created_at)),
-      db
-        .select()
-        .from(marketHolidaysTable)
-        .where(eq(marketHolidaysTable.market_id, parsed.marketId))
-        .orderBy(desc(marketHolidaysTable.date)),
-      db
-        .select()
-        .from(gameRatesTable)
-        .where(
-          and(
-            eq(gameRatesTable.is_deleted, false),
-            or(
-              isNull(gameRatesTable.market_id),
-              eq(gameRatesTable.market_id, parsed.marketId),
-            ),
+  const [
+    marketRows,
+    allMarketRows,
+    holidayRows,
+    rateRows,
+    resultRows,
+    kpiRows,
+  ] = await Promise.all([
+    db
+      .select()
+      .from(marketsTable)
+      .where(
+        and(
+          eq(marketsTable.id, parsed.marketId),
+          eq(marketsTable.is_deleted, false),
+        ),
+      )
+      .limit(1),
+    db
+      .select()
+      .from(marketsTable)
+      .where(eq(marketsTable.is_deleted, false))
+      .orderBy(asc(marketsTable.opening_time), asc(marketsTable.created_at)),
+    db
+      .select()
+      .from(marketHolidaysTable)
+      .where(eq(marketHolidaysTable.market_id, parsed.marketId))
+      .orderBy(desc(marketHolidaysTable.date)),
+    db
+      .select()
+      .from(gameRatesTable)
+      .where(
+        and(
+          eq(gameRatesTable.is_deleted, false),
+          or(
+            isNull(gameRatesTable.market_id),
+            eq(gameRatesTable.market_id, parsed.marketId),
           ),
         ),
-      db
-        .select()
-        .from(marketResultsTable)
-        .where(
-          and(
-            eq(marketResultsTable.market_id, parsed.marketId),
-            eq(marketResultsTable.result_date, resultLookupDate),
-          ),
-        )
-        .limit(1),
-      db
-        .select({
-          totalBets: count(),
-          totalInflow: sql<number>`COALESCE(SUM(${marketBetsTable.amount}), 0)`,
-          totalPayout: sql<number>`COALESCE(SUM(CASE WHEN ${marketBetsTable.win_status} = 'win' THEN ${marketBetsTable.win_amount} ELSE 0 END), 0)`,
-          wonCount: sql<number>`COUNT(*) FILTER (WHERE ${marketBetsTable.win_status} = 'win')`,
-          lostCount: sql<number>`COUNT(*) FILTER (WHERE ${marketBetsTable.win_status} = 'lost')`,
-          pendingCount: sql<number>`COUNT(*) FILTER (WHERE ${marketBetsTable.win_status} = 'pending')`,
-        })
-        .from(marketBetsTable)
-        .where(
-          and(
-            eq(marketBetsTable.market_id, parsed.marketId),
-            gte(marketBetsTable.bet_date, dateFrom),
-            lte(marketBetsTable.bet_date, dateTo),
-          ),
+      ),
+    db
+      .select()
+      .from(marketResultsTable)
+      .where(
+        and(
+          eq(marketResultsTable.market_id, parsed.marketId),
+          eq(marketResultsTable.result_date, resultLookupDate),
         ),
-    ]);
+      )
+      .limit(1),
+    db
+      .select({
+        totalBets: count(),
+        totalInflow: sql<number>`COALESCE(SUM(${marketBetsTable.amount}), 0)`,
+        totalPayout: sql<number>`COALESCE(SUM(CASE WHEN ${marketBetsTable.win_status} = 'win' THEN ${marketBetsTable.win_amount} ELSE 0 END), 0)`,
+        wonCount: sql<number>`COUNT(*) FILTER (WHERE ${marketBetsTable.win_status} = 'win')`,
+        lostCount: sql<number>`COUNT(*) FILTER (WHERE ${marketBetsTable.win_status} = 'lost')`,
+        pendingCount: sql<number>`COUNT(*) FILTER (WHERE ${marketBetsTable.win_status} = 'pending')`,
+      })
+      .from(marketBetsTable)
+      .where(
+        and(
+          eq(marketBetsTable.market_id, parsed.marketId),
+          gte(marketBetsTable.bet_date, dateFrom),
+          lte(marketBetsTable.bet_date, dateTo),
+        ),
+      ),
+  ]);
 
   const marketRow = marketRows[0];
   if (!marketRow) return null;
@@ -566,9 +584,7 @@ export async function getMarketDashboardSummaryForAdmin(
     holidays: holidayRows.map(mapHolidayRow),
     allMarkets: allMarketRows.map(mapMarketRow),
     rates: sortGameRates(
-      rateRows.map((r) =>
-        mapGameRateRow(r, r.market_id ? market.name : null),
-      ),
+      rateRows.map((r) => mapGameRateRow(r, r.market_id ? market.name : null)),
     ),
     todayResult: resultRows[0] ? mapMarketResultRow(resultRows[0]) : null,
     kpis: {

@@ -9,6 +9,8 @@ export const AUTH_CONFIG = {
   otpLength: 6,
   otpResendSeconds: 30,
   cookieName: "rk_auth_token",
+  mobileCookieName: "rk_mobile_auth_token",
+  unlimitedCookieMaxAgeSeconds: 60 * 60 * 24 * 365 * 100,
 } as const;
 
 export const PHONE_REGEX = /^[6-9]\d{9}$/;

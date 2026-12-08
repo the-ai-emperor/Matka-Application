@@ -47,4 +47,3 @@ export const transactionsTable = t.pgTable(
 
 export type TransactionRow = typeof transactionsTable.$inferSelect;
 export type TransactionInsert = typeof transactionsTable.$inferInsert;
-

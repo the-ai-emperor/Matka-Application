@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
 import { siteConfig } from "@repo/config";
 import { getResultDetailsForAdmin } from "@repo/markets/server";
 import { ResultDetailsView } from "@/features/admin/results/components/result-details-view";
@@ -22,7 +21,7 @@ export default async function AdminResultDetailPage({
   const { id } = await params;
   const session = await getCurrentAuth();
   if (session?.user.userType !== "admin") {
-    redirect("/");
+    return null;
   }
 
   const initialDetails = await getResultDetailsForAdmin(session.user, {

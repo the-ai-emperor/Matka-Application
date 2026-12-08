@@ -99,4 +99,3 @@ export async function lockAndApplyWalletDelta(
 
   return Number(updated.balance);
 }
-

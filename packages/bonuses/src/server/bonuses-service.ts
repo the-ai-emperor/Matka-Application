@@ -13,7 +13,7 @@ import {
   sql,
   type SQL,
 } from "drizzle-orm";
-import type { AuthUser } from "@repo/auth/types";
+import type { AdminActor } from "@repo/auth/types";
 import { Err } from "@repo/core/errors";
 import { logger } from "@repo/core/logger";
 import type { BonusKind } from "@repo/database/enums/bonus_kind";
@@ -57,7 +57,7 @@ import type {
   TopBonusStatItem,
 } from "../types";
 
-function assertAdmin(caller: AuthUser): void {
+function assertAdmin(caller: AdminActor): void {
   if (caller.userType !== "admin") {
     throw Err.forbidden("Admin access required");
   }
@@ -111,7 +111,7 @@ function activeWindowConditions(now: Date): SQL[] {
 }
 
 export async function listBonusesForAdmin(
-  caller: AuthUser,
+  caller: AdminActor,
 ): Promise<BonusItem[]> {
   assertAdmin(caller);
 
@@ -144,7 +144,7 @@ export async function listActiveBonusesForUsers(): Promise<BonusItem[]> {
 }
 
 export async function getBonusByIdForAdmin(
-  caller: AuthUser,
+  caller: AdminActor,
   bonusId: string,
 ): Promise<BonusItem | null> {
   assertAdmin(caller);
@@ -167,7 +167,7 @@ export async function getBonusByIdForAdmin(
 }
 
 export async function listBonusClaimsForAdmin(
-  caller: AuthUser,
+  caller: AdminActor,
   input: ListBonusClaimsInput = { limit: 100 },
 ): Promise<BonusClaimItem[]> {
   assertAdmin(caller);
@@ -210,7 +210,7 @@ export async function listBonusClaimsForAdmin(
 }
 
 export async function createBonusByAdmin(
-  caller: AuthUser,
+  caller: AdminActor,
   input: CreateBonusInput,
 ): Promise<BonusItem> {
   assertAdmin(caller);
@@ -265,7 +265,7 @@ export async function createBonusByAdmin(
 }
 
 export async function updateBonusByAdmin(
-  caller: AuthUser,
+  caller: AdminActor,
   input: UpdateBonusInput,
 ): Promise<BonusItem> {
   assertAdmin(caller);
@@ -325,7 +325,7 @@ export async function updateBonusByAdmin(
 }
 
 export async function toggleBonusActiveByAdmin(
-  caller: AuthUser,
+  caller: AdminActor,
   input: ToggleBonusActiveInput,
 ): Promise<BonusItem> {
   assertAdmin(caller);
@@ -337,7 +337,7 @@ export async function toggleBonusActiveByAdmin(
 }
 
 export async function deleteBonusByAdmin(
-  caller: AuthUser,
+  caller: AdminActor,
   id: string,
 ): Promise<{ id: string }> {
   assertAdmin(caller);
@@ -362,7 +362,7 @@ export async function deleteBonusByAdmin(
 }
 
 export async function getAdminBonusStats(
-  caller: AuthUser,
+  caller: AdminActor,
   input: AdminBonusStatsInput = {},
 ): Promise<AdminBonusStats> {
   assertAdmin(caller);

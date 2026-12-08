@@ -6,16 +6,24 @@
     "dev": "next dev -p 3003",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint",
+    "lint": "eslint . --max-warnings 0",
     "check-types": "next typegen && tsc --noEmit"
   },
   "dependencies": {
-    "@repo/config": "workspace:*",
+    "@repo/auth": "workspace:*",
+    "@repo/bonuses": "workspace:*",
     "@repo/common": "workspace:*",
+    "@repo/config": "workspace:*",
+    "@repo/core": "workspace:*",
+    "@repo/referrals": "workspace:*",
+    "@repo/settings": "workspace:*",
     "@repo/ui": "workspace:*",
+    "@tabler/icons-react": "^3.31.0",
     "next": "16.5.0",
+    "next-safe-action": "^8.0.11",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "zod": "catalog:"
   },
   "devDependencies": {
     "@repo/eslint-config": "workspace:*",

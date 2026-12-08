@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useSearchParams } from "next/navigation";
-import { PENDING_REFERRAL_STORAGE_KEY } from "@repo/auth/components/register-form";
+import { PENDING_REFERRAL_STORAGE_KEY } from "./register-form";
 
 function ReferralTrackerInner() {
   const searchParams = useSearchParams();
@@ -29,3 +29,4 @@ export function ReferralListener() {
     </React.Suspense>
   );
 }
+

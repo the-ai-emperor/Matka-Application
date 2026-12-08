@@ -1,3 +1,10 @@
 import "server-only";
 
-export { getServerEnvs, serverEnvSchema, type ServerEnvs } from "./env";
+export {
+  getAdminEnvs,
+  getServerEnvs,
+  adminEnvSchema,
+  serverEnvSchema,
+  type AdminEnvs,
+  type ServerEnvs,
+} from "./env";

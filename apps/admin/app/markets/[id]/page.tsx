@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
 import { siteConfig } from "@repo/config";
 import { getMarketDashboardSummaryForAdmin } from "@repo/markets/server";
 import { MarketDetailView } from "@/features/admin/markets/components/market-detail-view";
@@ -21,7 +20,7 @@ export default async function AdminMarketDetailPage({
 }: AdminMarketDetailPageProps) {
   const [{ id }, session] = await Promise.all([params, getCurrentAuth()]);
   if (session?.user.userType !== "admin") {
-    redirect("/");
+    return null;
   }
 
   const initialSummary = await getMarketDashboardSummaryForAdmin(session.user, {

@@ -1,6 +1,6 @@
-import type { AuthActionResult } from "@repo/auth/types";
+import type { AuthActionResult } from "../types";
 
-interface SafeActionOutcome<TData> {
+export interface SafeActionOutcome<TData> {
   data?: TData;
   serverError?: { code?: string; message?: string };
   validationErrors?: Record<string, unknown>;
@@ -27,3 +27,4 @@ export function toAuthActionResult<TData>(
 
   return { ok: false, error: "Request failed. Please try again." };
 }
+

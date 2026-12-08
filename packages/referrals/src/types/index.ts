@@ -65,4 +65,3 @@ export interface UserReferralsPageData {
   referrerInfo: UserReferrerInfo | null;
   referrals: UserInvitedFriendItem[];
 }
-

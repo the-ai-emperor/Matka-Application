@@ -33,4 +33,3 @@ export const transactionUpdateSchema = createUpdateSchema(transactionsTable, {
 export type TransactionSelect = z.infer<typeof transactionSelectSchema>;
 export type TransactionInsertInput = z.infer<typeof transactionInsertSchema>;
 export type TransactionUpdateInput = z.infer<typeof transactionUpdateSchema>;
-

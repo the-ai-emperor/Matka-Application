@@ -1,6 +1,6 @@
 import "server-only";
 import { and, eq, inArray, isNotNull, isNull, or } from "drizzle-orm";
-import type { AuthUser } from "@repo/auth/types";
+import type { AdminActor } from "@repo/auth/types";
 import { Err } from "@repo/core/errors";
 import { db } from "@repo/database/server";
 import {
@@ -25,7 +25,7 @@ import type {
   UpsertSettingInput,
 } from "../types";
 
-function assertAdmin(caller: AuthUser): void {
+function assertAdmin(caller: AdminActor): void {
   if (caller.userType !== "admin") {
     throw Err.forbidden("Admin access required");
   }
@@ -143,9 +143,7 @@ function resolveRows(
   ];
 }
 
-export async function getAuthWhatsAppSupportUrl(): Promise<
-  string | undefined
-> {
+export async function getAuthWhatsAppSupportUrl(): Promise<string | undefined> {
   const rows = await db
     .select({
       slug: appSettingsTable.setting_slug,
@@ -211,7 +209,7 @@ export async function getSupportSettings(): Promise<ResolvedSettingItem[]> {
 }
 
 export async function listSettingsForAdmin(
-  caller: AuthUser,
+  caller: AdminActor,
   input: ListSettingsInput = {},
 ): Promise<ResolvedSettingItem[]> {
   assertAdmin(caller);
@@ -230,7 +228,7 @@ export async function listSettingsForAdmin(
 }
 
 export async function upsertSettingByAdmin(
-  caller: AuthUser,
+  caller: AdminActor,
   input: UpsertSettingInput,
 ): Promise<ResolvedSettingItem> {
   assertAdmin(caller);
@@ -298,7 +296,7 @@ export async function upsertSettingByAdmin(
 }
 
 export async function resetSettingByAdmin(
-  caller: AuthUser,
+  caller: AdminActor,
   input: ResetSettingInput,
 ): Promise<ResolvedSettingItem> {
   assertAdmin(caller);
@@ -333,4 +331,3 @@ export async function resetSettingByAdmin(
     isOverridden: false,
   };
 }
-

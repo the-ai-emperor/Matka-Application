@@ -5,15 +5,17 @@ import type { NextConfig } from "next";
 const repoRoot = path.resolve(__dirname, "../..");
 const nodeEnv = process.env.NODE_ENV ?? "development";
 
-for (const file of [
-  `.env.${nodeEnv}.local`,
-  ".env.local",
-  `.env.${nodeEnv}`,
-  ".env",
-]) {
-  const envPath = path.join(repoRoot, file);
-  if (fs.existsSync(envPath)) {
-    process.loadEnvFile(envPath);
+for (const dir of [__dirname, repoRoot]) {
+  for (const file of [
+    `.env.${nodeEnv}.local`,
+    ".env.local",
+    `.env.${nodeEnv}`,
+    ".env",
+  ]) {
+    const envPath = path.join(dir, file);
+    if (fs.existsSync(envPath)) {
+      process.loadEnvFile(envPath);
+    }
   }
 }
 

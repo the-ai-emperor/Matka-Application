@@ -1,7 +1,7 @@
 import * as React from "react";
+import { AuthGuard } from "@repo/auth/components/auth-guard";
 import { listActiveBonusesForUsers } from "@repo/bonuses/server";
 import { AppShell } from "@/features/app/components/app-shell";
-import { AuthGuard } from "@/features/auth/components/auth-guard";
 import { getAppBettingSettings } from "@/lib/app-settings.server";
 
 export const dynamic = "force-dynamic";

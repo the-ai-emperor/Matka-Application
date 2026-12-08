@@ -17,4 +17,3 @@ export const transactionKindEnum = t.pgEnum(
   "transaction_kind",
   transactionKindValues,
 );
-

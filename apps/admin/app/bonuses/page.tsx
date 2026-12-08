@@ -23,7 +23,7 @@ export default async function AdminBonusesPage({
   const params = searchParams ? await searchParams : {};
   const session = await getCurrentAuth();
   if (session?.user.userType !== "admin") {
-    redirect("/");
+    return null;
   }
 
   if (params.id) {

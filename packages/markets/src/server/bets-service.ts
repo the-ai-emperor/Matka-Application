@@ -14,7 +14,7 @@ import {
   sql,
   type SQL,
 } from "drizzle-orm";
-import type { AuthUser } from "@repo/auth/types";
+import type { AdminActor, AuthUser } from "@repo/auth/types";
 import { processBetBonusesInTx } from "@repo/bonuses/server";
 import { Err } from "@repo/core/errors";
 import { authTable } from "@repo/database/schema/auth/auth/auth.table";
@@ -80,7 +80,7 @@ const DOUBLE_PANNA_SET = new Set<string>(ALL_DOUBLE_PANNAS);
 const TRIPLE_PANNA_SET = new Set<string>(ALL_TRIPLE_PANNAS);
 const ALL_PANNA_SET = new Set<string>(ALL_220_PANNAS);
 
-function assertAdmin(caller: AuthUser): void {
+function assertAdmin(caller: AdminActor): void {
   if (caller.userType !== "admin") {
     throw Err.forbidden("Admin access required");
   }
@@ -216,11 +216,17 @@ function normalizeBetItem(
       };
     }
     case "half_sangam": {
-      if (!/^[0-9]$/.test(primary) || !secondary || !ALL_PANNA_SET.has(secondary)) {
+      if (
+        !/^[0-9]$/.test(primary) ||
+        !secondary ||
+        !ALL_PANNA_SET.has(secondary)
+      ) {
         throw Err.validation("Invalid Half Sangam combination");
       }
       if (resolvedSession !== "open" && resolvedSession !== "close") {
-        throw Err.validation("Please choose an Open or Close mode for Half Sangam");
+        throw Err.validation(
+          "Please choose an Open or Close mode for Half Sangam",
+        );
       }
       return {
         primaryOption: primary,
@@ -355,7 +361,10 @@ async function queryBetStats(
     .$dynamic();
 
   if (joinAuth) {
-    query = query.leftJoin(authTable, eq(marketBetsTable.auth_id, authTable.id));
+    query = query.leftJoin(
+      authTable,
+      eq(marketBetsTable.auth_id, authTable.id),
+    );
   }
   if (joinMarkets) {
     query = query.leftJoin(
@@ -585,10 +594,7 @@ export async function placeMarketBets(
         );
       }
 
-      if (
-        isPreOpenOnlyGame(parsed.gameType) &&
-        availability.openCutoffPassed
-      ) {
+      if (isPreOpenOnlyGame(parsed.gameType) && availability.openCutoffPassed) {
         throw Err.validation(
           todayResultSummary?.halfResultAt
             ? "Open result has been declared. Jodi and Sangam bets are closed for today."
@@ -779,7 +785,7 @@ export async function listUserBets(
 }
 
 export async function listBetsForAdmin(
-  caller: AuthUser,
+  caller: AdminActor,
   input: ListBetsInput = {},
 ): Promise<ListBetsResult> {
   assertAdmin(caller);
@@ -908,7 +914,7 @@ export async function listBetsForAdmin(
 }
 
 export async function getAdminBidsOverview(
-  caller: AuthUser,
+  caller: AdminActor,
   input: BidsOverviewInput = {},
 ): Promise<AdminBidsOverviewData> {
   assertAdmin(caller);
@@ -945,7 +951,7 @@ export async function getAdminBidsOverview(
 }
 
 export async function getBetByIdForAdmin(
-  caller: AuthUser,
+  caller: AdminActor,
   id: string,
 ): Promise<MarketBetWithDetails | null> {
   assertAdmin(caller);
@@ -1023,7 +1029,7 @@ export async function getBetByIdForAdmin(
 }
 
 export async function updateBetByAdmin(
-  caller: AuthUser,
+  caller: AdminActor,
   input: UpdateBetInput,
 ): Promise<MarketBetWithDetails> {
   assertAdmin(caller);
@@ -1066,7 +1072,10 @@ export async function updateBetByAdmin(
       const gameName = getGameName(existing.game_type);
 
       // 1. Stake adjustment on pending bet
-      if (existing.win_status === "pending" && nextAmount !== Number(existing.amount)) {
+      if (
+        existing.win_status === "pending" &&
+        nextAmount !== Number(existing.amount)
+      ) {
         const diff = nextAmount - Number(existing.amount);
         if (diff > 0) {
           await lockAndApplyBetWalletDelta(tx, existing.auth_id, -diff);
@@ -1189,7 +1198,7 @@ export async function updateBetByAdmin(
 }
 
 export async function deleteBetByAdmin(
-  caller: AuthUser,
+  caller: AdminActor,
   id: string,
 ): Promise<{ id: string }> {
   assertAdmin(caller);
@@ -1239,4 +1248,3 @@ export async function deleteBetByAdmin(
     rethrowMappedDbError(err);
   }
 }
-

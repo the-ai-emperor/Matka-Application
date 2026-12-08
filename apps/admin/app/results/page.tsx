@@ -26,7 +26,7 @@ export default async function AdminResultsPage({
   const params = searchParams ? await searchParams : {};
   const session = await getCurrentAuth();
   if (session?.user.userType !== "admin") {
-    redirect("/");
+    return null;
   }
 
   const todayIst = getTodayIstDateString();

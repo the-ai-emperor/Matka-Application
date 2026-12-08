@@ -38,7 +38,7 @@ import type {
   RegisterResult,
 } from "../types";
 import { signAuthToken, verifyAuthToken } from "./internal/jwt";
-import { toAuthUser } from "./internal/mapper";
+import { normalizeDbUserType, toAuthUser } from "./internal/mapper";
 import { consumeOtp, issueOtp } from "./otp";
 
 async function ensureWallet(
@@ -160,7 +160,7 @@ export async function loginWithPin(input: LoginInput): Promise<LoginResult> {
   const token = await signAuthToken({
     sub: user.id,
     phone: user.phone,
-    userType: user.user_type,
+    userType: normalizeDbUserType(user.user_type),
   });
   return {
     status: "authenticated",
@@ -206,7 +206,7 @@ export async function verifyRegistrationOtp(input: {
   const token = await signAuthToken({
     sub: user.id,
     phone: user.phone,
-    userType: user.user_type,
+    userType: normalizeDbUserType(user.user_type),
   });
   return {
     user: toAuthUser(user, wallet),
@@ -329,6 +329,35 @@ export async function getSessionFromToken(
   };
 }
 
+export async function resolveSessionFromTokens(params: {
+  cookieToken: string | null;
+  fallbackToken?: string | null;
+}): Promise<{
+  readonly session: AuthSession | null;
+  readonly cookieRestored: boolean;
+  readonly shouldClearCookie: boolean;
+}> {
+  if (params.cookieToken) {
+    const session = await getSessionFromToken(params.cookieToken);
+    if (session) {
+      return { session, cookieRestored: false, shouldClearCookie: false };
+    }
+  }
+
+  if (params.fallbackToken) {
+    const session = await getSessionFromToken(params.fallbackToken);
+    if (session) {
+      return { session, cookieRestored: true, shouldClearCookie: false };
+    }
+  }
+
+  return {
+    session: null,
+    cookieRestored: false,
+    shouldClearCookie: Boolean(params.cookieToken),
+  };
+}
+
 export async function getAuthUserById(id: string): Promise<AuthUser | null> {
   const [row] = await db
     .select({ auth: authTable, wallet: walletTable })
@@ -414,7 +443,7 @@ export async function changeOwnPhone(
     const token = await signAuthToken({
       sub: updated.id,
       phone: updated.phone,
-      userType: updated.user_type,
+      userType: normalizeDbUserType(updated.user_type),
     });
 
     const wallet = await getWalletByAuthId(updated.id);

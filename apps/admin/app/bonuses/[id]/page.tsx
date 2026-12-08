@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
 import {
   getBonusByIdForAdmin,
   listBonusClaimsForAdmin,
@@ -25,7 +24,7 @@ export default async function AdminBonusDetailPage({
 }: AdminBonusDetailPageProps) {
   const [{ id }, session] = await Promise.all([params, getCurrentAuth()]);
   if (session?.user.userType !== "admin") {
-    redirect("/");
+    return null;
   }
 
   const [initialBonus, initialClaims, markets] = await Promise.all([

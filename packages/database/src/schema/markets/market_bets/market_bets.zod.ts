@@ -40,4 +40,3 @@ export const marketBetUpdateSchema = createUpdateSchema(marketBetsTable, {
 export type MarketBetSelect = z.infer<typeof marketBetSelectSchema>;
 export type MarketBetInsertInput = z.infer<typeof marketBetInsertSchema>;
 export type MarketBetUpdateInput = z.infer<typeof marketBetUpdateSchema>;
-

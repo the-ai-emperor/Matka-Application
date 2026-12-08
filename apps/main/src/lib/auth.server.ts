@@ -1,10 +1,21 @@
 import "server-only";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { AUTH_CONFIG } from "@repo/auth/schemas";
 import { getSessionFromToken } from "@repo/auth/server";
 import type { AuthSession } from "@repo/auth/types";
 
-const TEN_YEARS_SECONDS = 60 * 60 * 24 * 365 * 10;
+async function isHttpsRequest(): Promise<boolean> {
+  const hdrs = await headers();
+  const forwardedProto = hdrs.get("x-forwarded-proto")?.split(",")[0]?.trim();
+  if (forwardedProto) {
+    return forwardedProto === "https";
+  }
+  const origin = hdrs.get("origin") ?? hdrs.get("referer");
+  if (origin) {
+    return origin.startsWith("https://");
+  }
+  return false;
+}
 
 export async function getAuthCookie(): Promise<string | null> {
   const store = await cookies();
@@ -12,13 +23,13 @@ export async function getAuthCookie(): Promise<string | null> {
 }
 
 export async function setAuthCookie(token: string): Promise<void> {
-  const store = await cookies();
+  const [store, secure] = await Promise.all([cookies(), isHttpsRequest()]);
   store.set(AUTH_CONFIG.cookieName, token, {
     httpOnly: true,
     sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
+    secure,
     path: "/",
-    maxAge: TEN_YEARS_SECONDS,
+    maxAge: AUTH_CONFIG.unlimitedCookieMaxAgeSeconds,
   });
 }
 

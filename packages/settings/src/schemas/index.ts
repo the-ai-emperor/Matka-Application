@@ -25,4 +25,3 @@ export const resetSettingSchema = z
     authId: z.string().uuid().nullable().optional(),
   })
   .strict();
-

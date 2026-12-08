@@ -27,7 +27,11 @@ export const bonusesTable = t.pgTable(
 
     min_trigger_amount: t.bigint({ mode: "number" }).default(0).notNull(),
 
-    show_at: t.text().array().default(sql`'{}'::text[]`).notNull(),
+    show_at: t
+      .text()
+      .array()
+      .default(sql`'{}'::text[]`)
+      .notNull(),
 
     claim_limit: t.integer(),
 
@@ -61,4 +65,3 @@ export const bonusesTable = t.pgTable(
 
 export type BonusRow = typeof bonusesTable.$inferSelect;
 export type BonusInsert = typeof bonusesTable.$inferInsert;
-

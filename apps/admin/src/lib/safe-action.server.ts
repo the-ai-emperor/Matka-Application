@@ -46,7 +46,7 @@ export const actionClient = createSafeActionClient({
 export const adminAction = actionClient.use(async ({ next }) => {
   const session = await getCurrentAuth();
   if (!session || session.user.userType !== "admin") {
-    throw Err.forbidden("Admin access required");
+    throw Err.unauthorized("Admin authentication required");
   }
   return next({ ctx: { user: session.user, token: session.token } });
 });
