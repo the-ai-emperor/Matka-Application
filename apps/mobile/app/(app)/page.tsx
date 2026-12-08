@@ -1,13 +1,12 @@
-import { HomeAuthStatus } from "@repo/auth/components/home-auth-status";
-import { logoutAction } from "@/features/auth/actions/auth.actions";
+import type { Metadata } from "next";
+import { siteConfig } from "@repo/config";
+import { MobileMarketsFeed } from "@/features/markets/components/mobile-markets-feed";
 
-export const dynamic = "force-dynamic";
+export const metadata: Metadata = {
+  title: `${siteConfig.name} - Live Results`,
+  description: `Explore live market results and charts on ${siteConfig.name}.`,
+};
 
 export default function MobileHomePage() {
-  return (
-    <main className="mx-auto flex min-h-screen w-full max-w-md items-center justify-center px-4 py-8">
-      <HomeAuthStatus onLogout={logoutAction} />
-    </main>
-  );
+  return <MobileMarketsFeed />;
 }
-

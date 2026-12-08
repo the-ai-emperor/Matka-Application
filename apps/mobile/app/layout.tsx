@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Inter } from "next/font/google";
-import { AuthBootstrap } from "@repo/auth/components/auth-bootstrap";
-import { ReferralListener } from "@repo/auth/components/referral-listener";
 import { siteConfig } from "@repo/config";
 import logo from "@repo/config/logo.png";
 import { cn } from "@repo/ui/lib/utils";
-import { getSessionAction } from "@/features/auth/actions/auth.actions";
+import { MobileAuthProvider } from "@/features/auth/components/mobile-auth-provider";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
@@ -41,10 +39,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
     >
       <body className="flex min-h-full flex-col">
-        <ReferralListener />
-        <AuthBootstrap onGetSession={getSessionAction}>
-          {children}
-        </AuthBootstrap>
+        <MobileAuthProvider>{children}</MobileAuthProvider>
       </body>
     </html>
   );

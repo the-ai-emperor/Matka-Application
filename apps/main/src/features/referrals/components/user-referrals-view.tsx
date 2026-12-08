@@ -1,9 +1,12 @@
 "use client";
 
+import {
+  ApplyReferrerBox,
+  UserReferralsHeader,
+  UserReferralsList,
+} from "@repo/common/components/referral-views";
+import { siteConfig } from "@repo/config";
 import type { UserReferralsPageData } from "@repo/referrals/types";
-import { ApplyReferrerBox } from "./apply-referrer-box";
-import { UserReferralsHeader } from "./user-referrals-header";
-import { UserReferralsList } from "./user-referrals-list";
 
 export function UserReferralsView({
   data,
@@ -17,11 +20,13 @@ export function UserReferralsView({
       <UserReferralsHeader
         profile={data.profile}
         siteUrl={siteUrl}
+        appName={siteConfig.name}
       />
       <ApplyReferrerBox referrerInfo={data.referrerInfo} />
       <UserReferralsList
         referrals={data.referrals}
         referralCode={data.profile.code}
+        appName={siteConfig.name}
       />
     </div>
   );

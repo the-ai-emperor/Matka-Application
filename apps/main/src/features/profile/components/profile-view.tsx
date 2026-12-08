@@ -3,17 +3,43 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { useAction } from "next-safe-action/hooks";
+import {
+  IconCoins,
+  IconGift,
+  IconHeadset,
+  IconReceipt2,
+} from "@tabler/icons-react";
+import {
+  ChangePasswordModal,
+  EditProfileModal,
+  ResetPasswordModal,
+} from "@repo/auth/components/profile-modals";
 import { useAuthStore } from "@repo/auth/stores/auth-store";
+import {
+  ProfileHeaderCard,
+  ProfileQuickLinks,
+  ProfileReferralCard,
+  ProfileSecurityCard,
+  type ProfileQuickLinkItem,
+} from "@repo/common/components/profile-cards";
+import { siteConfig } from "@repo/config";
 import type { UserReferralSummary } from "@repo/referrals/types";
 import { Skeleton } from "@repo/ui/components/ui/skeleton";
 import { logoutAction } from "@/features/auth/actions/auth.actions";
-import { ChangePasswordModal } from "./change-password-modal";
-import { EditProfileModal } from "./edit-profile-modal";
-import { ProfileHeaderCard } from "./profile-header-card";
-import { ProfileQuickLinks } from "./profile-quick-links";
-import { ProfileReferralCard } from "./profile-referral-card";
-import { ProfileSecurityCard } from "./profile-security-card";
-import { ResetPasswordModal } from "./reset-password-modal";
+import {
+  changeOwnPinAction,
+  getUserReferralSummaryAction,
+  requestOwnPinResetAction,
+  resetOwnPinWithOtpAction,
+  updateOwnProfileAction,
+} from "../actions/profile.actions";
+
+const MAIN_QUICK_LINKS: readonly ProfileQuickLinkItem[] = [
+  { title: "Funds & Balance", href: "/funds", icon: IconCoins },
+  { title: "My Bid History", href: "/bids", icon: IconReceipt2 },
+  { title: "Referrals & Network", href: "/referrals", icon: IconGift },
+  { title: "Help & Support", href: "/support", icon: IconHeadset },
+];
 
 function ProfilePageSkeleton() {
   return (
@@ -61,6 +87,20 @@ export function ProfileView({
   const [isResetPasswordOpen, setIsResetPasswordOpen] = React.useState(false);
 
   const { executeAsync: execLogout } = useAction(logoutAction);
+  const { executeAsync: execReferralSummary } = useAction(
+    getUserReferralSummaryAction,
+  );
+  const { executeAsync: execUpdateProfile } = useAction(updateOwnProfileAction);
+  const { executeAsync: execChangePin } = useAction(changeOwnPinAction);
+  const { executeAsync: execRequestReset } = useAction(
+    requestOwnPinResetAction,
+  );
+  const { executeAsync: execResetPin } = useAction(resetOwnPinWithOtpAction);
+
+  const loadSummary = React.useCallback(async () => {
+    const res = await execReferralSummary();
+    return res?.data ?? null;
+  }, [execReferralSummary]);
 
   const handleSignOut = async () => {
     setIsSigningOut(true);
@@ -87,13 +127,11 @@ export function ProfileView({
 
   return (
     <div className="space-y-4">
-      {/* Main Profile Banner */}
       <ProfileHeaderCard
         user={user}
         onEditProfile={() => setIsEditProfileOpen(true)}
       />
 
-      {/* Refer & Earn Settings */}
       <div className="space-y-1.5">
         <h3 className="px-1 text-xs font-bold tracking-wider text-muted-foreground uppercase">
           Refer &amp; Earn
@@ -101,10 +139,11 @@ export function ProfileView({
         <ProfileReferralCard
           initialSummary={initialReferralSummary}
           siteUrl={siteUrl}
+          appName={siteConfig.name}
+          loadSummary={loadSummary}
         />
       </div>
 
-      {/* Security Settings */}
       <div className="space-y-1.5">
         <h3 className="px-1 text-xs font-bold tracking-wider text-muted-foreground uppercase">
           Security
@@ -115,33 +154,36 @@ export function ProfileView({
         />
       </div>
 
-      {/* Quick Links & Sign Out */}
       <div className="space-y-1.5">
         <h3 className="px-1 text-xs font-bold tracking-wider text-muted-foreground uppercase">
           Quick Links
         </h3>
         <ProfileQuickLinks
+          links={MAIN_QUICK_LINKS}
           onSignOut={() => void handleSignOut()}
           isSigningOut={isSigningOut}
         />
       </div>
 
-      {/* Modals */}
       <EditProfileModal
         isOpen={isEditProfileOpen}
         onClose={() => setIsEditProfileOpen(false)}
         currentName={user.name || ""}
+        onUpdateProfile={(input) => execUpdateProfile(input)}
       />
 
       <ChangePasswordModal
         isOpen={isChangePasswordOpen}
         onClose={() => setIsChangePasswordOpen(false)}
+        onChangePin={(input) => execChangePin(input)}
       />
 
       <ResetPasswordModal
         isOpen={isResetPasswordOpen}
         onClose={() => setIsResetPasswordOpen(false)}
         phone={user.phone}
+        onRequestReset={() => execRequestReset()}
+        onResetWithOtp={(input) => execResetPin(input)}
       />
     </div>
   );
