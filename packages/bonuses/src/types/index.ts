@@ -9,7 +9,12 @@ export const BONUS_KINDS: readonly BonusKind[] = bonusKindValues;
 
 export const BONUS_KIND_META: Record<
   BonusKind,
-  { label: string; description: string; badgeColor: string; defaultNote: string }
+  {
+    label: string;
+    description: string;
+    badgeColor: string;
+    defaultNote: string;
+  }
 > = {
   welcome: {
     label: "Welcome Bonus",
@@ -40,7 +45,8 @@ export const BONUS_KIND_META: Record<
   },
   first_deposit: {
     label: "First Deposit Bonus",
-    description: "Credited upon the player's initial successful wallet deposit.",
+    description:
+      "Credited upon the player's initial successful wallet deposit.",
     badgeColor: "bg-blue-500/10 text-blue-400 border-blue-500/20",
     defaultNote: "First Deposit Bonus: Rewarded on your first deposit",
   },
@@ -122,4 +128,3 @@ export interface AdminBonusStats {
   totalClaimsCount: number;
   topBonuses: TopBonusStatItem[];
 }
-

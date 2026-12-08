@@ -7,6 +7,7 @@ import {
   IconReceipt2,
 } from "@tabler/icons-react";
 import { useAction } from "next-safe-action/hooks";
+import type { DateRange } from "@repo/common/components/date-range-picker";
 import type {
   ListTransactionsResult,
   Transaction,
@@ -14,7 +15,6 @@ import type {
 } from "@repo/transactions/types";
 import { Button } from "@repo/ui/components/ui/button";
 import { Card, CardContent } from "@repo/ui/components/ui/card";
-import type { DateRange } from "@/features/transactions/components/date-range-picker";
 import { listUserTransactionsAction } from "../actions/funds.actions";
 import { FundsTransactionItem } from "./funds-transaction-item";
 import {

@@ -34,7 +34,7 @@ export function RegisterSection({ whatsappHref }: { whatsappHref?: string }) {
       }
       onSuccess={(session) => {
         setSession(session);
-        router.replace(session.user.userType === "admin" ? "/admin" : "/");
+        router.replace("/");
       }}
     />
   );

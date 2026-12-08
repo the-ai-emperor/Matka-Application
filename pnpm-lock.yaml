@@ -32,24 +32,60 @@ importers:
 
   apps/admin:
     dependencies:
+      '@repo/auth':
+        specifier: workspace:*
+        version: link:../../packages/auth
+      '@repo/bonuses':
+        specifier: workspace:*
+        version: link:../../packages/bonuses
       '@repo/common':
         specifier: workspace:*
         version: link:../../packages/common
       '@repo/config':
         specifier: workspace:*
         version: link:../../packages/config
+      '@repo/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      '@repo/database':
+        specifier: workspace:*
+        version: link:../../packages/database
+      '@repo/markets':
+        specifier: workspace:*
+        version: link:../../packages/markets
+      '@repo/referrals':
+        specifier: workspace:*
+        version: link:../../packages/referrals
+      '@repo/settings':
+        specifier: workspace:*
+        version: link:../../packages/settings
+      '@repo/transactions':
+        specifier: workspace:*
+        version: link:../../packages/transactions
       '@repo/ui':
         specifier: workspace:*
         version: link:../../packages/ui
+      '@tabler/icons-react':
+        specifier: ^3.31.0
+        version: 3.54.0(react@19.3.1)
+      '@tanstack/react-table':
+        specifier: ^8.21.3
+        version: 8.21.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       next:
         specifier: 16.5.0
         version: 16.5.0(@babel/core@8.0.1)(@types/node@20.19.43)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      next-safe-action:
+        specifier: ^8.0.11
+        version: 8.7.4(next@16.5.0(@babel/core@8.0.1)(@types/node@20.19.43)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react:
         specifier: 19.3.1
         version: 19.3.1
       react-dom:
         specifier: 19.3.1
         version: 19.3.1(react@19.3.1)
+      zod:
+        specifier: 'catalog:'
+        version: 4.4.3
     devDependencies:
       '@repo/eslint-config':
         specifier: workspace:*
@@ -355,6 +391,9 @@ importers:
       '@repo/database':
         specifier: workspace:*
         version: link:../database
+      '@repo/ui':
+        specifier: workspace:*
+        version: link:../ui
       drizzle-orm:
         specifier: 1.0.0-rc.6
         version: 1.0.0-rc.6(@types/pg@8.23.1)(pg@8.23.1)(zod@4.4.3)
@@ -374,9 +413,21 @@ importers:
       '@types/node':
         specifier: ^20
         version: 20.19.43
+      '@types/react':
+        specifier: ^19
+        version: 19.3.3
+      '@types/react-dom':
+        specifier: ^19
+        version: 19.3.0(@types/react@19.3.3)
       eslint:
         specifier: 10.9.1
         version: 10.9.1(jiti@2.7.0)(supports-color@7.2.0)
+      react:
+        specifier: 19.3.0
+        version: 19.3.0
+      react-dom:
+        specifier: 19.3.0
+        version: 19.3.0(react@19.3.0)
       typescript:
         specifier: ^5
         version: 5.9.3
@@ -386,6 +437,9 @@ importers:
       '@repo/markets':
         specifier: workspace:*
         version: link:../markets
+      '@repo/transactions':
+        specifier: workspace:*
+        version: link:../transactions
       '@repo/ui':
         specifier: workspace:*
         version: link:../ui
@@ -4597,6 +4651,11 @@ snapshots:
       '@tabler/icons': 3.54.0
       react: 19.3.0
 
+  '@tabler/icons-react@3.54.0(react@19.3.1)':
+    dependencies:
+      '@tabler/icons': 3.54.0
+      react: 19.3.1
+
   '@tabler/icons@3.54.0': {}
 
   '@tailwindcss/node@4.3.3':
@@ -4672,6 +4731,12 @@ snapshots:
       '@tanstack/table-core': 8.21.3
       react: 19.3.0
       react-dom: 19.3.0(react@19.3.0)
+
+  '@tanstack/react-table@8.21.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+    dependencies:
+      '@tanstack/table-core': 8.21.3
+      react: 19.3.1
+      react-dom: 19.3.1(react@19.3.1)
 
   '@tanstack/table-core@8.21.3': {}
 
@@ -5570,6 +5635,12 @@ snapshots:
       next: 16.4.6(@babel/core@8.0.1)(@types/node@20.19.43)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       react: 19.3.0
       react-dom: 19.3.0(react@19.3.0)
+
+  next-safe-action@8.7.4(next@16.5.0(@babel/core@8.0.1)(@types/node@20.19.43)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
+    dependencies:
+      next: 16.5.0(@babel/core@8.0.1)(@types/node@20.19.43)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react: 19.3.1
+      react-dom: 19.3.1(react@19.3.1)
 
   next@16.4.6(@babel/core@8.0.1)(@types/node@20.19.43)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0):
     dependencies:

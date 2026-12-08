@@ -68,4 +68,3 @@ export const resetOwnPinWithOtpAction = authedAction
       confirmPin: parsedInput.pin,
     });
   });
-

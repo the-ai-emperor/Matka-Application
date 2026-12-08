@@ -67,4 +67,3 @@ export const listBonusClaimsSchema = z
   .strict();
 
 export type ListBonusClaimsInput = z.infer<typeof listBonusClaimsSchema>;
-

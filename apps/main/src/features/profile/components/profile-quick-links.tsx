@@ -71,4 +71,3 @@ export function ProfileQuickLinks({
     </Card>
   );
 }
-

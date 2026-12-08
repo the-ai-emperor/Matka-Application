@@ -14,6 +14,7 @@ export default function RootError({
       error={error}
       reset={reset}
       homeHref="/"
+      homeLabel="Return to Admin Home"
     />
   );
 }

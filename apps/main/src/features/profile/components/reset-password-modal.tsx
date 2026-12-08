@@ -128,7 +128,11 @@ export function ResetPasswordModal({
             <p className="text-xs text-muted-foreground">
               We will send a {AUTH_CONFIG.otpLength}-digit code to your
               registered mobile{" "}
-              <PhoneLink phone={phone} textClassName="font-semibold" />.
+              <PhoneLink
+                phone={phone}
+                textClassName="font-semibold"
+              />
+              .
             </p>
             <div className="flex justify-end gap-2 pt-2">
               <Button
@@ -152,7 +156,10 @@ export function ResetPasswordModal({
             </div>
           </div>
         ) : (
-          <form onSubmit={handleResetSubmit} className="space-y-3">
+          <form
+            onSubmit={handleResetSubmit}
+            className="space-y-3"
+          >
             <div className="space-y-1">
               <label className="text-xs font-medium text-foreground">
                 Verification OTP
@@ -219,4 +226,3 @@ export function ResetPasswordModal({
     </Dialog>
   );
 }
-

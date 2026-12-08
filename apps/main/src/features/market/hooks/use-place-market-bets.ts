@@ -22,7 +22,9 @@ export function usePlaceMarketBets() {
       }
 
       if (res?.validationErrors) {
-        setErrorMessage("Please check your selected numbers and stake amounts.");
+        setErrorMessage(
+          "Please check your selected numbers and stake amounts.",
+        );
         return null;
       }
 
@@ -59,4 +61,3 @@ export function usePlaceMarketBets() {
     clearError,
   };
 }
-

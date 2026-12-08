@@ -4,7 +4,7 @@
     "jsx": "react-jsx",
     "incremental": true,
     "paths": {
-      "@/*": ["./src/*"],
+      "@/*": ["./src/*", "./app/*"],
       "@repo/ui/*": ["../../packages/ui/src/*"]
     }
   },

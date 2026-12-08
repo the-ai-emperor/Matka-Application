@@ -14,7 +14,10 @@ export function UserReferralsView({
 }) {
   return (
     <div className="space-y-4 pb-6">
-      <UserReferralsHeader profile={data.profile} siteUrl={siteUrl} />
+      <UserReferralsHeader
+        profile={data.profile}
+        siteUrl={siteUrl}
+      />
       <ApplyReferrerBox referrerInfo={data.referrerInfo} />
       <UserReferralsList
         referrals={data.referrals}
@@ -23,4 +26,3 @@ export function UserReferralsView({
     </div>
   );
 }
-

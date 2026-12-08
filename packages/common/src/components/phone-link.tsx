@@ -43,7 +43,9 @@ export function PhoneLink({
   const raw = phone?.trim() ?? "";
   if (!raw) {
     return (
-      <span className={cn("font-mono text-xs text-muted-foreground", className)}>
+      <span
+        className={cn("font-mono text-xs text-muted-foreground", className)}
+      >
         —
       </span>
     );
@@ -101,4 +103,3 @@ export function PhoneLink({
     </span>
   );
 }
-

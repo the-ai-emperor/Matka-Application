@@ -63,4 +63,3 @@ export function ProfileMetaChips({ joinDate, userId }: ProfileMetaChipsProps) {
     </div>
   );
 }
-

@@ -32,7 +32,10 @@ export function UserBonusesView({ bonuses }: { bonuses: BonusItem[] }) {
         ) : (
           <div className="grid grid-cols-1 gap-3.5">
             {bonuses.map((bonus) => (
-              <BonusCard key={bonus.id} bonus={bonus} />
+              <BonusCard
+                key={bonus.id}
+                bonus={bonus}
+              />
             ))}
           </div>
         )}
@@ -40,4 +43,3 @@ export function UserBonusesView({ bonuses }: { bonuses: BonusItem[] }) {
     </div>
   );
 }
-

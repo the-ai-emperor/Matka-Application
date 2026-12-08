@@ -27,7 +27,9 @@ export function PanelChartCell({ result }: PanelChartCellProps) {
   }
 
   const openPanna =
-    result.openPanna && result.openPanna.length === 3 ? result.openPanna : "***";
+    result.openPanna && result.openPanna.length === 3
+      ? result.openPanna
+      : "***";
   const closePanna =
     result.closePanna && result.closePanna.length === 3
       ? result.closePanna
@@ -83,4 +85,3 @@ export function PanelChartCell({ result }: PanelChartCellProps) {
     </div>
   );
 }
-

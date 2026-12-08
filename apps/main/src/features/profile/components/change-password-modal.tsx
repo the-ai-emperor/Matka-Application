@@ -89,7 +89,10 @@ export function ChangePasswordModal({
           <DialogTitle>Change Password</DialogTitle>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-3">
+        <form
+          onSubmit={handleSubmit}
+          className="space-y-3"
+        >
           {error ? (
             <div className="rounded-md border border-destructive/20 bg-destructive/10 p-2 text-xs text-destructive">
               {error}
@@ -180,4 +183,3 @@ export function ChangePasswordModal({
     </Dialog>
   );
 }
-

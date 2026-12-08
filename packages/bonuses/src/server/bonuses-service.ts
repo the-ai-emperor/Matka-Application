@@ -158,10 +158,7 @@ export async function getBonusByIdForAdmin(
     .from(bonusesTable)
     .leftJoin(marketsTable, eq(bonusesTable.market_id, marketsTable.id))
     .where(
-      and(
-        eq(bonusesTable.id, parsed.id),
-        eq(bonusesTable.is_deleted, false),
-      ),
+      and(eq(bonusesTable.id, parsed.id), eq(bonusesTable.is_deleted, false)),
     )
     .limit(1);
 
@@ -375,7 +372,8 @@ export async function getAdminBonusStats(
   const toDate = parseValidBoundary(parsed.dateTo, "end");
 
   const claimConditions: SQL[] = [];
-  if (fromDate) claimConditions.push(gte(bonusClaimsTable.created_at, fromDate));
+  if (fromDate)
+    claimConditions.push(gte(bonusClaimsTable.created_at, fromDate));
   if (toDate) claimConditions.push(lte(bonusClaimsTable.created_at, toDate));
   const claimWhere =
     claimConditions.length > 0 ? and(...claimConditions) : undefined;
@@ -477,7 +475,9 @@ export async function claimBonusRewardInTx(
   const [bonus] = await tx
     .select()
     .from(bonusesTable)
-    .where(and(eq(bonusesTable.id, params.bonusId), ...activeWindowConditions(now)))
+    .where(
+      and(eq(bonusesTable.id, params.bonusId), ...activeWindowConditions(now)),
+    )
     .limit(1);
 
   if (!bonus || Number(bonus.bonus_amount) <= 0) {
@@ -620,7 +620,9 @@ export async function processWelcomeBonuses(
     const welcomeBonuses = await tx
       .select()
       .from(bonusesTable)
-      .where(and(eq(bonusesTable.kind, "welcome"), ...activeWindowConditions(now)));
+      .where(
+        and(eq(bonusesTable.kind, "welcome"), ...activeWindowConditions(now)),
+      );
 
     let totalCredited = 0;
     let latestBalance: number | null = null;
@@ -947,4 +949,3 @@ export async function processDepositApprovalBonusesInTx(
 
   return { totalBonusCredited };
 }
-

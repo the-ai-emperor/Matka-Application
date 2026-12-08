@@ -1,11 +1,7 @@
 "use client";
 
 import * as React from "react";
-import {
-  IconCheck,
-  IconClock,
-  IconEdit,
-} from "@tabler/icons-react";
+import { IconCheck, IconClock, IconEdit } from "@tabler/icons-react";
 import { PhoneLink } from "@repo/common/components/phone-link";
 import type { AuthUser } from "@repo/auth/types";
 import { Button } from "@repo/ui/components/ui/button";
@@ -94,9 +90,11 @@ export function ProfileHeaderCard({
         </div>
 
         {/* Joined Date & Player ID Highlights */}
-        <ProfileMetaChips joinDate={formattedJoinDate} userId={user.id} />
+        <ProfileMetaChips
+          joinDate={formattedJoinDate}
+          userId={user.id}
+        />
       </CardContent>
     </Card>
   );
 }
-

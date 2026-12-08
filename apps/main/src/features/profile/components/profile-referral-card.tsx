@@ -77,7 +77,10 @@ export function ProfileReferralCard({
   const isLoading = isExecuting && summary === null;
 
   return (
-    <Card className="border-border/70 shadow-xs" size="sm">
+    <Card
+      className="border-border/70 shadow-xs"
+      size="sm"
+    >
       <CardContent className="p-3 sm:p-3.5">
         {isLoading ? (
           <div className="space-y-2 py-2">

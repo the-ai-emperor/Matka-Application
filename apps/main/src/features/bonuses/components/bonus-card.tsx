@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { IconArrowRight, IconCalendar } from "@tabler/icons-react";
+import { BonusKindBadge } from "@repo/bonuses/components/bonus-kind-badge";
 import type { BonusItem, BonusKind } from "@repo/bonuses/types";
-import { BonusKindBadge } from "./bonus-kind-badge";
 
 const IN_NUM_FMT = new Intl.NumberFormat("en-IN");
 
@@ -97,4 +97,3 @@ export function BonusCard({ bonus }: { bonus: BonusItem }) {
     </div>
   );
 }
-

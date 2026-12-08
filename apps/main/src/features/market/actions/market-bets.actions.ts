@@ -20,4 +20,3 @@ export const listUserBetsAction = authedAction
   .action(async ({ ctx, parsedInput }) => {
     return marketsService.listUserBets(ctx.user, parsedInput);
   });
-

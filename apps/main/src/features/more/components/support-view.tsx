@@ -127,12 +127,12 @@ export function SupportView({ config }: SupportViewProps) {
 
   const hasAnyChannel = Boolean(
     whatsappLink ||
-      whatsappCommunityLink ||
-      phoneNumber ||
-      telegramLink ||
-      instagramLink ||
-      youtubeLink ||
-      rawEmailLink,
+    whatsappCommunityLink ||
+    phoneNumber ||
+    telegramLink ||
+    instagramLink ||
+    youtubeLink ||
+    rawEmailLink,
   );
 
   return (

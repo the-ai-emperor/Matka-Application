@@ -3,7 +3,10 @@ import { Geist, Geist_Mono, Inter } from "next/font/google";
 import { siteConfig } from "@repo/config";
 import logo from "@repo/config/logo.png";
 import { cn } from "@repo/ui/lib/utils";
+import { AdminShell } from "@/features/admin/components/admin-shell";
 import "./globals.css";
+
+export const dynamic = "force-dynamic";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
 
@@ -18,8 +21,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: siteConfig.name,
-  description: siteConfig.description,
+  title: `Admin Console - ${siteConfig.name}`,
+  description: `Administrative dashboard for ${siteConfig.name}.`,
   icons: [logo.src],
 };
 
@@ -37,7 +40,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       )}
       suppressHydrationWarning
     >
-      <body className="flex min-h-full flex-col">{children}</body>
+      <body className="flex min-h-full flex-col">
+        <AdminShell>{children}</AdminShell>
+      </body>
     </html>
   );
 }

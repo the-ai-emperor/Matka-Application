@@ -62,4 +62,3 @@ export function ChartsMarketList({
     </div>
   );
 }
-

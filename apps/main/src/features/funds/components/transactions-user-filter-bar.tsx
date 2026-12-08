@@ -6,11 +6,11 @@ import {
   IconSearch,
   IconX,
 } from "@tabler/icons-react";
+import type { DateRange } from "@repo/common/components/date-range-picker";
 import type { TransactionStatus } from "@repo/transactions/types";
 import { Button } from "@repo/ui/components/ui/button";
 import { Input } from "@repo/ui/components/ui/input";
 import { cn } from "@repo/ui/lib/utils";
-import type { DateRange } from "@/features/transactions/components/date-range-picker";
 import { TransactionsFilterModal } from "./transactions-filter-modal";
 
 export type FilterKindBadge = "all" | "withdrawal" | "deposit" | "bonus";

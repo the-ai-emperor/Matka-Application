@@ -139,7 +139,10 @@ export function MarketPanelChart({
                   Date
                 </div>
                 {CHART_DAY_NAMES.map((day) => (
-                  <div key={day} className="col-span-1 text-[9.5px]">
+                  <div
+                    key={day}
+                    className="col-span-1 text-[9.5px]"
+                  >
                     {day}
                   </div>
                 ))}
@@ -147,7 +150,8 @@ export function MarketPanelChart({
 
               <div className="divide-y divide-border/40">
                 {visibleWeeks.map((row) => {
-                  const [fromLabel = "", toLabel = ""] = row.label.split(" to ");
+                  const [fromLabel = "", toLabel = ""] =
+                    row.label.split(" to ");
                   return (
                     <div
                       key={row.weekKey}
@@ -162,7 +166,10 @@ export function MarketPanelChart({
                       </div>
 
                       {row.days.map((dayResult, idx) => (
-                        <div key={idx} className="col-span-1 p-0.5">
+                        <div
+                          key={idx}
+                          className="col-span-1 p-0.5"
+                        >
                           <PanelChartCell result={dayResult} />
                         </div>
                       ))}
@@ -187,4 +194,3 @@ export function MarketPanelChart({
     </div>
   );
 }
-

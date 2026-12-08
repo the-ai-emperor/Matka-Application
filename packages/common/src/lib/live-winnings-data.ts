@@ -306,4 +306,3 @@ export function getSynchronizedWinnings(
 
   return items;
 }
-

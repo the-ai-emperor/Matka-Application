@@ -1,11 +1,17 @@
-import { Card, CardContent } from "@repo/ui/components/ui/card";
+import { AdminPageShell } from "@/features/admin/components/admin-page-shell";
 
-export default function Home() {
+export default function AdminDashboardPage() {
   return (
-    <div className="flex justify-center items-center h-screen w-full">
-      <Card className="w-sm">
-        <CardContent>Admin Application</CardContent>
-      </Card>
-    </div>
+    <AdminPageShell
+      title="Dashboard Overview"
+      description="Admin overview and quick section links."
+      links={[
+        { label: "Users", href: "/users" },
+        { label: "Transactions", href: "/transactions" },
+        { label: "Payments", href: "/payments" },
+        { label: "Declare Result", href: "/declare-result" },
+        { label: "Settings", href: "/settings" },
+      ]}
+    />
   );
 }

@@ -30,7 +30,10 @@ export function ProfileSecurityCard({
   ];
 
   return (
-    <Card className="border-border/70 shadow-xs" size="sm">
+    <Card
+      className="border-border/70 shadow-xs"
+      size="sm"
+    >
       <CardContent className="space-y-1 p-2">
         {items.map((item) => {
           const Icon = item.icon;
@@ -60,4 +63,3 @@ export function ProfileSecurityCard({
     </Card>
   );
 }
-

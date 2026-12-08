@@ -131,4 +131,3 @@ export function UserBidCard({ bet }: UserBidCardProps) {
     </div>
   );
 }
-

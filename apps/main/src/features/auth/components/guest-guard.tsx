@@ -8,13 +8,12 @@ export function GuestGuard({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const isInitialized = useAuthStore((state) => state.isInitialized);
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
-  const userType = useAuthStore((state) => state.user?.userType);
 
   React.useEffect(() => {
     if (isInitialized && isAuthenticated) {
-      router.replace(userType === "admin" ? "/admin" : "/");
+      router.replace("/");
     }
-  }, [isInitialized, isAuthenticated, userType, router]);
+  }, [isInitialized, isAuthenticated, router]);
 
   if (isInitialized && isAuthenticated) {
     return null;

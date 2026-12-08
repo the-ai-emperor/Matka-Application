@@ -2,6 +2,10 @@
 
 import type { GameType, WinningStatus } from "@repo/markets/types";
 import {
+  DateRangePicker,
+  type DateRange,
+} from "@repo/common/components/date-range-picker";
+import {
   Select,
   SelectContent,
   SelectGroup,
@@ -10,10 +14,6 @@ import {
   SelectValue,
 } from "@repo/ui/components/ui/select";
 import { cn } from "@repo/ui/lib/utils";
-import {
-  DateRangePicker,
-  type DateRange,
-} from "@/features/transactions/components/date-range-picker";
 
 const STATUS_TABS: { id: WinningStatus | "all"; label: string }[] = [
   { id: "all", label: "All" },
@@ -109,4 +109,3 @@ export function UserBidsFilterBar({
     </div>
   );
 }
-

@@ -19,11 +19,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@repo/ui/components/ui/select";
-import { listUserBetsAction } from "@/features/market/actions/market-bets.actions";
 import {
   DateRangePicker,
   type DateRange,
-} from "@/features/transactions/components/date-range-picker";
+} from "@repo/common/components/date-range-picker";
+import { listUserBetsAction } from "@/features/market/actions/market-bets.actions";
 import { UserBidCard } from "./user-bid-card";
 
 const GAME_TYPE_OPTIONS: { value: GameType | "all"; label: string }[] = [
@@ -150,7 +150,10 @@ export function WinningHistoryView({ initialData }: WinningHistoryViewProps) {
             <SelectContent>
               <SelectGroup>
                 {GAME_TYPE_OPTIONS.map((opt) => (
-                  <SelectItem key={opt.value} value={opt.value}>
+                  <SelectItem
+                    key={opt.value}
+                    value={opt.value}
+                  >
                     {opt.label}
                   </SelectItem>
                 ))}
@@ -221,7 +224,10 @@ export function WinningHistoryView({ initialData }: WinningHistoryViewProps) {
         ) : (
           <div className="space-y-2">
             {bets.map((bet) => (
-              <UserBidCard key={bet.id} bet={bet} />
+              <UserBidCard
+                key={bet.id}
+                bet={bet}
+              />
             ))}
 
             {totalPages > 1 && (
@@ -257,4 +263,3 @@ export function WinningHistoryView({ initialData }: WinningHistoryViewProps) {
     </div>
   );
 }
-

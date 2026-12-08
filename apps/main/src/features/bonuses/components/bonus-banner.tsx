@@ -19,11 +19,7 @@ function normalizeShowAtRoute(route: string): string {
   return withoutApp;
 }
 
-export function BonusBanner({
-  bonuses = [],
-}: {
-  bonuses?: BonusItem[];
-}) {
+export function BonusBanner({ bonuses = [] }: { bonuses?: BonusItem[] }) {
   const pathname = usePathname();
   const [dismissedIds, setDismissedIds] = React.useState<string[]>([]);
 
@@ -103,4 +99,3 @@ export function BonusBanner({
     </div>
   );
 }
-

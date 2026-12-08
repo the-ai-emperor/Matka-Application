@@ -6,7 +6,8 @@
   "exports": {
     "./server": "./src/server/index.ts",
     "./schemas": "./src/schemas/index.ts",
-    "./types": "./src/types/index.ts"
+    "./types": "./src/types/index.ts",
+    "./components/*": "./src/components/*.tsx"
   },
   "scripts": {
     "lint": "eslint . --max-warnings 0",
@@ -16,6 +17,7 @@
     "@repo/auth": "workspace:*",
     "@repo/core": "workspace:*",
     "@repo/database": "workspace:*",
+    "@repo/ui": "workspace:*",
     "drizzle-orm": "1.0.0-rc.6",
     "server-only": "^0.0.1",
     "zod": "catalog:"
@@ -24,8 +26,16 @@
     "@repo/eslint-config": "workspace:*",
     "@repo/typescript-config": "workspace:*",
     "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
     "eslint": "10.9.1",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
     "typescript": "^5"
+  },
+  "peerDependencies": {
+    "react": "^19",
+    "react-dom": "^19"
   }
 }
 

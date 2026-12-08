@@ -154,7 +154,10 @@ export function HowToPlayView() {
                 <CardContent className="border-t border-border/40 px-4 py-3">
                   <ol className="space-y-2 text-xs leading-relaxed text-muted-foreground">
                     {guide.steps.map((step, stepIndex) => (
-                      <li key={step} className="flex items-start gap-2.5">
+                      <li
+                        key={step}
+                        className="flex items-start gap-2.5"
+                      >
                         <span className="mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full bg-muted font-mono text-[10px] font-bold text-foreground">
                           {stepIndex + 1}
                         </span>
@@ -171,4 +174,3 @@ export function HowToPlayView() {
     </div>
   );
 }
-

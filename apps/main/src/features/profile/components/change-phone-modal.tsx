@@ -3,10 +3,7 @@
 import * as React from "react";
 import { useAction } from "next-safe-action/hooks";
 import { IconCheck, IconPhone } from "@tabler/icons-react";
-import {
-  AUTH_CONFIG,
-  PHONE_REGEX,
-} from "@repo/auth/schemas";
+import { AUTH_CONFIG, PHONE_REGEX } from "@repo/auth/schemas";
 import { PhoneLink } from "@repo/common/components/phone-link";
 import { useAuthStore } from "@repo/auth/stores/auth-store";
 import { Button } from "@repo/ui/components/ui/button";
@@ -54,7 +51,9 @@ export function ChangePhoneModal({
     }
 
     if (trimmed === currentPhone) {
-      setError("New mobile number must be different from current mobile number");
+      setError(
+        "New mobile number must be different from current mobile number",
+      );
       return;
     }
 
@@ -93,7 +92,10 @@ export function ChangePhoneModal({
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form
+          onSubmit={handleSubmit}
+          className="space-y-4"
+        >
           {error ? (
             <div className="rounded-md border border-destructive/20 bg-destructive/10 p-2.5 text-xs text-destructive">
               {error}
@@ -169,4 +171,3 @@ export function ChangePhoneModal({
     </Dialog>
   );
 }
-

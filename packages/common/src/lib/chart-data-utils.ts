@@ -95,15 +95,7 @@ export function groupResultsIntoWeeks(
       startDate,
       endDate,
       label,
-      days: weekMap.get(weekKey) ?? [
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-      ],
+      days: weekMap.get(weekKey) ?? [null, null, null, null, null, null, null],
     };
   });
 }
@@ -119,4 +111,3 @@ export function extractAvailableYears(
   const sorted = Array.from(yearSet).sort((a, b) => b.localeCompare(a));
   return ["All", ...sorted];
 }
-

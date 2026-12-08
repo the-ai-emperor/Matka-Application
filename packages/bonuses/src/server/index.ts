@@ -18,4 +18,3 @@ export {
   type ClaimBonusResult,
   type BetSlipBonusItem,
 } from "./bonuses-service";
-

@@ -10,8 +10,8 @@ import type {
   WinningStatus,
 } from "@repo/markets/types";
 import { Button } from "@repo/ui/components/ui/button";
+import type { DateRange } from "@repo/common/components/date-range-picker";
 import { listUserBetsAction } from "@/features/market/actions/market-bets.actions";
-import type { DateRange } from "@/features/transactions/components/date-range-picker";
 import { UserBidCard } from "./user-bid-card";
 import { UserBidsFilterBar } from "./user-bids-filter-bar";
 
@@ -164,4 +164,3 @@ export function UserBidsView({ initialData }: UserBidsViewProps) {
     </div>
   );
 }
-

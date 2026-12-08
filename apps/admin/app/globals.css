@@ -1,4 +1,5 @@
 @import "@repo/ui/globals.css";
 @source "../";
-@source "../../../../packages/auth/src";
-@source "../../../../packages/common/src";
+@source "../../../packages/auth/src";
+@source "../../../packages/bonuses/src";
+@source "../../../packages/common/src";
