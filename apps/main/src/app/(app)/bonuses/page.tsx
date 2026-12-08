@@ -1,11 +1,16 @@
-import { AppPageShell } from "@/features/app/components/app-page-shell";
+import type { Metadata } from "next";
+import { listActiveBonusesForUsers } from "@repo/bonuses/server";
+import { siteConfig } from "@repo/config";
+import { UserBonusesView } from "@/features/bonuses/components/user-bonuses-view";
 
-export default function BonusesPage() {
-  return (
-    <AppPageShell
-      title="Offers & Bonuses"
-      description="Active promotions and rewards."
-    />
-  );
+export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: `Offers & Bonuses - ${siteConfig.name}`,
+  description: "Active promotional bonus offers and rewards.",
+};
+
+export default async function BonusesPage() {
+  const bonuses = await listActiveBonusesForUsers();
+  return <UserBonusesView bonuses={bonuses} />;
 }
-

@@ -15,6 +15,7 @@ import {
   type SQL,
 } from "drizzle-orm";
 import type { AuthUser } from "@repo/auth/types";
+import { processBetBonusesInTx } from "@repo/bonuses/server";
 import { Err } from "@repo/core/errors";
 import { authTable } from "@repo/database/schema/auth/auth/auth.table";
 import { gameRatesTable } from "@repo/database/schema/markets/game_rates/game_rates.table";
@@ -684,6 +685,17 @@ export async function placeMarketBets(
         })),
       );
 
+      const bonusOutcome = await processBetBonusesInTx(tx, {
+        authId: caller.id,
+        marketId: market.id,
+        insertedBets: insertedBets.map((b) => ({
+          id: b.id,
+          amount: Number(b.amount),
+        })),
+      });
+
+      const finalBalance = bonusOutcome.newBalance ?? newBalance;
+
       const totalPotentialPayout = insertedBets.reduce(
         (sum, b) => sum + Number(b.potential_payout),
         0,
@@ -694,7 +706,7 @@ export async function placeMarketBets(
         betCount: insertedBets.length,
         totalAmount,
         totalPotentialPayout,
-        newBalance,
+        newBalance: finalBalance,
       };
     });
   } catch (err) {

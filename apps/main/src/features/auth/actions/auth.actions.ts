@@ -11,6 +11,7 @@ import {
 } from "@repo/auth/schemas";
 import * as authService from "@repo/auth/server";
 import type { AuthSession } from "@repo/auth/types";
+import * as bonusesService from "@repo/bonuses/server";
 import * as referralsService from "@repo/referrals/server";
 import {
   clearAuthCookie,
@@ -58,8 +59,22 @@ export const verifyOtpAction = actionClient
         referralCode: parsedInput.referralCode,
       })
       .catch(() => {});
-    await setAuthCookie(session.token);
-    return session;
+    const welcomeOutcome = await bonusesService
+      .processWelcomeBonuses(session.user.id)
+      .catch(() => null);
+    const updatedSession: AuthSession =
+      welcomeOutcome?.newBalance !== null &&
+      welcomeOutcome?.newBalance !== undefined
+        ? {
+            ...session,
+            user: {
+              ...session.user,
+              balance: welcomeOutcome.newBalance,
+            },
+          }
+        : session;
+    await setAuthCookie(updatedSession.token);
+    return updatedSession;
   });
 
 export const resendOtpAction = actionClient

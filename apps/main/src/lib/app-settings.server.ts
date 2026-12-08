@@ -1,5 +1,7 @@
 import "server-only";
+import { DEFAULT_ANNOUNCEMENT_BANNER } from "@repo/settings/registry";
 import { getPublicSettings } from "@repo/settings/server";
+import type { AnnouncementBannerData } from "@repo/settings/types";
 
 export interface AppBettingSettings {
   maintenanceMode: boolean;
@@ -8,6 +10,24 @@ export interface AppBettingSettings {
   lowBalanceThresholdRupees: number;
   liveOnlinePlayersCount: number;
   liveOnlinePlayersVariance: number;
+  announcementBanner: AnnouncementBannerData;
+}
+
+function parseAnnouncementBanner(raw: unknown): AnnouncementBannerData {
+  if (!raw || typeof raw !== "object") {
+    return DEFAULT_ANNOUNCEMENT_BANNER;
+  }
+  const obj = raw as Record<string, unknown>;
+  return {
+    title: typeof obj.title === "string" ? obj.title : "",
+    description: typeof obj.description === "string" ? obj.description : "",
+    action_link: typeof obj.action_link === "string" ? obj.action_link : "",
+    action_label:
+      typeof obj.action_label === "string" && obj.action_label.trim()
+        ? obj.action_label
+        : "Explore Now",
+    is_active: obj.is_active !== false,
+  };
 }
 
 export async function getAppBettingSettings(
@@ -22,6 +42,7 @@ export async function getAppBettingSettings(
   const lowBalanceVal = bySlug.get("low_balance_threshold_rupees");
   const liveCountVal = bySlug.get("live_online_players_count");
   const liveVarianceVal = bySlug.get("live_online_players_variance");
+  const bannerVal = bySlug.get("announcement_banner");
 
   return {
     maintenanceMode: Boolean(maintenanceVal),
@@ -43,5 +64,6 @@ export async function getAppBettingSettings(
       typeof liveVarianceVal === "number" && liveVarianceVal > 0
         ? liveVarianceVal
         : 50,
+    announcementBanner: parseAnnouncementBanner(bannerVal),
   };
 }

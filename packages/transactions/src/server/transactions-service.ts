@@ -14,6 +14,7 @@ import {
   type SQL,
 } from "drizzle-orm";
 import type { AuthUser } from "@repo/auth/types";
+import { processDepositApprovalBonusesInTx } from "@repo/bonuses/server";
 import { Err } from "@repo/core/errors";
 import { authTable } from "@repo/database/schema/auth/auth/auth.table";
 import {
@@ -351,6 +352,14 @@ export async function updateTransactionStatusByAdmin(
         throw Err.notFound("Transaction not found");
       }
 
+      if (current.kind === "deposit" && parsed.status === "success") {
+        await processDepositApprovalBonusesInTx(tx, {
+          authId: current.auth_id,
+          depositTransactionId: updated.id,
+          depositAmount: Number(current.amount),
+        });
+      }
+
       return updated.id;
     });
 
@@ -414,6 +423,18 @@ export async function updateTransactionDetailsByAdmin(
 
       if (!updated) {
         throw Err.notFound("Transaction not found");
+      }
+
+      if (
+        nextKind === "deposit" &&
+        nextStatus === "success" &&
+        existing.status !== "success"
+      ) {
+        await processDepositApprovalBonusesInTx(tx, {
+          authId: existing.auth_id,
+          depositTransactionId: updated.id,
+          depositAmount: nextAmount,
+        });
       }
 
       return updated.id;

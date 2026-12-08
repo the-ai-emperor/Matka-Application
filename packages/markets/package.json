@@ -15,6 +15,7 @@
   },
   "dependencies": {
     "@repo/auth": "workspace:*",
+    "@repo/bonuses": "workspace:*",
     "@repo/core": "workspace:*",
     "@repo/database": "workspace:*",
     "drizzle-orm": "1.0.0-rc.6",

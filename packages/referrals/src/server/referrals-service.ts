@@ -23,6 +23,8 @@ import {
   type DbTransaction,
 } from "@repo/database/server";
 import { authTable } from "@repo/database/schema/auth/auth/auth.table";
+import { bonusClaimsTable } from "@repo/database/schema/bonuses/bonus_claims/bonus_claims.table";
+import { bonusesTable } from "@repo/database/schema/bonuses/bonuses/bonuses.table";
 import { referralsTable } from "@repo/database/schema/referrals/referrals/referrals.table";
 import { userReferralCodesTable } from "@repo/database/schema/referrals/user_referral_codes/user_referral_codes.table";
 import {
@@ -36,7 +38,10 @@ import type {
   AdminReferralItem,
   AdminReferralKPIs,
   AdminReferralsListResult,
+  UserInvitedFriendItem,
+  UserReferralsPageData,
   UserReferralSummary,
+  UserReferrerInfo,
 } from "../types";
 import { istDateToUtcRange } from "../utils/date";
 
@@ -399,20 +404,38 @@ export async function getReferralByIdForAdmin(
 export async function getUserReferralSummary(
   authId: string,
 ): Promise<UserReferralSummary> {
-  const [existing] = await db
-    .select({
-      code: userReferralCodesTable.code,
-      totalReferrals: userReferralCodesTable.total_referrals,
-    })
-    .from(userReferralCodesTable)
-    .where(eq(userReferralCodesTable.auth_id, authId))
-    .limit(1);
+  const [existingRows, earningsRows] = await Promise.all([
+    db
+      .select({
+        code: userReferralCodesTable.code,
+        totalReferrals: userReferralCodesTable.total_referrals,
+      })
+      .from(userReferralCodesTable)
+      .where(eq(userReferralCodesTable.auth_id, authId))
+      .limit(1),
+    db
+      .select({
+        totalEarnings: sql<number>`COALESCE(SUM(${bonusClaimsTable.amount}), 0)`,
+      })
+      .from(bonusClaimsTable)
+      .innerJoin(bonusesTable, eq(bonusClaimsTable.bonus_id, bonusesTable.id))
+      .where(
+        and(
+          eq(bonusClaimsTable.auth_id, authId),
+          sql`${bonusesTable.kind} IN ('referral', 'referred')`,
+        ),
+      ),
+  ]);
+
+  const totalEarningsRupees = Number(earningsRows[0]?.totalEarnings ?? 0);
+  const existing = existingRows[0];
 
   if (existing) {
     return {
       authId,
       code: existing.code,
       totalReferrals: existing.totalReferrals,
+      totalEarningsRupees,
     };
   }
 
@@ -421,6 +444,61 @@ export async function getUserReferralSummary(
     authId,
     code,
     totalReferrals: 0,
+    totalEarningsRupees,
+  };
+}
+
+export async function getUserReferralsPageData(
+  authId: string,
+): Promise<UserReferralsPageData> {
+  const [profile, referredByRows, invitedRows] = await Promise.all([
+    getUserReferralSummary(authId),
+    db
+      .select({
+        status: referralsTable.status,
+        referralCode: referralsTable.referral_code,
+        referrerName: authTable.name,
+      })
+      .from(referralsTable)
+      .leftJoin(authTable, eq(referralsTable.referrer_id, authTable.id))
+      .where(eq(referralsTable.referred_auth_id, authId))
+      .limit(1),
+    db
+      .select({
+        id: referralsTable.id,
+        status: referralsTable.status,
+        createdAt: referralsTable.created_at,
+        name: authTable.name,
+        phone: authTable.phone,
+      })
+      .from(referralsTable)
+      .leftJoin(authTable, eq(referralsTable.referred_auth_id, authTable.id))
+      .where(eq(referralsTable.referrer_id, authId))
+      .orderBy(desc(referralsTable.created_at)),
+  ]);
+
+  const refBy = referredByRows[0];
+  const referrerInfo: UserReferrerInfo | null = refBy
+    ? {
+        isReferred: true,
+        referrerName: refBy.referrerName ?? "Friend",
+        referralCode: refBy.referralCode,
+        status: refBy.status,
+      }
+    : null;
+
+  const referrals: UserInvitedFriendItem[] = invitedRows.map((row) => ({
+    id: row.id,
+    name: row.name ?? "Player",
+    phone: row.phone ?? "",
+    status: row.status,
+    createdAt: row.createdAt.toISOString(),
+  }));
+
+  return {
+    profile,
+    referrerInfo,
+    referrals,
   };
 }
 

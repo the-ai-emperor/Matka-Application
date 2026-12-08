@@ -42,5 +42,27 @@ export interface UserReferralSummary {
   authId: string;
   code: string;
   totalReferrals: number;
+  totalEarningsRupees: number;
+}
+
+export interface UserReferrerInfo {
+  isReferred: boolean;
+  referrerName: string;
+  referralCode: string;
+  status: ReferralStatus;
+}
+
+export interface UserInvitedFriendItem {
+  id: string;
+  name: string;
+  phone: string;
+  status: ReferralStatus;
+  createdAt: string;
+}
+
+export interface UserReferralsPageData {
+  profile: UserReferralSummary;
+  referrerInfo: UserReferrerInfo | null;
+  referrals: UserInvitedFriendItem[];
 }
 

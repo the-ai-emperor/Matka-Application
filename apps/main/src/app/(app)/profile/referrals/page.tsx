@@ -1,11 +1,5 @@
-import { AppPageShell } from "@/features/app/components/app-page-shell";
+import { redirect } from "next/navigation";
 
-export default function ProfileReferralsPage() {
-  return (
-    <AppPageShell
-      title="Referrals"
-      description="Your referral network and earnings."
-      links={[{ label: "Back to Profile", href: "/profile" }]}
-    />
-  );
+export default function LegacyProfileReferralsRedirectPage() {
+  redirect("/referrals");
 }

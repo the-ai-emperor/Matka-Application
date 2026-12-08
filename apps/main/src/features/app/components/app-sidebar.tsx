@@ -30,7 +30,7 @@ const ACTIVE_SIDEBAR_LINKS = [
   { title: "Support & Help", href: "/support", icon: IconBrandWhatsapp },
   { title: "Game Rates", href: "/game-rates", icon: IconPercentage },
   { title: "How to Play", href: "/how-to-play", icon: IconBook },
-  { title: "Refer & Earn", href: "/profile/referrals", icon: IconGift },
+  { title: "Refer & Earn", href: "/referrals", icon: IconGift },
 ];
 
 const INACTIVE_SIDEBAR_LINKS = [
