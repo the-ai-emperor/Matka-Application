@@ -18,7 +18,10 @@ import {
   getAdminUserDataScope,
   withTransaction,
 } from "@repo/database/server";
-import { rethrowMappedDbError } from "./internal/bet-wallet-tx";
+import {
+  deleteBetWinTransactionsForBetsInTx,
+  rethrowMappedDbError,
+} from "./internal/bet-wallet-tx";
 import {
   declareMarketResultSchema,
   deleteMarketResultSchema,
@@ -1055,41 +1058,12 @@ export async function deleteMarketResult(
       let deductedUsersCount = 0;
 
       if (affectedBetIds.length > 0) {
-        const deletedTx = await tx
-          .delete(transactionsTable)
-          .where(
-            and(
-              eq(transactionsTable.kind, "bet_win"),
-              inArray(transactionsTable.ref_id, affectedBetIds),
-            ),
-          )
-          .returning({
-            id: transactionsTable.id,
-            auth_id: transactionsTable.auth_id,
-            amount: transactionsTable.amount,
-          });
-
-        revertedTransactionsCount = deletedTx.length;
-
-        if (deletedTx.length > 0) {
-          const userDeductions = new Map<string, number>();
-          for (const tRow of deletedTx) {
-            userDeductions.set(
-              tRow.auth_id,
-              (userDeductions.get(tRow.auth_id) ?? 0) + Number(tRow.amount),
-            );
-          }
-
-          const sortedAuthIds = [...userDeductions.keys()].sort();
-          deductedUsersCount = sortedAuthIds.length;
-
-          await tx
-            .select({ id: walletTable.id })
-            .from(walletTable)
-            .where(inArray(walletTable.auth_id, sortedAuthIds))
-            .orderBy(walletTable.auth_id)
-            .for("update");
-        }
+        const reversal = await deleteBetWinTransactionsForBetsInTx(
+          tx,
+          affectedBetIds,
+        );
+        revertedTransactionsCount = reversal.revertedTransactionsCount;
+        deductedUsersCount = reversal.deductedUsersCount;
 
         await tx
           .update(marketBetsTable)

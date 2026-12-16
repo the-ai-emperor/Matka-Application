@@ -1,8 +1,9 @@
 import "server-only";
-import { eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { calculateWalletBalance } from "@repo/auth/lib/wallet";
 import { Err } from "@repo/core/errors";
 import { walletTable } from "@repo/database/schema/auth/wallet/wallet.table";
+import { transactionsTable } from "@repo/database/schema/transactions/transactions/transactions.table";
 import { mapDbError, type DbTransaction } from "@repo/database/server";
 
 const walletBreakdownSelect = {
@@ -106,4 +107,65 @@ export async function readBetWalletBalance(
     .limit(1);
 
   return calculateWalletBalance(wallet);
+}
+
+/**
+ * Locks affected `bet_win` transactions and their users' wallets in sorted
+ * `auth_id` order BEFORE deleting the transactions so `transactions_sync_wallet_trg`
+ * updates `public.wallet` without lock-order deadlocks.
+ */
+export async function deleteBetWinTransactionsForBetsInTx(
+  tx: DbTransaction,
+  affectedBetIds: readonly string[],
+): Promise<{
+  revertedTransactionsCount: number;
+  deductedUsersCount: number;
+}> {
+  if (affectedBetIds.length === 0) {
+    return { revertedTransactionsCount: 0, deductedUsersCount: 0 };
+  }
+
+  const winTransactions = await tx
+    .select({
+      id: transactionsTable.id,
+      auth_id: transactionsTable.auth_id,
+    })
+    .from(transactionsTable)
+    .where(
+      and(
+        eq(transactionsTable.kind, "bet_win"),
+        inArray(transactionsTable.ref_id, [...affectedBetIds]),
+      ),
+    )
+    .for("update");
+
+  if (winTransactions.length === 0) {
+    return { revertedTransactionsCount: 0, deductedUsersCount: 0 };
+  }
+
+  const sortedAuthIds = [
+    ...new Set(winTransactions.map((row) => row.auth_id)),
+  ].sort();
+
+  await tx
+    .select({ id: walletTable.id })
+    .from(walletTable)
+    .where(inArray(walletTable.auth_id, sortedAuthIds))
+    .orderBy(walletTable.auth_id)
+    .for("update");
+
+  const deletedTx = await tx
+    .delete(transactionsTable)
+    .where(
+      inArray(
+        transactionsTable.id,
+        winTransactions.map((row) => row.id),
+      ),
+    )
+    .returning({ id: transactionsTable.id });
+
+  return {
+    revertedTransactionsCount: deletedTx.length,
+    deductedUsersCount: sortedAuthIds.length,
+  };
 }

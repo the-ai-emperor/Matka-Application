@@ -24,10 +24,7 @@ test("calculateWalletBalance handles null, undefined, partial objects, and negat
     calculateWalletBalance({ deposit: 500, locked_balance: 200 }),
     300,
   );
-  assert.equal(
-    calculateWalletBalance({ bet_win: 0, withdrawal: 1000 }),
-    -1000,
-  );
+  assert.equal(calculateWalletBalance({ bet_win: 0, withdrawal: 1000 }), -1000);
 });
 
 test("calculateWalletBalance memoizes by object identity and value key without exceeding cache cap", () => {
