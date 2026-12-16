@@ -971,7 +971,6 @@ export async function declareMarketResult(
               sortedAuthIds.map((authId) => ({
                 auth_id: authId,
                 status: "active" as const,
-                balance: 0,
               })),
             )
             .onConflictDoNothing({ target: walletTable.auth_id });
@@ -982,17 +981,6 @@ export async function declareMarketResult(
             .where(inArray(walletTable.auth_id, sortedAuthIds))
             .orderBy(walletTable.auth_id)
             .for("update");
-
-          for (const authId of sortedAuthIds) {
-            const creditAmount = userTotals.get(authId) ?? 0;
-            if (creditAmount <= 0) continue;
-            await tx
-              .update(walletTable)
-              .set({
-                balance: sql`${walletTable.balance} + ${creditAmount}`,
-              })
-              .where(eq(walletTable.auth_id, authId));
-          }
 
           await tx.insert(transactionsTable).values(
             uncreditedWins.map((win) => ({
@@ -1101,17 +1089,6 @@ export async function deleteMarketResult(
             .where(inArray(walletTable.auth_id, sortedAuthIds))
             .orderBy(walletTable.auth_id)
             .for("update");
-
-          for (const authId of sortedAuthIds) {
-            const deductAmount = userDeductions.get(authId) ?? 0;
-            if (deductAmount <= 0) continue;
-            await tx
-              .update(walletTable)
-              .set({
-                balance: sql`GREATEST(0, ${walletTable.balance} - ${deductAmount})`,
-              })
-              .where(eq(walletTable.auth_id, authId));
-          }
         }
 
         await tx

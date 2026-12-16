@@ -75,7 +75,8 @@ import {
   isPreOpenOnlyGame,
 } from "../utils/session-timing";
 import {
-  lockAndApplyBetWalletDelta,
+  lockAndVerifyBetWalletDelta,
+  readBetWalletBalance,
   rethrowMappedDbError,
 } from "./internal/bet-wallet-tx";
 
@@ -641,12 +642,8 @@ export async function placeMarketBets(
       const rateMultiplier = effectiveRate.multiplier;
       const gameName = getGameName(parsed.gameType);
 
-      // Lock wallet and deduct full stake upfront
-      const newBalance = await lockAndApplyBetWalletDelta(
-        tx,
-        caller.id,
-        -totalAmount,
-      );
+      // Lock wallet and verify sufficient balance before placing bets
+      await lockAndVerifyBetWalletDelta(tx, caller.id, -totalAmount);
 
       // Single batch insert into market_bets
       const insertedBets = await tx
@@ -704,7 +701,8 @@ export async function placeMarketBets(
         })),
       });
 
-      const finalBalance = bonusOutcome.newBalance ?? newBalance;
+      const finalBalance =
+        bonusOutcome.newBalance ?? (await readBetWalletBalance(tx, caller.id));
 
       const totalPotentialPayout = insertedBets.reduce(
         (sum, b) => sum + Number(b.potential_payout),
@@ -1092,7 +1090,7 @@ export async function updateBetByAdmin(
       ) {
         const diff = nextAmount - Number(existing.amount);
         if (diff > 0) {
-          await lockAndApplyBetWalletDelta(tx, existing.auth_id, -diff);
+          await lockAndVerifyBetWalletDelta(tx, existing.auth_id, -diff);
           await tx.insert(transactionsTable).values({
             auth_id: existing.auth_id,
             amount: diff,
@@ -1105,7 +1103,7 @@ export async function updateBetByAdmin(
           });
         } else {
           const refund = Math.abs(diff);
-          await lockAndApplyBetWalletDelta(tx, existing.auth_id, refund);
+          await lockAndVerifyBetWalletDelta(tx, existing.auth_id, refund);
           await tx.insert(transactionsTable).values({
             auth_id: existing.auth_id,
             amount: refund,
@@ -1137,7 +1135,11 @@ export async function updateBetByAdmin(
           .limit(1);
 
         if (!existingWinTx) {
-          await lockAndApplyBetWalletDelta(tx, existing.auth_id, nextWinAmount);
+          await lockAndVerifyBetWalletDelta(
+            tx,
+            existing.auth_id,
+            nextWinAmount,
+          );
           await tx.insert(transactionsTable).values({
             auth_id: existing.auth_id,
             amount: nextWinAmount,
@@ -1168,7 +1170,7 @@ export async function updateBetByAdmin(
           .limit(1);
 
         if (!existingRefundTx) {
-          await lockAndApplyBetWalletDelta(tx, existing.auth_id, nextAmount);
+          await lockAndVerifyBetWalletDelta(tx, existing.auth_id, nextAmount);
           await tx.insert(transactionsTable).values({
             auth_id: existing.auth_id,
             amount: nextAmount,
@@ -1234,7 +1236,7 @@ export async function deleteBetByAdmin(
       if (existing.win_status === "pending") {
         const refundAmount = Number(existing.amount);
         const gameName = getGameName(existing.game_type);
-        await lockAndApplyBetWalletDelta(tx, existing.auth_id, refundAmount);
+        await lockAndVerifyBetWalletDelta(tx, existing.auth_id, refundAmount);
         await tx.insert(transactionsTable).values({
           auth_id: existing.auth_id,
           amount: refundAmount,

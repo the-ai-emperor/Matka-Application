@@ -14,6 +14,7 @@ import {
   type SQL,
 } from "drizzle-orm";
 import type { AdminActor } from "@repo/auth/types";
+import { calculateWalletBalance } from "@repo/auth/lib/wallet";
 import { Err } from "@repo/core/errors";
 import { logger } from "@repo/core/logger";
 import type { BonusKind } from "@repo/database/enums/bonus_kind";
@@ -478,7 +479,7 @@ export interface ClaimBonusResult {
 /**
  * Atomically evaluates eligibility (valid date window, claim limit, idempotent refId),
  * logs `bonus_claims` + `transactions` (`kind = 'bonus'`, `status = 'success'`),
- * and credits the user's single `wallet.balance` inside the caller's transaction.
+ * and reads the trigger-updated wallet balance inside the caller's transaction.
  */
 export async function claimBonusRewardInTx(
   tx: DbTransaction,
@@ -514,7 +515,6 @@ export async function claimBonusRewardInTx(
     .values({
       auth_id: params.authId,
       status: "active",
-      balance: 0,
     })
     .onConflictDoNothing({ target: walletTable.auth_id });
 
@@ -522,7 +522,6 @@ export async function claimBonusRewardInTx(
     .select({
       id: walletTable.id,
       status: walletTable.status,
-      balance: walletTable.balance,
     })
     .from(walletTable)
     .where(eq(walletTable.auth_id, params.authId))
@@ -607,17 +606,25 @@ export async function claimBonusRewardInTx(
   }
 
   const [updatedWallet] = await tx
-    .update(walletTable)
-    .set({
-      balance: sql`${walletTable.balance} + ${bonusAmount}`,
+    .select({
+      deposit: walletTable.deposit,
+      withdrawal: walletTable.withdrawal,
+      bet: walletTable.bet,
+      bet_win: walletTable.bet_win,
+      bet_refund: walletTable.bet_refund,
+      settlement_add: walletTable.settlement_add,
+      settlement_subtract: walletTable.settlement_subtract,
+      bonus: walletTable.bonus,
+      locked_balance: walletTable.locked_balance,
     })
+    .from(walletTable)
     .where(eq(walletTable.id, wallet.id))
-    .returning({ balance: walletTable.balance });
+    .limit(1);
 
   return {
     claimed: true,
     amount: bonusAmount,
-    newBalance: updatedWallet ? Number(updatedWallet.balance) : null,
+    newBalance: updatedWallet ? calculateWalletBalance(updatedWallet) : null,
     claim: insertedClaim,
   };
 }

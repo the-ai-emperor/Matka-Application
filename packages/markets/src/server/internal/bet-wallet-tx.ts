@@ -1,8 +1,21 @@
 import "server-only";
-import { eq, sql } from "drizzle-orm";
+import { eq } from "drizzle-orm";
+import { calculateWalletBalance } from "@repo/auth/lib/wallet";
 import { Err } from "@repo/core/errors";
 import { walletTable } from "@repo/database/schema/auth/wallet/wallet.table";
 import { mapDbError, type DbTransaction } from "@repo/database/server";
+
+const walletBreakdownSelect = {
+  deposit: walletTable.deposit,
+  withdrawal: walletTable.withdrawal,
+  bet: walletTable.bet,
+  bet_win: walletTable.bet_win,
+  bet_refund: walletTable.bet_refund,
+  settlement_add: walletTable.settlement_add,
+  settlement_subtract: walletTable.settlement_subtract,
+  bonus: walletTable.bonus,
+  locked_balance: walletTable.locked_balance,
+};
 
 /**
  * Translates mapped PostgreSQL constraint/trigger errors into structured
@@ -29,10 +42,10 @@ export function rethrowMappedDbError(err: unknown): never {
 
 /**
  * Ensures the user's wallet row exists, locks it `FOR UPDATE` inside the
- * active transaction, verifies it is active, enforces sufficient funds for
- * negative deltas, and applies `delta` atomically. Returns the new balance.
+ * active transaction, verifies it is active, and enforces sufficient funds for
+ * negative deltas. Wallet column updates are handled by `transactions_sync_wallet_trg`.
  */
-export async function lockAndApplyBetWalletDelta(
+export async function lockAndVerifyBetWalletDelta(
   tx: DbTransaction,
   authId: string,
   delta: number,
@@ -42,7 +55,6 @@ export async function lockAndApplyBetWalletDelta(
     .values({
       auth_id: authId,
       status: "active",
-      balance: 0,
     })
     .onConflictDoNothing({ target: walletTable.auth_id });
 
@@ -50,7 +62,7 @@ export async function lockAndApplyBetWalletDelta(
     .select({
       id: walletTable.id,
       status: walletTable.status,
-      balance: walletTable.balance,
+      ...walletBreakdownSelect,
     })
     .from(walletTable)
     .where(eq(walletTable.auth_id, authId))
@@ -67,30 +79,31 @@ export async function lockAndApplyBetWalletDelta(
     );
   }
 
-  const currentBalance = Number(wallet.balance);
-  const nextBalance = currentBalance + delta;
+  const currentBalance = calculateWalletBalance(wallet);
 
-  if (nextBalance < 0) {
+  if (delta < 0 && currentBalance + delta < 0) {
     throw Err.validation(
       `Insufficient wallet balance. Available: ₹${currentBalance.toLocaleString("en-IN")}, Required: ₹${Math.abs(delta).toLocaleString("en-IN")}`,
     );
   }
 
-  if (delta === 0) {
-    return currentBalance;
-  }
+  return currentBalance;
+}
 
-  const [updated] = await tx
-    .update(walletTable)
-    .set({
-      balance: sql`${walletTable.balance} + ${delta}`,
-    })
-    .where(eq(walletTable.id, wallet.id))
-    .returning({ balance: walletTable.balance });
+/**
+ * Reads the user's wallet breakdown inside the active transaction (e.g., after
+ * inserting bet transactions so the trigger update is visible) and returns
+ * the calculated balance.
+ */
+export async function readBetWalletBalance(
+  tx: DbTransaction,
+  authId: string,
+): Promise<number> {
+  const [wallet] = await tx
+    .select(walletBreakdownSelect)
+    .from(walletTable)
+    .where(eq(walletTable.auth_id, authId))
+    .limit(1);
 
-  if (!updated) {
-    throw Err.internal("Failed to update wallet balance");
-  }
-
-  return Number(updated.balance);
+  return calculateWalletBalance(wallet);
 }
