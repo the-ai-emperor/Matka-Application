@@ -48,7 +48,8 @@ import type {
 import { istDateToUtcRange } from "../utils";
 import {
   getAppliedWalletDelta,
-  lockAndApplyWalletDelta,
+  lockAndVerifyWalletForDelta,
+  readWalletBalance,
 } from "./internal/wallet-tx";
 
 function assertAdmin(caller: AdminActor): void {
@@ -342,7 +343,11 @@ export async function updateTransactionStatusByAdmin(
         Number(current.amount),
       );
 
-      await lockAndApplyWalletDelta(tx, current.auth_id, newDelta - oldDelta);
+      await lockAndVerifyWalletForDelta(
+        tx,
+        current.auth_id,
+        newDelta - oldDelta,
+      );
 
       let nextNote = current.note;
       let nextSystemNote = current.system_note;
@@ -422,7 +427,11 @@ export async function updateTransactionDetailsByAdmin(
       );
       const newDelta = getAppliedWalletDelta(nextKind, nextStatus, nextAmount);
 
-      await lockAndApplyWalletDelta(tx, existing.auth_id, newDelta - oldDelta);
+      await lockAndVerifyWalletForDelta(
+        tx,
+        existing.auth_id,
+        newDelta - oldDelta,
+      );
 
       const updates: Partial<typeof transactionsTable.$inferInsert> = {};
       if (parsed.amount !== undefined) updates.amount = parsed.amount;
@@ -490,7 +499,7 @@ export async function deleteTransactionByAdmin(
         existing.status,
         Number(existing.amount),
       );
-      await lockAndApplyWalletDelta(tx, existing.auth_id, -appliedDelta);
+      await lockAndVerifyWalletForDelta(tx, existing.auth_id, -appliedDelta);
 
       const [deleted] = await tx
         .delete(transactionsTable)
@@ -529,7 +538,7 @@ export async function adjustUserWalletByAdmin(
 
       const isAdd = parsed.type === "add";
       const delta = isAdd ? parsed.amount : -parsed.amount;
-      const balance = await lockAndApplyWalletDelta(tx, parsed.authId, delta);
+      await lockAndVerifyWalletForDelta(tx, parsed.authId, delta);
 
       const [inserted] = await tx
         .insert(transactionsTable)
@@ -548,6 +557,8 @@ export async function adjustUserWalletByAdmin(
       if (!inserted) {
         throw Err.internal("Failed to record wallet adjustment transaction");
       }
+
+      const balance = await readWalletBalance(tx, parsed.authId);
 
       return { id: inserted.id, balance };
     });

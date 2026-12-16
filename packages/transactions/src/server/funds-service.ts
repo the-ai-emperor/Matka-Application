@@ -13,6 +13,7 @@ import {
   type SQL,
 } from "drizzle-orm";
 import type { AuthUser, WalletStatus } from "@repo/auth/types";
+import { calculateWalletBalance } from "@repo/auth/lib/wallet";
 import { Err } from "@repo/core/errors";
 import { authTable } from "@repo/database/schema/auth/auth/auth.table";
 import { walletTable } from "@repo/database/schema/auth/wallet/wallet.table";
@@ -23,7 +24,10 @@ import {
 import { transactionsTable } from "@repo/database/schema/transactions/transactions/transactions.table";
 import { db, mapDbError, withTransaction } from "@repo/database/server";
 import { getPublicSettings } from "@repo/settings/server";
-import { lockAndApplyWalletDelta } from "./internal/wallet-tx";
+import {
+  lockAndVerifyWalletForDelta,
+  walletBreakdownSelect,
+} from "./internal/wallet-tx";
 import {
   createPayoutMethodSchema,
   listTransactionsSchema,
@@ -118,8 +122,8 @@ export async function getUserWalletAccount(authId: string): Promise<{
   const [row] = await db
     .select({
       isActive: authTable.is_active,
-      balance: walletTable.balance,
       status: walletTable.status,
+      ...walletBreakdownSelect,
     })
     .from(authTable)
     .leftJoin(walletTable, eq(authTable.id, walletTable.auth_id))
@@ -132,7 +136,7 @@ export async function getUserWalletAccount(authId: string): Promise<{
 
   return {
     isAccountActive: row.isActive,
-    walletBalance: Number(row.balance ?? 0),
+    walletBalance: calculateWalletBalance(row),
     walletStatus: row.status ?? "active",
   };
 }
@@ -358,7 +362,7 @@ export async function requestManualDeposit(
         );
       }
 
-      await lockAndApplyWalletDelta(tx, caller.id, 0);
+      await lockAndVerifyWalletForDelta(tx, caller.id, 0);
 
       const [inserted] = await tx
         .insert(transactionsTable)
@@ -444,7 +448,7 @@ export async function requestManualWithdrawal(
       }
 
       // Lock the user's wallet row upfront so daily limits and deduction serialize atomically.
-      await lockAndApplyWalletDelta(tx, caller.id, 0);
+      await lockAndVerifyWalletForDelta(tx, caller.id, 0);
 
       const todayIst = getTodayIstDateString();
       const { fromUtc, toUtc } = istDateToUtcRange(todayIst, todayIst);
@@ -475,7 +479,7 @@ export async function requestManualWithdrawal(
         );
       }
 
-      await lockAndApplyWalletDelta(tx, caller.id, -parsed.amount);
+      await lockAndVerifyWalletForDelta(tx, caller.id, -parsed.amount);
 
       const payoutDetails =
         method.type === "upi"

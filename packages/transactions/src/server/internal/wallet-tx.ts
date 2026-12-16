@@ -1,18 +1,31 @@
 import "server-only";
-import { eq, sql } from "drizzle-orm";
+import { eq } from "drizzle-orm";
+import { calculateWalletBalance } from "@repo/auth/lib/wallet";
 import { Err } from "@repo/core/errors";
 import { walletTable } from "@repo/database/schema/auth/wallet/wallet.table";
 import type { DbTransaction } from "@repo/database/server";
 import type { TransactionKind, TransactionStatus } from "../../types";
 
+export const walletBreakdownSelect = {
+  deposit: walletTable.deposit,
+  withdrawal: walletTable.withdrawal,
+  bet: walletTable.bet,
+  bet_win: walletTable.bet_win,
+  bet_refund: walletTable.bet_refund,
+  settlement_add: walletTable.settlement_add,
+  settlement_subtract: walletTable.settlement_subtract,
+  bonus: walletTable.bonus,
+  locked_balance: walletTable.locked_balance,
+};
+
 /**
- * Computes the net signed wallet balance impact currently applied by a
- * transaction row, given its kind, status, and positive amount.
+ * Computes the net signed wallet balance impact currently represented by a
+ * transaction row, matching `trgfn_transactions_sync_wallet`:
  *
- * - Withdrawals & bets deduct immediately on `pending` and stay deducted on
- *   `success`; `failed` leaves 0 impact (so pending -> failed refunds `+amount`).
+ * - Withdrawals deduct via `locked_balance` on `pending` and `withdrawal` on
+ *   `success`; `failed` leaves 0 impact.
+ * - Bets and `settlement_subtract` deduct only on `success`.
  * - Deposits, bet wins/refunds, bonuses, and `settlement_add` credit only on `success`.
- * - `settlement_subtract` deducts only on `success`.
  */
 export function getAppliedWalletDelta(
   kind: TransactionKind,
@@ -21,8 +34,8 @@ export function getAppliedWalletDelta(
 ): number {
   switch (kind) {
     case "withdrawal":
-    case "bet":
       return status === "pending" || status === "success" ? -amount : 0;
+    case "bet":
     case "settlement_subtract":
       return status === "success" ? -amount : 0;
     case "deposit":
@@ -36,10 +49,10 @@ export function getAppliedWalletDelta(
 
 /**
  * Ensures the user's wallet row exists, locks it `FOR UPDATE` inside the
- * active transaction, verifies it is active, enforces sufficient funds for
- * negative deltas, and applies `delta` atomically. Returns the new balance.
+ * active transaction, verifies it is active, and enforces sufficient funds for
+ * negative deltas. Wallet column updates are handled by `transactions_sync_wallet_trg`.
  */
-export async function lockAndApplyWalletDelta(
+export async function lockAndVerifyWalletForDelta(
   tx: DbTransaction,
   authId: string,
   delta: number,
@@ -49,7 +62,6 @@ export async function lockAndApplyWalletDelta(
     .values({
       auth_id: authId,
       status: "active",
-      balance: 0,
     })
     .onConflictDoNothing({ target: walletTable.auth_id });
 
@@ -57,7 +69,7 @@ export async function lockAndApplyWalletDelta(
     .select({
       id: walletTable.id,
       status: walletTable.status,
-      balance: walletTable.balance,
+      ...walletBreakdownSelect,
     })
     .from(walletTable)
     .where(eq(walletTable.auth_id, authId))
@@ -74,28 +86,29 @@ export async function lockAndApplyWalletDelta(
     );
   }
 
-  const currentBalance = Number(wallet.balance);
-  const nextBalance = currentBalance + delta;
+  const currentBalance = calculateWalletBalance(wallet);
 
-  if (nextBalance < 0) {
+  if (delta < 0 && currentBalance + delta < 0) {
     throw Err.validation("Insufficient wallet balance");
   }
 
-  if (delta === 0) {
-    return currentBalance;
-  }
+  return currentBalance;
+}
 
-  const [updated] = await tx
-    .update(walletTable)
-    .set({
-      balance: sql`${walletTable.balance} + ${delta}`,
-    })
-    .where(eq(walletTable.id, wallet.id))
-    .returning({ balance: walletTable.balance });
+/**
+ * Reads the user's wallet breakdown inside the active transaction (e.g., after
+ * mutating `transactions` so the trigger update is visible) and returns the
+ * calculated balance.
+ */
+export async function readWalletBalance(
+  tx: DbTransaction,
+  authId: string,
+): Promise<number> {
+  const [wallet] = await tx
+    .select(walletBreakdownSelect)
+    .from(walletTable)
+    .where(eq(walletTable.auth_id, authId))
+    .limit(1);
 
-  if (!updated) {
-    throw Err.internal("Failed to update wallet balance");
-  }
-
-  return Number(updated.balance);
+  return calculateWalletBalance(wallet);
 }
