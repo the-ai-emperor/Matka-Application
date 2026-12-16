@@ -1,6 +1,7 @@
 import "server-only";
 import type { AuthRow } from "@repo/database/schema/auth/auth/auth.table";
 import type { WalletRow } from "@repo/database/schema/auth/wallet/wallet.table";
+import { calculateWalletBalance } from "../../lib/wallet";
 import type { AdminAuthUser, AuthUser, UserType } from "../../types";
 
 export function normalizeDbUserType(raw: string): UserType {
@@ -15,7 +16,7 @@ export function toAuthUser(row: AuthRow, wallet?: WalletRow | null): AuthUser {
     userType: normalizeDbUserType(row.user_type),
     isActive: row.is_active,
     isVerified: row.is_verified,
-    balance: Number(wallet?.balance ?? 0),
+    balance: calculateWalletBalance(wallet),
     walletStatus: wallet?.status ?? "active",
     createdAt: row.created_at.toISOString(),
     updatedAt: row.updated_at.toISOString(),

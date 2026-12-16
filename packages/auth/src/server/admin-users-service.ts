@@ -102,7 +102,7 @@ export async function listUsersForAdmin(
         : parsed.sortBy === "is_active"
           ? authTable.is_active
           : parsed.sortBy === "balance"
-            ? sql`COALESCE(${walletTable.balance}, 0)`
+            ? sql`COALESCE(${walletTable.bonus} + ${walletTable.deposit} + ${walletTable.bet_win} + ${walletTable.bet_refund} + ${walletTable.settlement_add} - ${walletTable.withdrawal} - ${walletTable.bet} - ${walletTable.settlement_subtract} - ${walletTable.locked_balance}, 0)`
             : authTable.created_at;
 
   const orderExpr =
