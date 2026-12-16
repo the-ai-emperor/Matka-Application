@@ -10,6 +10,10 @@ export interface WalletBalanceBreakdown {
   readonly locked_balance: number;
 }
 
+export type WalletBalanceInput = {
+  readonly [K in keyof WalletBalanceBreakdown]?: number | null;
+};
+
 const MAX_VALUE_CACHE_ENTRIES = 512;
 const objectCache = new WeakMap<object, number>();
 const valueCache = new Map<string, number>();
@@ -27,7 +31,7 @@ function toFiniteInt(value: unknown): number {
  * and a bounded value-key cache so repeated calls avoid recalculation.
  */
 export function calculateWalletBalance(
-  wallet?: Partial<WalletBalanceBreakdown> | null,
+  wallet?: WalletBalanceInput | null,
 ): number {
   if (!wallet) {
     return 0;
