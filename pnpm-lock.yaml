@@ -473,6 +473,9 @@ importers:
       '@repo/markets':
         specifier: workspace:*
         version: link:../markets
+      '@repo/settings':
+        specifier: workspace:*
+        version: link:../settings
       '@repo/transactions':
         specifier: workspace:*
         version: link:../transactions

@@ -1,3 +1,4 @@
+import { createEmptyLiveUsersSchedule } from "./live-users";
 import type {
   AnnouncementBannerData,
   SettingCategory,
@@ -304,29 +305,42 @@ export const PRECONFIGURED_SETTINGS: readonly PreconfiguredSettingDefinition[] =
       category: "general",
       isPublic: true,
     },
+    // Live Users
     {
       slug: "live_online_players_count",
-      label: "Live Online Players Count",
+      label: "Default Live Players Count",
       description:
-        "Target base number of real-time online players shown on the app home. Displayed counter organically revolves around this value.",
+        "Fallback base number of live online players when no active day/time schedule slot matches.",
       useCase:
-        "Controls the approximate number of online players shown on the app home screen.",
+        "Used as the default live player baseline outside scheduled time intervals.",
       defaultValue: 1000,
       valueType: "number",
-      category: "general",
+      category: "live_users",
       isPublic: true,
     },
     {
       slug: "live_online_players_variance",
       label: "Live Players Fluctuation Range (±)",
       description:
-        "Maximum allowed deviation above and below base count (e.g. 50 means count ± 50, oscillating between 950 and 1050).",
+        "Default allowed deviation above and below the active count (e.g. 50 oscillates ±50 around the active target).",
       useCase:
-        "Makes the online player count go slightly up and down so it looks live.",
+        "Makes the online player counter fluctuate organically around the target baseline.",
       defaultValue: 50,
       valueType: "number",
-      category: "general",
+      category: "live_users",
       isPublic: true,
+    },
+    {
+      slug: "live_users_schedule",
+      label: "Day-Wise Time Interval Schedule",
+      description:
+        "Day-wise 30-minute to full-day traffic slots with smooth 2-minute transitions between target counts.",
+      useCase:
+        "Configure expected live player counts for different hours and days of the week.",
+      defaultValue: JSON.stringify(createEmptyLiveUsersSchedule()),
+      valueType: "json",
+      category: "live_users",
+      isPublic: false,
     },
   ] as const;
 

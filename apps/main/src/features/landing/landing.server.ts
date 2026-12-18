@@ -5,7 +5,11 @@ import {
   type UserMarketsData,
 } from "@repo/markets/server";
 import type { GameRate } from "@repo/markets/types";
-import { getPublicSettings } from "@repo/settings/server";
+import type { LiveUsersPrediction } from "@repo/settings/live-users";
+import {
+  getLiveUsersPrediction,
+  getPublicSettings,
+} from "@repo/settings/server";
 import type { SettingParsedValue } from "@repo/settings/types";
 
 export interface LandingSupportConfig {
@@ -22,12 +26,14 @@ export interface LandingSupportConfig {
 export interface PublicSettingsPayload {
   settings: Record<string, SettingParsedValue>;
   support: LandingSupportConfig;
+  liveUsersPrediction: LiveUsersPrediction;
   fetchedAt: number;
 }
 
 export interface LandingPayload extends UserMarketsData {
   defaultRates: GameRate[];
   support: LandingSupportConfig;
+  liveUsersPrediction: LiveUsersPrediction;
 }
 
 function asString(value: unknown): string {
@@ -50,12 +56,16 @@ function extractSupportConfig(
 }
 
 export async function getPublicSettingsPayload(): Promise<PublicSettingsPayload> {
-  const publicSettings = await getPublicSettings();
+  const [publicSettings, liveUsersPrediction] = await Promise.all([
+    getPublicSettings(),
+    getLiveUsersPrediction(),
+  ]);
   const bySlug = new Map(publicSettings.map((item) => [item.slug, item.value]));
 
   return {
     settings: Object.fromEntries(bySlug),
     support: extractSupportConfig(bySlug),
+    liveUsersPrediction,
     fetchedAt: Date.now(),
   };
 }
@@ -72,11 +82,13 @@ export async function getDefaultGameRatesPayload(): Promise<{
 }
 
 export async function getLandingPayload(): Promise<LandingPayload> {
-  const [marketsData, defaultRates, publicSettings] = await Promise.all([
-    getUserMarketsData(),
-    getDefaultGameRates(),
-    getPublicSettings(),
-  ]);
+  const [marketsData, defaultRates, publicSettings, liveUsersPrediction] =
+    await Promise.all([
+      getUserMarketsData(),
+      getDefaultGameRates(),
+      getPublicSettings(),
+      getLiveUsersPrediction(),
+    ]);
 
   const bySlug = new Map(publicSettings.map((item) => [item.slug, item.value]));
 
@@ -84,5 +96,6 @@ export async function getLandingPayload(): Promise<LandingPayload> {
     ...marketsData,
     defaultRates,
     support: extractSupportConfig(bySlug),
+    liveUsersPrediction,
   };
 }

@@ -4,7 +4,9 @@ import * as React from "react";
 import { IconBuildingStore } from "@tabler/icons-react";
 import { LiveUsersBox } from "@repo/common/components/live-users-box";
 import { MarketCard } from "@repo/common/components/market-card";
+import { siteConfig } from "@repo/config";
 import type { UserMarketsData } from "@repo/markets/types";
+import type { LiveUsersPrediction } from "@repo/settings/live-users";
 import { Card, CardContent } from "@repo/ui/components/ui/card";
 import { Skeleton } from "@repo/ui/components/ui/skeleton";
 import {
@@ -25,6 +27,8 @@ export function MobileMarketsFeed() {
   const [data, setData] = React.useState<UserMarketsData | null>(null);
   const [liveCount, setLiveCount] = React.useState<number>(1000);
   const [liveVariance, setLiveVariance] = React.useState<number>(50);
+  const [livePrediction, setLivePrediction] =
+    React.useState<LiveUsersPrediction | null>(null);
   const [isLoading, setIsLoading] = React.useState<boolean>(true);
   const [errorMessage, setErrorMessage] = React.useState<string | null>(null);
   const [nowMs, setNowMs] = React.useState<number>(() => Date.now());
@@ -65,6 +69,9 @@ export function MobileMarketsFeed() {
         if (typeof count === "number" && count > 0) setLiveCount(count);
         if (typeof variance === "number" && variance > 0)
           setLiveVariance(variance);
+        if (res.liveUsersPrediction) {
+          setLivePrediction(res.liveUsersPrediction);
+        }
       })
       .catch(() => {
         // Ignore settings failure and keep defaults
@@ -104,6 +111,8 @@ export function MobileMarketsFeed() {
       <LiveUsersBox
         baseCount={liveCount}
         variance={liveVariance}
+        prediction={livePrediction}
+        predictionRefreshUrl={`${siteConfig.apps.mainUrl}/api/v1/live-users`}
       />
 
       {isLoading && !data ? (

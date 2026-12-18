@@ -13,6 +13,14 @@ import {
   type PreconfiguredSettingDefinition,
 } from "../registry";
 import {
+  buildLiveUsersPrediction,
+  createEmptyLiveUsersSchedule,
+  liveUsersScheduleSchema,
+  normalizeLiveUsersSchedule,
+  type LiveUsersPrediction,
+  type LiveUsersScheduleConfig,
+} from "../live-users";
+import {
   listSettingsSchema,
   resetSettingSchema,
   toggleSettingBookmarkSchema,
@@ -260,6 +268,24 @@ export async function upsertSettingByAdmin(
     throw Err.validation("Please select Real Users, Demo Users, or Both.");
   }
 
+  if (parsed.slug === "live_users_schedule") {
+    let rawSchedule: unknown = parsed.value;
+    if (typeof rawSchedule === "string") {
+      try {
+        rawSchedule = JSON.parse(rawSchedule);
+      } catch {
+        throw Err.validation("Invalid live users schedule format.");
+      }
+    }
+    const checked = liveUsersScheduleSchema.safeParse(rawSchedule);
+    if (!checked.success) {
+      throw Err.validation(
+        checked.error.issues[0]?.message ||
+          "Invalid live users schedule configuration.",
+      );
+    }
+  }
+
   const [saved] = await db
     .insert(appSettingsTable)
     .values({
@@ -283,6 +309,7 @@ export async function upsertSettingByAdmin(
         value: rawValue,
         label,
         description,
+        category,
         is_public: isPublic,
         updated_at: new Date(),
       },
@@ -428,4 +455,53 @@ export async function toggleSettingBookmarkByAdmin(
     authId: saved?.auth_id ?? targetAuthId,
     updatedAt: saved?.updated_at.toISOString(),
   };
+}
+
+export async function getLiveUsersConfig(): Promise<{
+  baseCount: number;
+  variance: number;
+  schedule: LiveUsersScheduleConfig;
+}> {
+  const rows = await db
+    .select({
+      slug: appSettingsTable.setting_slug,
+      value: appSettingsTable.value,
+    })
+    .from(appSettingsTable)
+    .where(
+      and(
+        isNull(appSettingsTable.auth_id),
+        inArray(appSettingsTable.setting_slug, [
+          "live_online_players_count",
+          "live_online_players_variance",
+          "live_users_schedule",
+        ]),
+      ),
+    );
+
+  const map = new Map(rows.map((r) => [r.slug, r.value]));
+  const rawCount = Number(map.get("live_online_players_count") ?? 1000);
+  const rawVariance = Number(map.get("live_online_players_variance") ?? 50);
+  const rawSchedule = map.get("live_users_schedule");
+
+  return {
+    baseCount: Number.isFinite(rawCount) && rawCount > 0 ? rawCount : 1000,
+    variance:
+      Number.isFinite(rawVariance) && rawVariance > 0 ? rawVariance : 50,
+    schedule: rawSchedule
+      ? normalizeLiveUsersSchedule(rawSchedule)
+      : createEmptyLiveUsersSchedule(),
+  };
+}
+
+export async function getLiveUsersPrediction(
+  nowMs = Date.now(),
+): Promise<LiveUsersPrediction> {
+  const cfg = await getLiveUsersConfig();
+  return buildLiveUsersPrediction({
+    schedule: cfg.schedule,
+    fallbackCount: cfg.baseCount,
+    fallbackVariance: cfg.variance,
+    nowMs,
+  });
 }

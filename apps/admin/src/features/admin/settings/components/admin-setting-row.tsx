@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import {
   IconAdjustments,
   IconBookmark,
@@ -131,6 +132,14 @@ export function AdminSettingRow({
             }
             className="h-8 max-w-[160px] bg-card font-mono text-xs"
           />
+        ) : item.slug === "live_users_schedule" ? (
+          <Link
+            href="/settings/live_users"
+            className="inline-flex h-7 items-center gap-1.5 rounded-md border border-primary/30 px-2.5 text-xs font-medium text-primary hover:bg-primary/10"
+          >
+            <IconAdjustments className="size-3.5" />
+            <span>Open Schedule</span>
+          </Link>
         ) : item.valueType === "json" ? (
           <div className="flex items-center gap-2">
             <Button

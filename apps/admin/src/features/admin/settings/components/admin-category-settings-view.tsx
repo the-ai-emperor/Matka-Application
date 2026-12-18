@@ -12,6 +12,7 @@ import { Skeleton } from "@repo/ui/components/ui/skeleton";
 import { cn } from "@repo/ui/lib/utils";
 import { useSettingsManager } from "../hooks/use-settings-manager";
 import { AdminSettingRow } from "./admin-setting-row";
+import { LiveUsersScheduleCard } from "./live-users-schedule-card";
 import { SETTINGS_CATEGORY_MAP } from "./settings-categories";
 
 export interface AdminCategorySettingsViewProps {
@@ -38,8 +39,25 @@ export function AdminCategorySettingsView({
 
   const meta = SETTINGS_CATEGORY_MAP[category];
   const categoryItems = React.useMemo(
-    () => settings.filter((item) => item.category === category),
+    () =>
+      settings.filter(
+        (item) =>
+          item.category === category && item.slug !== "live_users_schedule",
+      ),
     [category, settings],
+  );
+
+  const scheduleSetting = React.useMemo(
+    () => settings.find((item) => item.slug === "live_users_schedule"),
+    [settings],
+  );
+  const defaultCountSetting = React.useMemo(
+    () => settings.find((item) => item.slug === "live_online_players_count"),
+    [settings],
+  );
+  const defaultVarianceSetting = React.useMemo(
+    () => settings.find((item) => item.slug === "live_online_players_variance"),
+    [settings],
   );
 
   if (isInitialLoading && settings.length === 0) {
@@ -117,6 +135,29 @@ export function AdminCategorySettingsView({
           </div>
         )}
       </div>
+
+      {category === "live_users" ? (
+        <LiveUsersScheduleCard
+          key={scheduleSetting?.rawValue ?? "default-live-users-schedule"}
+          rawScheduleValue={scheduleSetting?.value}
+          defaultCount={
+            typeof defaultCountSetting?.value === "number" &&
+            defaultCountSetting.value > 0
+              ? defaultCountSetting.value
+              : 1000
+          }
+          defaultVariance={
+            typeof defaultVarianceSetting?.value === "number" &&
+            defaultVarianceSetting.value > 0
+              ? defaultVarianceSetting.value
+              : 50
+          }
+          isSaving={savingSlug === "live_users_schedule"}
+          onSaveSchedule={async (value) => {
+            await handleSave("live_users_schedule", value);
+          }}
+        />
+      ) : null}
     </div>
   );
 }

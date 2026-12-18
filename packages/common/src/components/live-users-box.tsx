@@ -1,21 +1,31 @@
 "use client";
 
 import { IconUsers } from "@tabler/icons-react";
+import type { LiveUsersPrediction } from "@repo/settings/live-users";
 import { cn } from "@repo/ui/lib/utils";
 import { useLiveUsersCount } from "../hooks/use-live-users";
 
 export interface LiveUsersBoxProps {
   baseCount?: number;
   variance?: number;
+  prediction?: LiveUsersPrediction | null;
+  predictionRefreshUrl?: string;
   className?: string;
 }
 
 export function LiveUsersBox({
   baseCount = 1000,
   variance = 50,
+  prediction = null,
+  predictionRefreshUrl = "/api/v1/live-users",
   className,
 }: LiveUsersBoxProps) {
-  const { formatted } = useLiveUsersCount(baseCount, variance);
+  const { formatted } = useLiveUsersCount(
+    baseCount,
+    variance,
+    prediction,
+    predictionRefreshUrl,
+  );
 
   return (
     <div

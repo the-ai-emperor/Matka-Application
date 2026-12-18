@@ -7,6 +7,7 @@ import { LiveUsersBox } from "@repo/common/components/live-users-box";
 import { LiveWinningsTicker } from "@repo/common/components/live-winnings-ticker";
 import { MarketCard } from "@repo/common/components/market-card";
 import type { UserMarketsData } from "@repo/markets/types";
+import type { LiveUsersPrediction } from "@repo/settings/live-users";
 import type { UserFundsSettings } from "@repo/transactions/types";
 import { Card, CardContent } from "@repo/ui/components/ui/card";
 import { HomeQuickActions } from "./home-quick-actions";
@@ -22,6 +23,7 @@ export interface HomeMarketsFeedProps {
   maintenanceMode: boolean;
   livePlayersCount: number;
   livePlayersVariance: number;
+  liveUsersPrediction?: LiveUsersPrediction | null;
   fundsSettings: UserFundsSettings;
   lowBalanceThreshold: number;
   referralCode?: string | null;
@@ -33,6 +35,7 @@ export function HomeMarketsFeed({
   maintenanceMode,
   livePlayersCount,
   livePlayersVariance,
+  liveUsersPrediction = null,
   fundsSettings,
   lowBalanceThreshold,
   referralCode,
@@ -75,6 +78,7 @@ export function HomeMarketsFeed({
       <LiveUsersBox
         baseCount={livePlayersCount}
         variance={livePlayersVariance}
+        prediction={liveUsersPrediction}
       />
 
       {sortedMarkets.length === 0 ? (

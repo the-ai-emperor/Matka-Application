@@ -1,6 +1,10 @@
 import "server-only";
+import type { LiveUsersPrediction } from "@repo/settings/live-users";
 import { DEFAULT_ANNOUNCEMENT_BANNER } from "@repo/settings/registry";
-import { getPublicSettings } from "@repo/settings/server";
+import {
+  getLiveUsersPrediction,
+  getPublicSettings,
+} from "@repo/settings/server";
 import type { AnnouncementBannerData } from "@repo/settings/types";
 
 export interface AppBettingSettings {
@@ -10,6 +14,7 @@ export interface AppBettingSettings {
   lowBalanceThresholdRupees: number;
   liveOnlinePlayersCount: number;
   liveOnlinePlayersVariance: number;
+  liveUsersPrediction: LiveUsersPrediction;
   announcementBanner: AnnouncementBannerData;
 }
 
@@ -33,7 +38,10 @@ function parseAnnouncementBanner(raw: unknown): AnnouncementBannerData {
 export async function getAppBettingSettings(
   authId?: string,
 ): Promise<AppBettingSettings> {
-  const settings = await getPublicSettings(authId);
+  const [settings, liveUsersPrediction] = await Promise.all([
+    getPublicSettings(authId),
+    getLiveUsersPrediction(),
+  ]);
   const bySlug = new Map(settings.map((item) => [item.slug, item.value]));
 
   const maintenanceVal = bySlug.get("maintenance_mode");
@@ -64,6 +72,7 @@ export async function getAppBettingSettings(
       typeof liveVarianceVal === "number" && liveVarianceVal > 0
         ? liveVarianceVal
         : 50,
+    liveUsersPrediction,
     announcementBanner: parseAnnouncementBanner(bannerVal),
   };
 }

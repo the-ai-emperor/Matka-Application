@@ -26,6 +26,7 @@ import type {
   UserMarketsData,
 } from "@repo/markets/types";
 import type { UserReferralsPageData } from "@repo/referrals/types";
+import type { LiveUsersPrediction } from "@repo/settings/live-users";
 
 function readStoredToken(): string | null {
   const storeToken = useAuthStore.getState().token;
@@ -243,6 +244,7 @@ export function resetMobilePinWithOtpApi(input: {
 export interface MobilePublicSettingsResponse {
   settings: Record<string, string | number | boolean | Record<string, unknown>>;
   support: SupportConfig;
+  liveUsersPrediction?: LiveUsersPrediction | null;
   fetchedAt: number;
 }
 

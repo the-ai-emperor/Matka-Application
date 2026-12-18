@@ -2,6 +2,8 @@ import "server-only";
 
 export {
   getAuthWhatsAppSupportUrl,
+  getLiveUsersConfig,
+  getLiveUsersPrediction,
   getPublicSettings,
   getSupportSettings,
   listSettingsForAdmin,

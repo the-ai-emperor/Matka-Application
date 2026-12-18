@@ -30,6 +30,7 @@ export default async function HomePage() {
       maintenanceMode={settings.maintenanceMode}
       livePlayersCount={settings.liveOnlinePlayersCount}
       livePlayersVariance={settings.liveOnlinePlayersVariance}
+      liveUsersPrediction={settings.liveUsersPrediction}
       fundsSettings={fundsSettings}
       lowBalanceThreshold={settings.lowBalanceThresholdRupees}
       referralCode={referralSummary?.code ?? null}

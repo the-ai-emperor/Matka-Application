@@ -26,7 +26,7 @@ function SettingsPageSkeleton() {
       </div>
 
       <div className="flex flex-wrap gap-2.5">
-        {Array.from({ length: 4 }).map((_, i) => (
+        {Array.from({ length: 5 }).map((_, i) => (
           <Skeleton
             key={i}
             className="h-12 w-44 rounded-xl"

@@ -4,6 +4,7 @@ import {
   IconDice5,
   IconHeadset,
   IconSettings,
+  IconUsers,
 } from "@tabler/icons-react";
 import type { SettingCategory } from "@repo/settings/types";
 
@@ -33,10 +34,18 @@ export const SETTINGS_CATEGORIES: readonly SettingsCategoryMeta[] = [
     iconContainerClass: "border-amber-500/30 bg-amber-500/10 text-amber-500",
   },
   {
+    key: "live_users",
+    title: "Live Users",
+    description:
+      "Default online player counts, fluctuation range, and day-wise 30-minute interval schedules.",
+    icon: <IconUsers className="size-5 text-cyan-500" />,
+    iconContainerClass: "border-cyan-500/30 bg-cyan-500/10 text-cyan-500",
+  },
+  {
     key: "general",
     title: "General & App Control",
     description:
-      "Analytics data scope, maintenance mode, announcement banner, and player counters.",
+      "Analytics data scope, maintenance mode, and global announcement banner.",
     icon: <IconSettings className="size-5 text-blue-500" />,
     iconContainerClass: "border-blue-500/30 bg-blue-500/10 text-blue-500",
   },
@@ -56,6 +65,7 @@ export const SETTINGS_CATEGORY_MAP: Record<
 > = {
   finance: SETTINGS_CATEGORIES[0]!,
   betting: SETTINGS_CATEGORIES[1]!,
-  general: SETTINGS_CATEGORIES[2]!,
-  support: SETTINGS_CATEGORIES[3]!,
+  live_users: SETTINGS_CATEGORIES[2]!,
+  general: SETTINGS_CATEGORIES[3]!,
+  support: SETTINGS_CATEGORIES[4]!,
 };
