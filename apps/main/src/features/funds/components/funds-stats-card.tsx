@@ -62,21 +62,6 @@ export function FundsStatsCard({
             </div>
           </div>
         </div>
-
-        <div className="flex items-center justify-between border-t border-border/40 pt-2 text-xs">
-          <span className="font-medium text-muted-foreground">
-            Wallet Status:
-          </span>
-          <span
-            className={
-              isWalletFrozen
-                ? "font-mono font-bold text-rose-500"
-                : "font-mono font-bold text-emerald-500 dark:text-emerald-400"
-            }
-          >
-            {isWalletFrozen ? "Frozen" : "Active"}
-          </span>
-        </div>
       </CardContent>
     </Card>
   );

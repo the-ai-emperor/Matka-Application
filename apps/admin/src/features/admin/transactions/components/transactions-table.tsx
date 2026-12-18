@@ -405,7 +405,6 @@ export function TransactionsTable({
         table={table}
         isLoading={isLoading}
         emptyTitle="No transactions found"
-        emptyDescription="Try clearing active filters or date range."
       />
     </div>
   );

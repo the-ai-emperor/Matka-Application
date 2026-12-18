@@ -98,7 +98,6 @@ export function AdminBonusesTable({
       table={table}
       isLoading={isLoading}
       emptyTitle="No Bonus Campaigns Found"
-      emptyDescription="Click Create Bonus to configure your first campaign."
       topPagination={topPagination}
       tableControls={<TableViewOptions table={table} />}
     />

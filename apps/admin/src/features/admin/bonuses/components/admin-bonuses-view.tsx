@@ -234,7 +234,6 @@ export function AdminBonusesView({
               <Input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search bonus campaigns..."
                 className="h-9 bg-card pr-8 pl-9 text-xs sm:text-sm"
               />
               {search && (

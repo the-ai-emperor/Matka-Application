@@ -125,7 +125,6 @@ export function ResultsListView({
           <Input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search markets..."
             className="h-9 bg-card pr-8 pl-9 text-xs sm:text-sm"
           />
           {search && (

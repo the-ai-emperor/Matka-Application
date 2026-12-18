@@ -1,17 +1,12 @@
-import { AdminPageShell } from "@/features/admin/components/admin-page-shell";
+import type { Metadata } from "next";
+import { siteConfig } from "@repo/config";
+import { AdminDashboardView } from "@/features/admin/dashboard/components/admin-dashboard-view";
+
+export const metadata: Metadata = {
+  title: `Dashboard Overview - ${siteConfig.name} Admin`,
+  description: `Administrative overview for ${siteConfig.name}.`,
+};
 
 export default function AdminDashboardPage() {
-  return (
-    <AdminPageShell
-      title="Dashboard Overview"
-      description="Admin overview and quick section links."
-      links={[
-        { label: "Users", href: "/users" },
-        { label: "Transactions", href: "/transactions" },
-        { label: "Payments", href: "/payments" },
-        { label: "Declare Result", href: "/declare-result" },
-        { label: "Settings", href: "/settings" },
-      ]}
-    />
-  );
+  return <AdminDashboardView />;
 }

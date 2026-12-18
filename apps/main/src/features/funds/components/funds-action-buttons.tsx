@@ -53,22 +53,6 @@ export function FundsActionButtons({
           <span>Withdraw</span>
         </Button>
       </div>
-
-      {isWalletFrozen ? (
-        <p className="px-2 py-0.5 text-center text-[11px] font-medium text-destructive">
-          Your wallet is frozen. No transactions can happen from this wallet.
-        </p>
-      ) : isAccountLocked ? (
-        <p className="px-2 py-0.5 text-center text-[11px] font-medium text-destructive">
-          Your account is deactivated. Wallet withdrawal and deposit activities
-          are locked.
-        </p>
-      ) : isLocked ? (
-        <p className="px-2 py-0.5 text-center text-[11px] font-medium text-muted-foreground">
-          Certain fund actions are temporarily restricted during scheduled
-          maintenance.
-        </p>
-      ) : null}
     </div>
   );
 }
