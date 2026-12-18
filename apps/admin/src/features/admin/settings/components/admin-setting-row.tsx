@@ -3,6 +3,8 @@
 import * as React from "react";
 import {
   IconAdjustments,
+  IconBookmark,
+  IconBookmarkFilled,
   IconDeviceFloppy,
   IconInfoCircle,
   IconLoader2,
@@ -39,16 +41,20 @@ export interface AdminSettingRowProps {
   item: ResolvedSettingItem;
   onSave: (slug: string, value: SettingParsedValue) => Promise<void>;
   onReset: (slug: string) => Promise<void>;
+  onToggleBookmark?: (slug: string, isBookmarked: boolean) => Promise<void>;
   isSaving: boolean;
   isResetting: boolean;
+  isBookmarking?: boolean;
 }
 
 export function AdminSettingRow({
   item,
   onSave,
   onReset,
+  onToggleBookmark,
   isSaving,
   isResetting,
+  isBookmarking = false,
 }: AdminSettingRowProps) {
   const [draft, setDraft] = React.useState<SettingParsedValue | null>(null);
   const [isBannerModalOpen, setIsBannerModalOpen] = React.useState(false);
@@ -182,6 +188,35 @@ export function AdminSettingRow({
 
       {/* 3. Actions */}
       <div className="flex shrink-0 items-center gap-1.5 md:justify-end">
+        {onToggleBookmark ? (
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-xs"
+            disabled={isBookmarking}
+            onClick={() => void onToggleBookmark(item.slug, !item.isBookmarked)}
+            title={item.isBookmarked ? "Remove bookmark" : "Bookmark setting"}
+            aria-label={
+              item.isBookmarked ? "Remove bookmark" : "Bookmark setting"
+            }
+            aria-pressed={item.isBookmarked}
+            className={cn(
+              "size-7 cursor-pointer transition-colors",
+              item.isBookmarked
+                ? "text-amber-500 hover:bg-amber-500/10 hover:text-amber-400"
+                : "text-muted-foreground hover:text-foreground",
+            )}
+          >
+            {isBookmarking ? (
+              <IconLoader2 className="size-3.5 animate-spin" />
+            ) : item.isBookmarked ? (
+              <IconBookmarkFilled className="size-3.5" />
+            ) : (
+              <IconBookmark className="size-3.5" />
+            )}
+          </Button>
+        ) : null}
+
         <Button
           type="button"
           variant="outline"

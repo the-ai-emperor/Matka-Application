@@ -26,6 +26,8 @@ export const appSettingsTable = t.pgTable(
 
     is_public: t.boolean().default(true).notNull(),
 
+    is_bookmarked: t.boolean().default(false).notNull(),
+
     auth_id: t.uuid().references(() => authTable.id, { onDelete: "cascade" }),
 
     ...timestamps(),
@@ -34,6 +36,7 @@ export const appSettingsTable = t.pgTable(
     t.index("app_settings_auth_id_idx").on(table.auth_id),
     t.index("app_settings_category_idx").on(table.category),
     t.index("app_settings_is_public_idx").on(table.is_public),
+    t.index("app_settings_is_bookmarked_idx").on(table.is_bookmarked),
     t.index("app_settings_created_at_idx").on(table.created_at.desc()),
     t
       .uniqueIndex("app_settings_global_slug_uq")

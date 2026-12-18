@@ -25,3 +25,11 @@ export const resetSettingSchema = z
     authId: z.string().uuid().nullable().optional(),
   })
   .strict();
+
+export const toggleSettingBookmarkSchema = z
+  .object({
+    slug: z.string().trim().min(1, "setting_slug_required"),
+    isBookmarked: z.boolean(),
+    authId: z.string().uuid().nullable().optional(),
+  })
+  .strict();

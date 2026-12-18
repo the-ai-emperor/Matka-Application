@@ -1,6 +1,5 @@
 "use client";
 
-import * as React from "react";
 import type { ResolvedSettingItem } from "@repo/settings/types";
 import { Button } from "@repo/ui/components/ui/button";
 import {

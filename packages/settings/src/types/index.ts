@@ -29,6 +29,7 @@ export interface ResolvedSettingItem {
   valueType: SettingValueType;
   category: SettingCategory;
   isPublic: boolean;
+  isBookmarked: boolean;
   isOverridden: boolean;
   recordId?: string;
   authId?: string | null;
@@ -43,6 +44,12 @@ export interface UpsertSettingInput {
 
 export interface ResetSettingInput {
   slug: string;
+  authId?: string | null;
+}
+
+export interface ToggleSettingBookmarkInput {
+  slug: string;
+  isBookmarked: boolean;
   authId?: string | null;
 }
 

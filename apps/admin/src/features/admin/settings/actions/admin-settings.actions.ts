@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import {
   listSettingsSchema,
   resetSettingSchema,
+  toggleSettingBookmarkSchema,
   upsertSettingSchema,
 } from "@repo/settings/schemas";
 import * as settingsService from "@repo/settings/server";
@@ -38,4 +39,16 @@ export const resetSettingAction = adminAction
     );
     revalidatePath("/", "layout");
     return reset;
+  });
+
+export const toggleSettingBookmarkAction = adminAction
+  .metadata({ name: "admin.settings.toggle_bookmark" })
+  .inputSchema(toggleSettingBookmarkSchema)
+  .action(async ({ ctx, parsedInput }) => {
+    const updated = await settingsService.toggleSettingBookmarkByAdmin(
+      ctx.user,
+      parsedInput,
+    );
+    revalidatePath("/settings", "layout");
+    return updated;
   });

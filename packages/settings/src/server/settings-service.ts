@@ -15,6 +15,7 @@ import {
 import {
   listSettingsSchema,
   resetSettingSchema,
+  toggleSettingBookmarkSchema,
   upsertSettingSchema,
 } from "../schemas";
 import type {
@@ -22,6 +23,7 @@ import type {
   ResetSettingInput,
   ResolvedSettingItem,
   SettingParsedValue,
+  ToggleSettingBookmarkInput,
   UpsertSettingInput,
 } from "../types";
 
@@ -70,6 +72,7 @@ function toDefaultSettingItem(
     valueType: def.valueType,
     category: def.category,
     isPublic: def.isPublic,
+    isBookmarked: false,
     isOverridden: false,
   };
 }
@@ -93,7 +96,8 @@ function toResolvedSettingItem(
     valueType: def.valueType,
     category: def.category,
     isPublic: def.isPublic,
-    isOverridden: true,
+    isBookmarked: dbRow.is_bookmarked,
+    isOverridden: rawValue !== String(def.defaultValue),
     recordId: dbRow.id,
     authId: dbRow.auth_id,
     updatedAt: dbRow.updated_at.toISOString(),
@@ -128,6 +132,7 @@ function resolveRows(
       valueType: row.value_type as ResolvedSettingItem["valueType"],
       category: row.category as ResolvedSettingItem["category"],
       isPublic: row.is_public,
+      isBookmarked: row.is_bookmarked,
       isOverridden: true,
       recordId: row.id,
       authId: row.auth_id,
@@ -297,6 +302,7 @@ export async function upsertSettingByAdmin(
     valueType,
     category,
     isPublic,
+    isBookmarked: saved?.is_bookmarked ?? false,
     isOverridden: true,
     recordId: saved?.id,
     authId: saved?.auth_id ?? targetAuthId,
@@ -312,18 +318,34 @@ export async function resetSettingByAdmin(
   const parsed = resetSettingSchema.parse(input);
   const targetAuthId = parsed.authId ?? null;
 
+  const def = getPreconfiguredSetting(parsed.slug);
+  const scopeCond = targetAuthId
+    ? eq(appSettingsTable.auth_id, targetAuthId)
+    : isNull(appSettingsTable.auth_id);
+
+  const [existing] = await db
+    .select()
+    .from(appSettingsTable)
+    .where(and(eq(appSettingsTable.setting_slug, parsed.slug), scopeCond))
+    .limit(1);
+
+  if (existing && existing.is_bookmarked && def) {
+    const [updated] = await db
+      .update(appSettingsTable)
+      .set({
+        value: String(def.defaultValue),
+        updated_at: new Date(),
+      })
+      .where(eq(appSettingsTable.id, existing.id))
+      .returning();
+
+    return toResolvedSettingItem(def, updated);
+  }
+
   await db
     .delete(appSettingsTable)
-    .where(
-      and(
-        eq(appSettingsTable.setting_slug, parsed.slug),
-        targetAuthId
-          ? eq(appSettingsTable.auth_id, targetAuthId)
-          : isNull(appSettingsTable.auth_id),
-      ),
-    );
+    .where(and(eq(appSettingsTable.setting_slug, parsed.slug), scopeCond));
 
-  const def = getPreconfiguredSetting(parsed.slug);
   if (def) {
     return toDefaultSettingItem(def);
   }
@@ -337,6 +359,73 @@ export async function resetSettingByAdmin(
     valueType: "string",
     category: "general",
     isPublic: true,
+    isBookmarked: false,
     isOverridden: false,
+  };
+}
+
+export async function toggleSettingBookmarkByAdmin(
+  caller: AdminActor,
+  input: ToggleSettingBookmarkInput,
+): Promise<ResolvedSettingItem> {
+  assertAdmin(caller);
+  const parsed = toggleSettingBookmarkSchema.parse(input);
+  const targetAuthId = parsed.authId ?? null;
+
+  const def = getPreconfiguredSetting(parsed.slug);
+  const label = def?.label ?? parsed.slug;
+  const description = def?.description ?? "";
+  const valueType = def?.valueType ?? "string";
+  const category = def?.category ?? "general";
+  const isPublic = def?.isPublic ?? true;
+  const defaultRaw = def ? String(def.defaultValue) : "";
+
+  const [saved] = await db
+    .insert(appSettingsTable)
+    .values({
+      setting_slug: parsed.slug,
+      label,
+      description,
+      value: defaultRaw,
+      value_type: valueType,
+      category,
+      is_public: isPublic,
+      is_bookmarked: parsed.isBookmarked,
+      auth_id: targetAuthId,
+    })
+    .onConflictDoUpdate({
+      target: targetAuthId
+        ? [appSettingsTable.setting_slug, appSettingsTable.auth_id]
+        : appSettingsTable.setting_slug,
+      targetWhere: targetAuthId
+        ? isNotNull(appSettingsTable.auth_id)
+        : isNull(appSettingsTable.auth_id),
+      set: {
+        is_bookmarked: parsed.isBookmarked,
+        updated_at: new Date(),
+      },
+    })
+    .returning();
+
+  if (def) {
+    return toResolvedSettingItem(def, saved);
+  }
+
+  const rawValue = saved?.value ?? defaultRaw;
+  return {
+    slug: parsed.slug,
+    label: saved?.label || label,
+    description: saved?.description || description,
+    value: parseSettingValue(rawValue, valueType, rawValue),
+    rawValue,
+    valueType:
+      (saved?.value_type as ResolvedSettingItem["valueType"]) ?? valueType,
+    category: (saved?.category as ResolvedSettingItem["category"]) ?? category,
+    isPublic: saved?.is_public ?? isPublic,
+    isBookmarked: saved?.is_bookmarked ?? parsed.isBookmarked,
+    isOverridden: true,
+    recordId: saved?.id,
+    authId: saved?.auth_id ?? targetAuthId,
+    updatedAt: saved?.updated_at.toISOString(),
   };
 }

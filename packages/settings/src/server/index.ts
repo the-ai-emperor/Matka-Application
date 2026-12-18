@@ -7,4 +7,5 @@ export {
   listSettingsForAdmin,
   upsertSettingByAdmin,
   resetSettingByAdmin,
+  toggleSettingBookmarkByAdmin,
 } from "./settings-service";
