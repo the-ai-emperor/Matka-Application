@@ -33,6 +33,7 @@ import { marketsTable } from "@repo/database/schema/markets/markets/markets.tabl
 import { referralsTable } from "@repo/database/schema/referrals/referrals/referrals.table";
 import { transactionsTable } from "@repo/database/schema/transactions/transactions/transactions.table";
 import {
+  buildAdminUserScopeCondition,
   db,
   getAdminUserDataScope,
   mapDbError,
@@ -180,8 +181,9 @@ export async function listBonusClaimsForAdmin(
     conditions.push(eq(bonusClaimsTable.bonus_id, parsed.bonusId));
   }
   const scope = await getAdminUserDataScope();
-  if (scope !== "both") {
-    conditions.push(eq(authTable.user_type, scope));
+  const scopeCond = buildAdminUserScopeCondition(authTable.user_type, scope);
+  if (scopeCond) {
+    conditions.push(scopeCond);
   }
 
   const rows = await db
@@ -382,8 +384,9 @@ export async function getAdminBonusStats(
   if (fromDate)
     claimConditions.push(gte(bonusClaimsTable.created_at, fromDate));
   if (toDate) claimConditions.push(lte(bonusClaimsTable.created_at, toDate));
-  if (scope !== "both") {
-    claimConditions.push(eq(authTable.user_type, scope));
+  const scopeCond = buildAdminUserScopeCondition(authTable.user_type, scope);
+  if (scopeCond) {
+    claimConditions.push(scopeCond);
   }
   const claimWhere =
     claimConditions.length > 0 ? and(...claimConditions) : undefined;

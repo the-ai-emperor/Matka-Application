@@ -80,16 +80,15 @@ export function GameSuccessDialog({
           </div>
 
           <div className="grid grid-cols-2 gap-2 pt-2">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => onOpenChange(false)}
-              className="gap-1.5 border border-border text-xs font-semibold"
+            <Link
+              href="/bids"
+              className={cn(
+                buttonVariants({ variant: "outline", size: "sm" }),
+                "gap-1.5 border border-border text-xs font-semibold",
+              )}
             >
-              <IconPlus className="size-3.5" />
-              <span>Play More</span>
-            </Button>
+              <span>View Bid History</span>
+            </Link>
 
             <Link
               href={`/market/${marketId}`}
@@ -102,15 +101,16 @@ export function GameSuccessDialog({
             </Link>
           </div>
 
-          <Link
-            href="/bids"
-            className={cn(
-              buttonVariants({ variant: "default", size: "sm" }),
-              "w-full gap-1.5 text-xs font-semibold",
-            )}
+          <Button
+            type="button"
+            variant="default"
+            size="sm"
+            onClick={() => onOpenChange(false)}
+            className="w-full gap-1.5 text-xs font-semibold"
           >
-            <span>View Bid History</span>
-          </Link>
+            <IconPlus className="size-3.5" />
+            <span>Play More</span>
+          </Button>
         </div>
       </DialogContent>
     </Dialog>

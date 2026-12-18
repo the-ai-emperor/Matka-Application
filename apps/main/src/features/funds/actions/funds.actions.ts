@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import {
   createPayoutMethodSchema,
   initiateAutomaticDepositSchema,
@@ -46,6 +47,7 @@ export const requestManualDepositAction = authedAction
       transactionsService.requestManualDeposit(ctx.user, parsedInput),
       transactionsService.getUserWalletAccount(ctx.user.id),
     ]);
+    revalidatePath("/funds");
     return {
       transaction,
       walletBalance: walletAccount.walletBalance,
@@ -62,6 +64,7 @@ export const initiateAutomaticDepositAction = authedAction
       transactionsService.initiateAutomaticDeposit(ctx.user, parsedInput),
       transactionsService.getUserWalletAccount(ctx.user.id),
     ]);
+    revalidatePath("/funds");
     return {
       transaction,
       walletBalance: walletAccount.walletBalance,
@@ -78,6 +81,7 @@ export const requestManualWithdrawalAction = authedAction
       transactionsService.requestManualWithdrawal(ctx.user, parsedInput),
       transactionsService.getUserWalletAccount(ctx.user.id),
     ]);
+    revalidatePath("/funds");
     return {
       transaction,
       walletBalance: walletAccount.walletBalance,

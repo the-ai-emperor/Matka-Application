@@ -14,6 +14,7 @@ import {
 } from "@repo/database/schema/markets/markets/markets.table";
 import { transactionsTable } from "@repo/database/schema/transactions/transactions/transactions.table";
 import {
+  buildAdminUserScopeSql,
   db,
   getAdminUserDataScope,
   withTransaction,
@@ -233,8 +234,7 @@ export async function getResultsListDateSummary(
   assertAdmin(caller);
   const parsed = resultByDateSchema.parse({ resultDate });
   const scope = await getAdminUserDataScope();
-  const scopeFilterSql =
-    scope === "both" ? sql`` : sql`AND a.user_type = ${scope}`;
+  const scopeFilterSql = buildAdminUserScopeSql(scope, "a");
 
   const [resultRows, aggResult] = await Promise.all([
     db
@@ -366,8 +366,7 @@ export async function previewMarketResult(
   const page = parsed.page ?? 1;
   const offset = (Math.max(1, page) - 1) * limit;
   const scope = await getAdminUserDataScope();
-  const scopeFilterSql =
-    scope === "both" ? sql`` : sql`AND a.user_type = ${scope}`;
+  const scopeFilterSql = buildAdminUserScopeSql(scope, "a");
 
   const queryResult = await db.execute<{
     payload: {
@@ -531,8 +530,7 @@ export async function getResultDetailsForAdmin(
   const page = parsed.page ?? 1;
   const offset = (Math.max(1, page) - 1) * limit;
   const scope = await getAdminUserDataScope();
-  const scopeFilterSql =
-    scope === "both" ? sql`` : sql`AND a.user_type = ${scope}`;
+  const scopeFilterSql = buildAdminUserScopeSql(scope, "a");
 
   const queryResult = await db.execute<{
     payload: {

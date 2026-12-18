@@ -12,6 +12,7 @@ import {
 } from "drizzle-orm";
 import { Err } from "@repo/core/errors";
 import {
+  buildAdminUserScopeCondition,
   db,
   getAdminUserDataScope,
   mapDbError,
@@ -115,8 +116,10 @@ export async function listUsersForAdmin(
   startOfToday.setHours(0, 0, 0, 0);
 
   const scope = await getAdminUserDataScope();
-  const statsScopeWhere =
-    scope !== "both" ? eq(authTable.user_type, scope) : undefined;
+  const statsScopeWhere = buildAdminUserScopeCondition(
+    authTable.user_type,
+    scope,
+  );
 
   const [rows, totalRows, statsRows] = await Promise.all([
     db

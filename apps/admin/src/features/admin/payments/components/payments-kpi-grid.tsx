@@ -82,28 +82,24 @@ export function PaymentsKpiGrid({ stats, isLoading }: PaymentsKpiGridProps) {
   const cards: KpiItem[] = [
     {
       title: "Volume",
-      subtitle: `Total: ${formatRupees(s.totalVolumeRupees)}`,
       value: formatRupees(s.capturedVolumeRupees),
       icon: IconCurrencyRupee,
       color: "sky",
     },
     {
       title: "Captured",
-      subtitle: `Of ${formatRupeesNumber(s.totalCount)} orders`,
       value: formatRupeesNumber(s.capturedCount),
       icon: IconCircleCheck,
       color: "emerald",
     },
     {
       title: "Success Rate",
-      subtitle: `Pending: ${formatRupeesNumber(s.pendingCount)}`,
       value: `${s.successRate}%`,
       icon: IconPercentage,
       color: "violet",
     },
     {
       title: "Failed / Expired",
-      subtitle: `Failed: ${s.failedCount} | Expired: ${s.expiredCount}`,
       value: formatRupeesNumber(s.failedCount + s.expiredCount),
       icon: IconAlertTriangle,
       color: "rose",
@@ -119,7 +115,7 @@ export function PaymentsKpiGrid({ stats, isLoading }: PaymentsKpiGridProps) {
           <div
             key={card.title}
             className={cn(
-              "flex min-h-[76px] flex-col justify-between rounded-xl border p-2.5 shadow-xs transition-colors sm:p-3",
+              "flex min-h-[72px] flex-col justify-between rounded-xl border p-2.5 shadow-xs transition-colors sm:p-3",
               theme.cardBg,
               theme.border,
             )}
@@ -128,7 +124,7 @@ export function PaymentsKpiGrid({ stats, isLoading }: PaymentsKpiGridProps) {
               {card.title}
             </span>
 
-            <div className="mt-1.5 flex items-end justify-between gap-2">
+            <div className="mt-1.5 flex items-center justify-between gap-2">
               <div
                 className={cn(
                   "shrink-0 rounded-lg border p-1 sm:p-1.5",
@@ -137,23 +133,16 @@ export function PaymentsKpiGrid({ stats, isLoading }: PaymentsKpiGridProps) {
               >
                 <Icon className={cn("size-3.5 sm:size-4", theme.iconColor)} />
               </div>
-              <div className="min-w-0 text-right">
-                <div
-                  className={cn(
-                    "font-mono text-base font-bold tracking-tight sm:text-lg",
-                    theme.valueColor,
-                  )}
-                >
-                  {isLoading ? (
-                    <span className="animate-pulse opacity-40">...</span>
-                  ) : (
-                    card.value
-                  )}
-                </div>
-                {card.subtitle && (
-                  <p className="truncate text-[10px] text-muted-foreground">
-                    {card.subtitle}
-                  </p>
+              <div
+                className={cn(
+                  "text-right font-mono text-base font-bold tracking-tight sm:text-lg",
+                  theme.valueColor,
+                )}
+              >
+                {isLoading ? (
+                  <span className="animate-pulse opacity-40">...</span>
+                ) : (
+                  card.value
                 )}
               </div>
             </div>

@@ -147,65 +147,67 @@ export function PaymentsView({
 
   const hasFilters = Boolean(search.trim() || status !== "all");
 
-  const toolbar = (
-    <div className="flex flex-1 flex-wrap items-center gap-2">
-      <div className="relative min-w-[200px] flex-1 sm:max-w-xs">
-        <IconSearch className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
-        <Input
-          type="text"
-          aria-label="Search payments"
-          value={search}
-          onChange={(e) => {
-            setSearch(e.target.value);
-            setPage(1);
-          }}
-          className="h-8 bg-card pl-8 text-xs"
-        />
-        {search && (
-          <button
-            type="button"
-            aria-label="Clear search"
-            onClick={() => {
-              setSearch("");
+  const filterBar = (
+    <div className="flex flex-col items-stretch justify-between gap-2.5 sm:flex-row sm:items-center">
+      <div className="flex flex-1 items-center gap-2">
+        <div className="relative max-w-sm flex-1">
+          <IconSearch className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            type="text"
+            aria-label="Search payments"
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
               setPage(1);
             }}
-            className="absolute top-1/2 right-2 -translate-y-1/2 cursor-pointer text-muted-foreground hover:text-foreground"
-          >
-            <IconX className="size-3.5" />
-          </button>
+            className="h-8 bg-card pl-8 text-xs"
+          />
+          {search && (
+            <button
+              type="button"
+              aria-label="Clear search"
+              onClick={() => {
+                setSearch("");
+                setPage(1);
+              }}
+              className="absolute top-1/2 right-2 -translate-y-1/2 cursor-pointer text-muted-foreground hover:text-foreground"
+            >
+              <IconX className="size-3.5" />
+            </button>
+          )}
+        </div>
+
+        <Select
+          value={status}
+          onValueChange={(val) => {
+            setStatus((val as PaymentStatus | "all") ?? "all");
+            setPage(1);
+          }}
+        >
+          <SelectTrigger className="h-8 w-36 shrink-0 bg-card text-xs">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectGroup>
+              {PAYMENT_STATUS_OPTIONS.map((opt) => (
+                <SelectItem
+                  key={opt.value}
+                  value={opt.value}
+                >
+                  {opt.label}
+                </SelectItem>
+              ))}
+            </SelectGroup>
+          </SelectContent>
+        </Select>
+
+        {propRange === undefined && (
+          <DateRangePicker
+            value={activeRange}
+            onChange={handleRangeChange}
+          />
         )}
       </div>
-
-      <Select
-        value={status}
-        onValueChange={(val) => {
-          setStatus((val as PaymentStatus | "all") ?? "all");
-          setPage(1);
-        }}
-      >
-        <SelectTrigger className="h-8 w-[140px] bg-card text-xs">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectGroup>
-            {PAYMENT_STATUS_OPTIONS.map((opt) => (
-              <SelectItem
-                key={opt.value}
-                value={opt.value}
-              >
-                {opt.label}
-              </SelectItem>
-            ))}
-          </SelectGroup>
-        </SelectContent>
-      </Select>
-
-      {propRange === undefined && (
-        <DateRangePicker
-          value={activeRange}
-          onChange={handleRangeChange}
-        />
-      )}
 
       {hasFilters && (
         <Button
@@ -213,10 +215,10 @@ export function PaymentsView({
           variant="ghost"
           size="sm"
           onClick={handleReset}
-          className="h-8 cursor-pointer gap-1 px-2 text-xs text-muted-foreground"
+          className="h-8 cursor-pointer gap-1 self-end px-2 text-xs text-muted-foreground sm:self-auto"
         >
           <IconX className="size-3.5" />
-          <span>Reset</span>
+          <span>Reset Filters</span>
         </Button>
       )}
     </div>
@@ -239,7 +241,9 @@ export function PaymentsView({
   );
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
+      {filterBar}
+
       {errorMsg && (
         <div className="flex items-center gap-2 rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive">
           <IconAlertCircle className="size-4 shrink-0" />
@@ -255,7 +259,6 @@ export function PaymentsView({
         sortBy={sortBy}
         sortDirection={sortDirection}
         onSortChange={handleSortChange}
-        toolbar={toolbar}
         topPagination={pagination}
       />
     </div>

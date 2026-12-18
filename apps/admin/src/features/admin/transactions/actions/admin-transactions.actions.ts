@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import {
   adminWalletAdjustmentSchema,
   listTransactionsSchema,
@@ -42,35 +43,50 @@ export const updateTransactionStatusAction = adminAction
   .metadata({ name: "admin.transactions.update_status" })
   .inputSchema(updateTransactionStatusSchema)
   .action(async ({ ctx, parsedInput }) => {
-    return transactionsService.updateTransactionStatusByAdmin(
+    const res = await transactionsService.updateTransactionStatusByAdmin(
       ctx.user,
       parsedInput,
     );
+    revalidatePath("/");
+    revalidatePath("/transactions");
+    return res;
   });
 
 export const updateTransactionDetailsAction = adminAction
   .metadata({ name: "admin.transactions.update" })
   .inputSchema(updateTransactionDetailsSchema)
   .action(async ({ ctx, parsedInput }) => {
-    return transactionsService.updateTransactionDetailsByAdmin(
+    const res = await transactionsService.updateTransactionDetailsByAdmin(
       ctx.user,
       parsedInput,
     );
+    revalidatePath("/");
+    revalidatePath("/transactions");
+    return res;
   });
 
 export const deleteTransactionAction = adminAction
   .metadata({ name: "admin.transactions.delete" })
   .inputSchema(transactionIdSchema)
   .action(async ({ ctx, parsedInput }) => {
-    return transactionsService.deleteTransactionByAdmin(
+    const res = await transactionsService.deleteTransactionByAdmin(
       ctx.user,
       parsedInput.id,
     );
+    revalidatePath("/");
+    revalidatePath("/transactions");
+    return res;
   });
 
 export const adjustUserWalletFundsAction = adminAction
   .metadata({ name: "admin.transactions.adjust_wallet_funds" })
   .inputSchema(adminWalletAdjustmentSchema)
   .action(async ({ ctx, parsedInput }) => {
-    return transactionsService.adjustUserWalletByAdmin(ctx.user, parsedInput);
+    const res = await transactionsService.adjustUserWalletByAdmin(
+      ctx.user,
+      parsedInput,
+    );
+    revalidatePath("/");
+    revalidatePath("/transactions");
+    return res;
   });

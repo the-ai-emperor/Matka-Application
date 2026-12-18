@@ -16,7 +16,7 @@ const apkDownloadUrl =
   envs.NEXT_PUBLIC_APK_URL.trim() || `${mainSiteUrl}/downloads/app.apk`;
 
 export const siteConfig = {
-  name: "Rc",
+  name: "Royal Kalyan",
   shortName: "Royal Kalyan",
   description:
     "Official Satta Matka platform for live market results, fastest open and close panel updates, Jodi & Pana charts, and instant Android APK access.",

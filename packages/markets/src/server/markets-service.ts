@@ -29,7 +29,12 @@ import {
   marketsTable,
   type MarketRow,
 } from "@repo/database/schema/markets/markets/markets.table";
-import { db, getAdminUserDataScope, mapDbError } from "@repo/database/server";
+import {
+  buildAdminUserScopeCondition,
+  db,
+  getAdminUserDataScope,
+  mapDbError,
+} from "@repo/database/server";
 import {
   createGameRateSchema,
   createMarketHolidaySchema,
@@ -509,8 +514,9 @@ export async function getMarketDashboardSummaryForAdmin(
     gte(marketBetsTable.bet_date, dateFrom),
     lte(marketBetsTable.bet_date, dateTo),
   ];
-  if (scope !== "both") {
-    kpiConditions.push(eq(authTable.user_type, scope));
+  const scopeCond = buildAdminUserScopeCondition(authTable.user_type, scope);
+  if (scopeCond) {
+    kpiConditions.push(scopeCond);
   }
 
   const [

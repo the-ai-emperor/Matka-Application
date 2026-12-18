@@ -10,6 +10,8 @@ export {
 export { mapDbError, type DbErrorInfo, type DbErrorKind } from "./map-db-error";
 export {
   ADMIN_USER_DATA_SCOPE_SLUG,
+  buildAdminUserScopeCondition,
+  buildAdminUserScopeSql,
   getAdminUserDataScope,
   parseAdminUserDataScope,
   type AdminUserDataScope,

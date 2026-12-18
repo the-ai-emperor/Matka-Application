@@ -2,62 +2,68 @@
 
 import * as React from "react";
 import { IconCalendar, IconX } from "@tabler/icons-react";
-import { getTodayIstDateString } from "@repo/transactions/utils";
 import { Button } from "@repo/ui/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@repo/ui/components/ui/dialog";
 import { Input } from "@repo/ui/components/ui/input";
 import { cn } from "@repo/ui/lib/utils";
 
 export interface DateRange {
-  from?: string;
-  to?: string;
+  from?: string; // YYYY-MM-DD
+  to?: string; // YYYY-MM-DD
+}
+
+const IST_FORMATTER = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "Asia/Kolkata",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+
+function formatIstDate(date: Date): string {
+  return IST_FORMATTER.format(date);
+}
+
+function addDaysToIstDate(dateStr: string, deltaDays: number): string {
+  const [y, m, d] = dateStr.split("-").map(Number);
+  if (!y || !m || !d) return dateStr;
+  const utc = new Date(Date.UTC(y, m - 1, d + deltaDays));
+  const yy = utc.getUTCFullYear();
+  const mm = String(utc.getUTCMonth() + 1).padStart(2, "0");
+  const dd = String(utc.getUTCDate()).padStart(2, "0");
+  return `${yy}-${mm}-${dd}`;
+}
+
+export function getTodayDateString(): string {
+  return formatIstDate(new Date());
 }
 
 export function getTodayDateRange(): DateRange {
-  const today = getTodayIstDateString();
+  const today = getTodayDateString();
   return { from: today, to: today };
 }
 
-function getOffsetIstDate(daysOffset: number): string {
-  const now = new Date();
-  const target = new Date(now.getTime() + daysOffset * 86_400_000);
-  return getTodayIstDateString(target);
+export function getYesterdayDateRange(): DateRange {
+  const yesterday = addDaysToIstDate(getTodayDateString(), -1);
+  return { from: yesterday, to: yesterday };
 }
 
-function formatShortDate(dateStr: string): string {
-  const parsed = new Date(`${dateStr}T00:00:00+05:30`);
-  if (Number.isNaN(parsed.getTime())) return dateStr;
-  return new Intl.DateTimeFormat("en-IN", {
-    timeZone: "Asia/Kolkata",
+function formatDisplayDate(dateStr: string): string {
+  const parts = dateStr.split("-").map(Number);
+  if (parts.length !== 3 || parts.some(Number.isNaN)) return dateStr;
+  const date = new Date(Date.UTC(parts[0]!, parts[1]! - 1, parts[2]!));
+  return date.toLocaleDateString("en-IN", {
     day: "2-digit",
     month: "short",
-  }).format(parsed);
+    timeZone: "UTC",
+  });
 }
 
-export function formatDateRangeLabel(range: DateRange): string {
-  const today = getTodayIstDateString();
-  const yesterday = getOffsetIstDate(-1);
-
-  if (!range.from && !range.to) return "All Time";
-  if (range.from === today && range.to === today) return "Today";
-  if (range.from === yesterday && range.to === yesterday) return "Yesterday";
-  if (range.from && range.to) {
-    if (range.from === range.to) return formatShortDate(range.from);
-    return `${formatShortDate(range.from)} - ${formatShortDate(range.to)}`;
-  }
-  if (range.from) return `From ${formatShortDate(range.from)}`;
-  return `Until ${formatShortDate(range.to ?? "")}`;
+function isSameRange(a: DateRange, b: DateRange): boolean {
+  return (a.from ?? "") === (b.from ?? "") && (a.to ?? "") === (b.to ?? "");
 }
 
 export interface DateRangePickerProps {
   value: DateRange;
-  onChange: (next: DateRange) => void;
+  onChange: (range: DateRange) => void;
   className?: string;
 }
 
@@ -66,172 +72,239 @@ export function DateRangePicker({
   onChange,
   className,
 }: DateRangePickerProps) {
+  const popoverId = React.useId();
+  const containerRef = React.useRef<HTMLDivElement>(null);
+  const triggerRef = React.useRef<HTMLButtonElement>(null);
+
   const [isOpen, setIsOpen] = React.useState(false);
+  const [alignRight, setAlignRight] = React.useState(true);
   const [fromVal, setFromVal] = React.useState(value.from ?? "");
   const [toVal, setToVal] = React.useState(value.to ?? "");
 
-  const openModal = () => {
-    setFromVal(value.from ?? "");
-    setToVal(value.to ?? "");
-    setIsOpen(true);
+  const todayStr = getTodayDateString();
+  const yesterdayRange = getYesterdayDateRange();
+  const last7Range: DateRange = {
+    from: addDaysToIstDate(todayStr, -6),
+    to: todayStr,
   };
+  const last30Range: DateRange = {
+    from: addDaysToIstDate(todayStr, -29),
+    to: todayStr,
+  };
+
+  const togglePopover = () => {
+    setIsOpen((prev) => {
+      const next = !prev;
+      if (next) {
+        setFromVal(value.from ?? "");
+        setToVal(value.to ?? "");
+        const rect = triggerRef.current?.getBoundingClientRect();
+        if (rect && typeof window !== "undefined") {
+          const POPOVER_MIN_WIDTH = 320;
+          const fitsLeftAligned =
+            window.innerWidth - rect.left >= POPOVER_MIN_WIDTH;
+          const fitsRightAligned = rect.right >= POPOVER_MIN_WIDTH;
+          if (!fitsRightAligned && fitsLeftAligned) {
+            setAlignRight(false);
+          } else if (rect.left < window.innerWidth / 2 && fitsLeftAligned) {
+            setAlignRight(false);
+          } else {
+            setAlignRight(true);
+          }
+        }
+      }
+      return next;
+    });
+  };
+
+  React.useEffect(() => {
+    if (!isOpen) return;
+
+    const handlePointerDown = (event: PointerEvent) => {
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(event.target as Node)
+      ) {
+        setIsOpen(false);
+      }
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setIsOpen(false);
+        triggerRef.current?.focus();
+      }
+    };
+
+    document.addEventListener("pointerdown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isOpen]);
 
   const applyPreset = (range: DateRange) => {
     onChange(range);
+    setFromVal(range.from ?? "");
+    setToVal(range.to ?? "");
     setIsOpen(false);
   };
 
   const handleApplyCustom = () => {
-    onChange({
-      from: fromVal || undefined,
-      to: toVal || undefined,
-    });
+    const cleanFrom = fromVal.trim() || undefined;
+    const cleanTo = toVal.trim() || undefined;
+
+    if (cleanFrom && cleanTo && cleanFrom > cleanTo) {
+      onChange({ from: cleanTo, to: cleanFrom });
+    } else {
+      onChange({ from: cleanFrom, to: cleanTo });
+    }
     setIsOpen(false);
   };
 
-  const label = formatDateRangeLabel(value);
-  const hasFilter = Boolean(value.from || value.to);
+  const label = (() => {
+    if (!value.from && !value.to) return "All Time";
+    if (value.from === todayStr && value.to === todayStr) return "Today";
+    if (value.from === yesterdayRange.from && value.to === yesterdayRange.to) {
+      return "Yesterday";
+    }
+    if (value.from && value.to) {
+      if (value.from === value.to) return formatDisplayDate(value.from);
+      return `${formatDisplayDate(value.from)} – ${formatDisplayDate(value.to)}`;
+    }
+    if (value.from) return `From ${formatDisplayDate(value.from)}`;
+    return `Until ${formatDisplayDate(value.to!)}`;
+  })();
+
+  const presets: Array<{ id: string; label: string; range: DateRange }> = [
+    { id: "today", label: "Today", range: { from: todayStr, to: todayStr } },
+    { id: "yesterday", label: "Yesterday", range: yesterdayRange },
+    { id: "7d", label: "Last 7 Days", range: last7Range },
+    { id: "30d", label: "Last 30 Days", range: last30Range },
+    { id: "all", label: "All Time", range: {} },
+  ];
 
   return (
-    <>
+    <div
+      ref={containerRef}
+      className={cn("relative inline-block", className)}
+    >
       <Button
+        ref={triggerRef}
         type="button"
         variant="outline"
         size="sm"
-        onClick={openModal}
-        className={cn(
-          "h-8 shrink-0 gap-1.5 border border-border px-2.5 text-xs font-semibold",
-          hasFilter && "border-primary/40 bg-primary/5 text-primary",
-          className,
-        )}
+        aria-haspopup="dialog"
+        aria-expanded={isOpen}
+        aria-controls={popoverId}
+        onClick={togglePopover}
+        className="h-8 gap-1.5 border-border/80 bg-background/80 px-2.5 text-xs font-medium hover:bg-muted/60"
       >
-        <IconCalendar className="size-3.5 shrink-0" />
-        <span>{label}</span>
+        <IconCalendar className="size-3.5 text-primary" />
+        <span className="truncate">{label}</span>
       </Button>
 
-      <Dialog
-        open={isOpen}
-        onOpenChange={setIsOpen}
-      >
-        <DialogContent className="sm:max-w-sm">
-          <DialogHeader>
-            <DialogTitle className="text-sm font-bold">Date Range</DialogTitle>
-          </DialogHeader>
+      {isOpen ? (
+        <div
+          id={popoverId}
+          role="dialog"
+          aria-label="Filter by date range"
+          className={cn(
+            "absolute z-50 mt-1.5 w-[290px] max-w-[calc(100vw-1.5rem)] rounded-xl border border-border bg-card p-3.5 shadow-xl sm:w-[310px]",
+            "animate-in fade-in-0 zoom-in-95 duration-150",
+            alignRight ? "right-0 origin-top-right" : "left-0 origin-top-left",
+          )}
+        >
+          <div className="mb-2.5 flex items-center justify-between">
+            <span className="text-xs font-semibold text-foreground">
+              Date Range
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                setIsOpen(false);
+                triggerRef.current?.focus();
+              }}
+              aria-label="Close date picker"
+              className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            >
+              <IconX className="size-3.5" />
+            </button>
+          </div>
 
-          <div className="space-y-4">
-            <div className="grid grid-cols-2 gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => applyPreset(getTodayDateRange())}
-                className="border border-border text-xs"
-              >
-                Today
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  const y = getOffsetIstDate(-1);
-                  applyPreset({ from: y, to: y });
-                }}
-                className="border border-border text-xs"
-              >
-                Yesterday
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() =>
-                  applyPreset({
-                    from: getOffsetIstDate(-6),
-                    to: getTodayIstDateString(),
-                  })
-                }
-                className="border border-border text-xs"
-              >
-                Last 7 Days
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() =>
-                  applyPreset({
-                    from: getOffsetIstDate(-29),
-                    to: getTodayIstDateString(),
-                  })
-                }
-                className="border border-border text-xs"
-              >
-                Last 30 Days
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => applyPreset({})}
-                className="col-span-2 border border-border text-xs"
-              >
-                All Time
-              </Button>
+          <div className="space-y-3">
+            <div>
+              <p className="mb-1.5 text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
+                Quick Select
+              </p>
+              <div className="flex flex-wrap gap-1.5">
+                {presets.map((preset) => {
+                  const active = isSameRange(value, preset.range);
+                  return (
+                    <Button
+                      key={preset.id}
+                      type="button"
+                      variant={active ? "default" : "outline"}
+                      size="xs"
+                      onClick={() => applyPreset(preset.range)}
+                      className="h-7 px-2.5 text-[11px]"
+                    >
+                      {preset.label}
+                    </Button>
+                  );
+                })}
+              </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-2 border-t border-border/50 pt-3">
-              <div className="space-y-1">
-                <label className="text-xs font-medium text-muted-foreground">
-                  From Date
-                </label>
+            <div className="grid grid-cols-2 gap-2 border-t border-border/60 pt-2.5">
+              <label className="block space-y-1">
+                <span className="block text-[10px] font-semibold text-muted-foreground uppercase">
+                  From
+                </span>
                 <Input
                   type="date"
                   value={fromVal}
                   onChange={(e) => setFromVal(e.target.value)}
-                  className="h-9 text-xs"
+                  className="h-8 text-xs"
                 />
-              </div>
-              <div className="space-y-1">
-                <label className="text-xs font-medium text-muted-foreground">
-                  To Date
-                </label>
+              </label>
+
+              <label className="block space-y-1">
+                <span className="block text-[10px] font-semibold text-muted-foreground uppercase">
+                  To
+                </span>
                 <Input
                   type="date"
                   value={toVal}
                   onChange={(e) => setToVal(e.target.value)}
-                  className="h-9 text-xs"
+                  className="h-8 text-xs"
                 />
-              </div>
+              </label>
+            </div>
+
+            <div className="flex items-center justify-end gap-1.5 border-t border-border/60 pt-2.5">
+              <Button
+                type="button"
+                variant="ghost"
+                size="xs"
+                onClick={() => applyPreset({})}
+                className="h-7 px-2.5 text-xs"
+              >
+                Clear
+              </Button>
+              <Button
+                type="button"
+                size="xs"
+                onClick={handleApplyCustom}
+                className="h-7 px-3 text-xs"
+              >
+                Apply
+              </Button>
             </div>
           </div>
-
-          <DialogFooter className="grid grid-cols-2 gap-2 sm:grid-cols-2">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                setFromVal("");
-                setToVal("");
-                applyPreset({});
-              }}
-              className="gap-1 border border-border text-xs"
-            >
-              <IconX className="size-3.5" />
-              <span>Clear</span>
-            </Button>
-            <Button
-              type="button"
-              size="sm"
-              onClick={handleApplyCustom}
-              className="border border-primary text-xs font-semibold"
-            >
-              Apply
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-    </>
+        </div>
+      ) : null}
+    </div>
   );
 }

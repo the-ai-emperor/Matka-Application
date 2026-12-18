@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { envs } from "@repo/config";
 import {
@@ -36,15 +37,27 @@ export const createDepositOrderAction = authedAction
   .inputSchema(createDepositOrderSchema)
   .action(async ({ ctx, parsedInput }) => {
     const appOrigin = await resolveOriginFromHeaders();
-    return transactionsService.createOrResumeDepositOrder(ctx.user, {
-      ...parsedInput,
-      appOrigin,
-    });
+    const order = await transactionsService.createOrResumeDepositOrder(
+      ctx.user,
+      {
+        ...parsedInput,
+        appOrigin,
+      },
+    );
+    revalidatePath("/funds");
+    return order;
   });
 
 export const checkPaymentStatusAction = authedAction
   .metadata({ name: "user.payments.check_status" })
   .inputSchema(checkPaymentStatusSchema)
   .action(async ({ ctx, parsedInput }) => {
-    return transactionsService.checkUserPaymentStatus(ctx.user, parsedInput);
+    const result = await transactionsService.checkUserPaymentStatus(
+      ctx.user,
+      parsedInput,
+    );
+    if (result.isCompleted) {
+      revalidatePath("/funds");
+    }
+    return result;
   });

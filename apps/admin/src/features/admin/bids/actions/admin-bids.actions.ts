@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidateTag } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import {
   betIdSchema,
   bidsOverviewSchema,
@@ -40,6 +40,8 @@ export const updateAdminBetAction = adminAction
       parsedInput,
     );
     revalidateTag(`user:${updated.authId}`, "max");
+    revalidatePath("/");
+    revalidatePath("/bids");
     return updated;
   });
 
@@ -47,5 +49,8 @@ export const deleteAdminBetAction = adminAction
   .metadata({ name: "admin.bids.delete" })
   .inputSchema(betIdSchema)
   .action(async ({ ctx, parsedInput }) => {
-    return marketsService.deleteBetByAdmin(ctx.user, parsedInput.id);
+    const res = await marketsService.deleteBetByAdmin(ctx.user, parsedInput.id);
+    revalidatePath("/");
+    revalidatePath("/bids");
+    return res;
   });

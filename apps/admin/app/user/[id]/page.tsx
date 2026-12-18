@@ -1,5 +1,7 @@
 import { UserDetailsView } from "@/features/admin/users/components/user-details-view";
 
+export const dynamic = "force-dynamic";
+
 export default async function AdminUserDetailPage({
   params,
 }: {

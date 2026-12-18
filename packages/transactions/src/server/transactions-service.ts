@@ -22,6 +22,7 @@ import {
   type TransactionRow,
 } from "@repo/database/schema/transactions/transactions/transactions.table";
 import {
+  buildAdminUserScopeCondition,
   db,
   getAdminUserDataScope,
   mapDbError,
@@ -168,8 +169,9 @@ export async function listTransactionsForAdmin(
   const conditions = buildTransactionConditions(parsed);
   if (!parsed.authId) {
     const scope = await getAdminUserDataScope();
-    if (scope !== "both") {
-      conditions.push(eq(authTable.user_type, scope));
+    const scopeCond = buildAdminUserScopeCondition(authTable.user_type, scope);
+    if (scopeCond) {
+      conditions.push(scopeCond);
     }
   }
   const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
@@ -232,8 +234,9 @@ export async function getTransactionStatsForAdmin(
   });
   if (!parsed.authId) {
     const scope = await getAdminUserDataScope();
-    if (scope !== "both") {
-      conditions.push(eq(authTable.user_type, scope));
+    const scopeCond = buildAdminUserScopeCondition(authTable.user_type, scope);
+    if (scopeCond) {
+      conditions.push(scopeCond);
     }
   }
   const whereClause = conditions.length > 0 ? and(...conditions) : undefined;

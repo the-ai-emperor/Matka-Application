@@ -1,5 +1,7 @@
 import { AdminPageShell } from "@/features/admin/components/admin-page-shell";
 
+export const dynamic = "force-dynamic";
+
 export default function AdminDeletedUsersPage() {
   return (
     <AdminPageShell

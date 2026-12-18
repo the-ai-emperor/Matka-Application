@@ -17,6 +17,7 @@ import { alias } from "drizzle-orm/pg-core";
 import type { AdminActor } from "@repo/auth/types";
 import { Err } from "@repo/core/errors";
 import {
+  buildAdminUserScopeCondition,
   db,
   getAdminUserDataScope,
   mapDbError,
@@ -190,24 +191,21 @@ export async function getAdminReferralStats(
   assertAdmin(caller);
 
   const scope = preloadedScope ?? (await getAdminUserDataScope());
-  const scopedType = scope === "both" ? undefined : scope;
+  const scopeWhere = buildAdminUserScopeCondition(authTable.user_type, scope);
 
   const [totalRows, activeReferrersRows, topRows] = await Promise.all([
     db
       .select({ total: count() })
       .from(referralsTable)
       .leftJoin(authTable, eq(referralsTable.referred_auth_id, authTable.id))
-      .where(scopedType ? eq(authTable.user_type, scopedType) : undefined),
+      .where(scopeWhere),
     db
       .select({ total: count() })
       .from(userReferralCodesTable)
       .leftJoin(authTable, eq(userReferralCodesTable.auth_id, authTable.id))
       .where(
-        scopedType
-          ? and(
-              gt(userReferralCodesTable.total_referrals, 0),
-              eq(authTable.user_type, scopedType),
-            )
+        scopeWhere
+          ? and(gt(userReferralCodesTable.total_referrals, 0), scopeWhere)
           : gt(userReferralCodesTable.total_referrals, 0),
       ),
     db
@@ -220,11 +218,8 @@ export async function getAdminReferralStats(
       .from(userReferralCodesTable)
       .innerJoin(authTable, eq(userReferralCodesTable.auth_id, authTable.id))
       .where(
-        scopedType
-          ? and(
-              gt(userReferralCodesTable.total_referrals, 0),
-              eq(authTable.user_type, scopedType),
-            )
+        scopeWhere
+          ? and(gt(userReferralCodesTable.total_referrals, 0), scopeWhere)
           : gt(userReferralCodesTable.total_referrals, 0),
       )
       .orderBy(desc(userReferralCodesTable.total_referrals))
@@ -258,11 +253,12 @@ export async function listReferralsForAdmin(
   const referredAuth = alias(authTable, "referred_auth");
 
   const scope = await getAdminUserDataScope();
+  const scopeCond = buildAdminUserScopeCondition(referredAuth.user_type, scope);
 
   const conditions: SQL[] = [];
 
-  if (scope !== "both") {
-    conditions.push(eq(referredAuth.user_type, scope));
+  if (scopeCond) {
+    conditions.push(scopeCond);
   }
 
   if (parsed.status !== "all") {

@@ -30,10 +30,8 @@ import {
 } from "@repo/ui/components/ui/dialog";
 import { Input } from "@repo/ui/components/ui/input";
 import { cn } from "@repo/ui/lib/utils";
-import {
-  initiateAutomaticDepositAction,
-  requestManualDepositAction,
-} from "../actions/funds.actions";
+import { createDepositOrderAction } from "@/features/payments/actions/payments.actions";
+import { requestManualDepositAction } from "../actions/funds.actions";
 import { AmountQuickChips } from "./amount-quick-chips";
 
 export type DepositMode = "automatic" | "manual";
@@ -126,8 +124,8 @@ function DepositModalBody({
 
   const { executeAsync: executeDeposit, isExecuting: isSubmittingManual } =
     useAction(requestManualDepositAction);
-  const { executeAsync: executeAutomatic, isExecuting: isSubmittingAuto } =
-    useAction(initiateAutomaticDepositAction);
+  const { executeAsync: executeCreateOrder, isExecuting: isSubmittingAuto } =
+    useAction(createDepositOrderAction);
 
   const isSubmitting = isSubmittingManual || isSubmittingAuto;
   const whatsappHref = buildWhatsAppHref(whatsappLink, whatsappNumber);
@@ -185,18 +183,21 @@ function DepositModalBody({
       return;
     }
     if (mode === "automatic") {
-      const res = await executeAutomatic({ amount: Math.round(amount) });
+      const roundedAmount = Math.round(amount);
+      const res = await executeCreateOrder({ amountRupees: roundedAmount });
       if (res?.serverError?.message) {
         setValidationError(res.serverError.message);
         return;
       }
-      if (!res?.data?.transaction?.id) {
+      const transactionId = res?.data?.transactionId;
+      if (!transactionId) {
         setValidationError("Failed to initiate automatic deposit payment.");
         return;
       }
+      onSuccess();
       onClose();
       router.push(
-        `/payments?id=${encodeURIComponent(res.data.transaction.id)}&amount=${Math.round(amount)}`,
+        `/payments?id=${encodeURIComponent(transactionId)}&amount=${roundedAmount}`,
       );
       return;
     }

@@ -31,10 +31,16 @@ export function FundsTransactionsLedger({
   initialData,
   refreshSignal = 0,
 }: FundsTransactionsLedgerProps) {
-  const [transactions, setTransactions] = React.useState<Transaction[]>(
-    initialData.transactions,
-  );
-  const [total, setTotal] = React.useState<number>(initialData.total);
+  const [clientData, setClientData] = React.useState<{
+    forInitial: ListTransactionsResult;
+    transactions: Transaction[];
+    total: number;
+  } | null>(null);
+  const activeClientData =
+    clientData && clientData.forInitial === initialData ? clientData : null;
+  const transactions =
+    activeClientData?.transactions ?? initialData.transactions;
+  const total = activeClientData?.total ?? initialData.total;
 
   const [search, setSearch] = React.useState("");
   const [kind, setKind] = React.useState<FilterKindBadge>("all");
@@ -59,10 +65,22 @@ export function FundsTransactionsLedger({
       limit,
     });
     if (res?.data) {
-      setTransactions(res.data.transactions);
-      setTotal(res.data.total);
+      setClientData({
+        forInitial: initialData,
+        transactions: res.data.transactions,
+        total: res.data.total,
+      });
     }
-  }, [executeList, search, kind, status, dateRange.from, dateRange.to, page]);
+  }, [
+    executeList,
+    initialData,
+    search,
+    kind,
+    status,
+    dateRange.from,
+    dateRange.to,
+    page,
+  ]);
 
   const queryKey = JSON.stringify({
     search: search.trim(),
@@ -93,13 +111,6 @@ export function FundsTransactionsLedger({
     }
   };
 
-  const hasActiveFilters = Boolean(
-    search ||
-    kind !== "all" ||
-    status !== "all" ||
-    dateRange.from ||
-    dateRange.to,
-  );
   const totalPages = Math.ceil(total / limit) || 1;
 
   return (

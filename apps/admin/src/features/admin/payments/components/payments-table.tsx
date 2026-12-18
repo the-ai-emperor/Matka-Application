@@ -310,20 +310,20 @@ export function PaymentsTable({
 
   return (
     <div className="space-y-3">
-      {toolbar && (
+      {toolbar ? (
+        <>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="min-w-0 flex-1">{toolbar}</div>
+            <TableViewOptions table={table} />
+          </div>
+          {topPagination}
+        </>
+      ) : (
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="min-w-0 flex-1">{toolbar}</div>
+          <div className="min-w-0 flex-1">{topPagination}</div>
           <TableViewOptions table={table} />
         </div>
       )}
-
-      {!toolbar && (
-        <div className="flex justify-end">
-          <TableViewOptions table={table} />
-        </div>
-      )}
-
-      {topPagination}
 
       <AdvanceDataTable
         table={table}
