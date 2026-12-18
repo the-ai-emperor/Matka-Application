@@ -77,13 +77,19 @@ export function DataTablePagination({
               onPageChange(1);
             }}
           >
-            <SelectTrigger size="sm" className="h-8 w-28 text-xs">
+            <SelectTrigger
+              size="sm"
+              className="h-8 w-28 text-xs"
+            >
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
               <SelectGroup>
                 {pageSizeOptions.map((sz) => (
-                  <SelectItem key={sz} value={String(sz)}>
+                  <SelectItem
+                    key={sz}
+                    value={String(sz)}
+                  >
                     {sz} / page
                   </SelectItem>
                 ))}
@@ -159,4 +165,3 @@ export function DataTablePagination({
     </div>
   );
 }
-

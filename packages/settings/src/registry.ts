@@ -66,6 +66,30 @@ export const PRECONFIGURED_SETTINGS: readonly PreconfiguredSettingDefinition[] =
       isPublic: true,
     },
     {
+      slug: "automatic_deposit_enabled",
+      label: "Automatic Deposit Enabled",
+      description:
+        "Controls whether players can initiate instant UPI deposits through the MXPay gateway.",
+      useCase:
+        "Turn this OFF to disable Instant UPI gateway deposits while keeping manual deposits active.",
+      defaultValue: true,
+      valueType: "boolean",
+      category: "finance",
+      isPublic: true,
+    },
+    {
+      slug: "manual_deposit_enabled",
+      label: "Manual Deposit Enabled",
+      description:
+        "Controls whether players can submit manual UPI QR deposit requests across the website.",
+      useCase:
+        "Turn this OFF to disable Manual UPI QR deposits while keeping automatic gateway deposits active.",
+      defaultValue: true,
+      valueType: "boolean",
+      category: "finance",
+      isPublic: true,
+    },
+    {
       slug: "max_daily_withdrawal_rupees",
       label: "Maximum Daily Withdrawal",
       description:

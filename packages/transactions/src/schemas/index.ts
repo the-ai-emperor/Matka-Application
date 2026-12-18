@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { paymentStatusValues } from "@repo/database/enums/payment_status";
 import { payoutMethodTypeValues } from "@repo/database/enums/payout_method_type";
 import { transactionKindValues } from "@repo/database/enums/transaction_kind";
 import { transactionStatusValues } from "@repo/database/enums/transaction_status";
@@ -141,6 +142,63 @@ export type RequestManualWithdrawalInput = z.infer<
   typeof requestManualWithdrawalSchema
 >;
 export type CreatePayoutMethodInput = z.infer<typeof createPayoutMethodSchema>;
+export const initiateAutomaticDepositSchema = z.object({
+  amount: z.number().int().positive("Amount must be greater than 0"),
+});
+
+export const createDepositOrderSchema = z
+  .object({
+    amountRupees: z
+      .number()
+      .int()
+      .positive("Amount must be greater than 0")
+      .optional(),
+    transactionId: z.string().uuid("Invalid transaction ID").optional(),
+  })
+  .refine(
+    (val) => Boolean(val.transactionId) || typeof val.amountRupees === "number",
+    {
+      message: "Amount or transaction ID is required",
+    },
+  );
+
+export const checkPaymentStatusSchema = z
+  .object({
+    paymentId: z.string().uuid("Invalid payment ID").optional(),
+    transactionId: z.string().uuid("Invalid transaction ID").optional(),
+    action: z.enum(["check", "cancel"]).optional(),
+  })
+  .refine((val) => Boolean(val.paymentId || val.transactionId), {
+    message: "Payment ID or transaction ID is required",
+  });
+
+export const paymentIdSchema = z.object({
+  id: z.string().uuid("Invalid payment ID"),
+});
+
+export const listPaymentsSchema = z.object({
+  status: z.union([z.enum(paymentStatusValues), z.literal("all")]).optional(),
+  search: z.string().trim().optional(),
+  dateFrom: z.string().trim().optional(),
+  dateTo: z.string().trim().optional(),
+  sortBy: z.enum(["created_at", "amount", "status"]).optional(),
+  sortDirection: z.enum(["asc", "desc"]).optional(),
+  page: z.number().int().min(1).optional(),
+  limit: z.number().int().min(1).max(100).optional(),
+});
+
+export const paymentStatsParamsSchema = z.object({
+  dateFrom: z.string().trim().optional(),
+  dateTo: z.string().trim().optional(),
+});
+
 export type AdminWalletAdjustmentInput = z.infer<
   typeof adminWalletAdjustmentSchema
 >;
+export type InitiateAutomaticDepositInput = z.infer<
+  typeof initiateAutomaticDepositSchema
+>;
+export type CreateDepositOrderInput = z.infer<typeof createDepositOrderSchema>;
+export type CheckPaymentStatusInput = z.infer<typeof checkPaymentStatusSchema>;
+export type ListPaymentsInput = z.infer<typeof listPaymentsSchema>;
+export type PaymentStatsParamsInput = z.infer<typeof paymentStatsParamsSchema>;

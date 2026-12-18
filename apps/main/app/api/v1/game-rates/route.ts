@@ -8,4 +8,3 @@ export const OPTIONS = () => optionsResponse();
 export const GET = publicRoute(() => getDefaultGameRatesPayload(), {
   cacheControl: "public, max-age=60, stale-while-revalidate=120",
 });
-

@@ -133,7 +133,10 @@ export function SharedAppSidebar({
             {links.map((item) => {
               const Icon = item.icon;
               return (
-                <li key={item.href} className="relative list-none">
+                <li
+                  key={item.href}
+                  className="relative list-none"
+                >
                   <Link
                     href={item.href}
                     onClick={onClose}
@@ -173,4 +176,3 @@ export function SharedAppSidebar({
     </div>
   );
 }
-

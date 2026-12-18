@@ -49,9 +49,9 @@ export function sanitizeClientErrorMessage(
 }
 
 export async function parseApiResponse<T>(response: Response): Promise<T> {
-  const payload = (await response.json().catch(() => null)) as
-    | ApiResult<T>
-    | null;
+  const payload = (await response
+    .json()
+    .catch(() => null)) as ApiResult<T> | null;
 
   if (!payload) {
     throw new Error(SERVER_ISSUE_MESSAGE);

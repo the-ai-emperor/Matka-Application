@@ -21,7 +21,10 @@ export function MarketingFloatingActions() {
           title="Chat on WhatsApp"
           aria-label="Chat on WhatsApp"
         >
-          <IconBrandWhatsapp className="size-5" aria-hidden="true" />
+          <IconBrandWhatsapp
+            className="size-5"
+            aria-hidden="true"
+          />
           <span className="hidden group-hover:inline-block">
             WhatsApp Support
           </span>
@@ -35,7 +38,10 @@ export function MarketingFloatingActions() {
           title="Download Android APK"
           aria-label="Download Android APK"
         >
-          <IconDownload className="size-4.5" aria-hidden="true" />
+          <IconDownload
+            className="size-4.5"
+            aria-hidden="true"
+          />
           <span>Download APK</span>
         </a>
       )}

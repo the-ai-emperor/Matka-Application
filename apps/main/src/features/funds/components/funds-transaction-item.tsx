@@ -1,12 +1,14 @@
 "use client";
 
 import * as React from "react";
+import { useRouter } from "next/navigation";
 import {
   IconArrowDownLeft,
   IconArrowUpRight,
   IconCheck,
   IconClock,
   IconDice5,
+  IconExternalLink,
   IconMinus,
   IconPlus,
   IconReceipt2,
@@ -148,7 +150,10 @@ export function FundsTransactionItem({
   isCopied,
   onCopy,
 }: FundsTransactionItemProps) {
+  const router = useRouter();
   const isCredit = isCreditTransaction(tx.kind);
+  const isResumableAutoDeposit =
+    tx.kind === "deposit" && tx.status === "pending" && tx.isAutomatic;
   const { title, Icon, iconBg, iconColor } = getTypeMeta(tx);
   const statusInfo = STATUS_CONFIG[tx.status] ?? {
     label: tx.status,
@@ -158,6 +163,12 @@ export function FundsTransactionItem({
   const StatusIcon = statusInfo.Icon;
 
   const handleCardClick = () => {
+    if (isResumableAutoDeposit) {
+      router.push(
+        `/payments?id=${encodeURIComponent(tx.id)}&amount=${Math.round(tx.amount)}`,
+      );
+      return;
+    }
     onCopy?.(tx.id);
   };
 
@@ -172,7 +183,11 @@ export function FundsTransactionItem({
             handleCardClick();
           }
         }}
-        title="Click to copy Transaction ID"
+        title={
+          isResumableAutoDeposit
+            ? "Tap to complete payment"
+            : "Click to copy Transaction ID"
+        }
         className="group flex cursor-pointer items-start justify-between gap-3 rounded-xl border border-border/60 bg-card p-2.5 shadow-xs transition-all hover:border-border/90 hover:bg-muted/20 sm:p-3"
       >
         {/* Left: Type + note + timestamp */}
@@ -196,7 +211,12 @@ export function FundsTransactionItem({
               </p>
             )}
             <p className="text-[11px] break-words whitespace-normal text-muted-foreground">
-              {isCopied ? (
+              {isResumableAutoDeposit ? (
+                <span className="inline-flex items-center gap-1 font-medium text-primary">
+                  <span>Tap to complete payment</span>
+                  <IconExternalLink className="size-3" />
+                </span>
+              ) : isCopied ? (
                 <span className="inline-flex items-center gap-1 font-medium text-emerald-500">
                   <IconCheck className="size-3" />
                   <span>ID copied to clipboard</span>

@@ -54,6 +54,10 @@ export function MobileGameRatesView() {
     );
   }
 
-  return <GameRatesView markets={markets} rates={rates} />;
+  return (
+    <GameRatesView
+      markets={markets}
+      rates={rates}
+    />
+  );
 }
-

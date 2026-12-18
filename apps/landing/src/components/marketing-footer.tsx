@@ -60,7 +60,10 @@ export function MarketingFooter() {
         <div className="grid grid-cols-1 gap-10 py-12 sm:grid-cols-2 lg:grid-cols-4">
           {/* Brand column */}
           <div className="space-y-4 lg:col-span-2">
-            <Link href="/" className="inline-flex items-center gap-2.5">
+            <Link
+              href="/"
+              className="inline-flex items-center gap-2.5"
+            >
               <div className="relative size-11 shrink-0 overflow-hidden rounded-xl border border-primary/40 bg-card p-1 shadow-md">
                 <Image
                   src={landingSettings.logoSrc}
@@ -87,11 +90,17 @@ export function MarketingFooter() {
             {/* Trust badges */}
             <div className="flex flex-wrap gap-2">
               <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-[10px] font-bold text-emerald-400">
-                <IconShieldCheck className="size-3" aria-hidden="true" />
+                <IconShieldCheck
+                  className="size-3"
+                  aria-hidden="true"
+                />
                 256-bit SSL Secure
               </span>
               <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-[10px] font-bold text-amber-400">
-                <IconStarFilled className="size-3" aria-hidden="true" />
+                <IconStarFilled
+                  className="size-3"
+                  aria-hidden="true"
+                />
                 4.8★ Rated — 10M+ Players
               </span>
             </div>
@@ -110,7 +119,10 @@ export function MarketingFooter() {
                     className="flex size-8 items-center justify-center rounded-lg border border-sky-500/30 bg-sky-500/10 text-sky-400 transition-all hover:bg-sky-500 hover:text-white"
                     aria-label={`${landingSettings.appName} on Telegram`}
                   >
-                    <IconBrandTelegram className="size-4" aria-hidden="true" />
+                    <IconBrandTelegram
+                      className="size-4"
+                      aria-hidden="true"
+                    />
                   </a>
                 )}
                 {hasInstagram && (
@@ -121,7 +133,10 @@ export function MarketingFooter() {
                     className="flex size-8 items-center justify-center rounded-lg border border-pink-500/30 bg-pink-500/10 text-pink-400 transition-all hover:bg-gradient-to-tr hover:from-amber-500 hover:via-rose-500 hover:to-purple-600 hover:text-white"
                     aria-label={`${landingSettings.appName} on Instagram`}
                   >
-                    <IconBrandInstagram className="size-4" aria-hidden="true" />
+                    <IconBrandInstagram
+                      className="size-4"
+                      aria-hidden="true"
+                    />
                   </a>
                 )}
                 {hasYoutube && (
@@ -132,7 +147,10 @@ export function MarketingFooter() {
                     className="flex size-8 items-center justify-center rounded-lg border border-red-500/30 bg-red-500/10 text-red-400 transition-all hover:bg-red-600 hover:text-white"
                     aria-label={`${landingSettings.appName} on YouTube`}
                   >
-                    <IconBrandYoutube className="size-4" aria-hidden="true" />
+                    <IconBrandYoutube
+                      className="size-4"
+                      aria-hidden="true"
+                    />
                   </a>
                 )}
                 {hasWhatsapp && (
@@ -143,7 +161,10 @@ export function MarketingFooter() {
                     className="flex size-8 items-center justify-center rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-emerald-400 transition-all hover:bg-emerald-600 hover:text-white"
                     aria-label={`${landingSettings.appName} WhatsApp Support`}
                   >
-                    <IconBrandWhatsapp className="size-4" aria-hidden="true" />
+                    <IconBrandWhatsapp
+                      className="size-4"
+                      aria-hidden="true"
+                    />
                   </a>
                 )}
               </div>
@@ -165,7 +186,10 @@ export function MarketingFooter() {
                     rel="noopener noreferrer"
                     className="flex items-center gap-1.5 font-mono text-xs font-semibold text-emerald-400 hover:underline"
                   >
-                    <IconBrandWhatsapp className="size-3.5 shrink-0" aria-hidden="true" />
+                    <IconBrandWhatsapp
+                      className="size-3.5 shrink-0"
+                      aria-hidden="true"
+                    />
                     <span>
                       WhatsApp: {formatPhoneDisplay(support.whatsappNumber)}
                     </span>
@@ -176,7 +200,10 @@ export function MarketingFooter() {
                     href={`tel:${support.supportPhone.replace(/\s+/g, "")}`}
                     className="flex items-center gap-1.5 font-mono text-xs font-semibold text-amber-400 hover:underline"
                   >
-                    <IconPhoneCall className="size-3.5 shrink-0" aria-hidden="true" />
+                    <IconPhoneCall
+                      className="size-3.5 shrink-0"
+                      aria-hidden="true"
+                    />
                     <span>
                       Helpline: {formatPhoneDisplay(support.supportPhone)}
                     </span>
@@ -187,13 +214,19 @@ export function MarketingFooter() {
                     href={`mailto:${support.supportEmail.trim()}`}
                     className="flex items-center gap-1.5 text-xs font-semibold text-indigo-400 hover:underline"
                   >
-                    <IconMail className="size-3.5 shrink-0" aria-hidden="true" />
+                    <IconMail
+                      className="size-3.5 shrink-0"
+                      aria-hidden="true"
+                    />
                     <span>{support.supportEmail}</span>
                   </a>
                 )}
                 {hasWorkingHours && (
                   <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground/80">
-                    <IconClock className="size-3 shrink-0 text-emerald-400" aria-hidden="true" />
+                    <IconClock
+                      className="size-3 shrink-0 text-emerald-400"
+                      aria-hidden="true"
+                    />
                     <span>Hours: {support.supportWorkingHours}</span>
                   </div>
                 )}
@@ -231,7 +264,10 @@ export function MarketingFooter() {
                   href={landingSettings.appUrl}
                   className="inline-flex items-center gap-2 text-xs font-semibold text-muted-foreground transition-colors hover:text-primary"
                 >
-                  <IconPlayerPlay className="size-3.5 shrink-0" aria-hidden="true" />
+                  <IconPlayerPlay
+                    className="size-3.5 shrink-0"
+                    aria-hidden="true"
+                  />
                   Play Online — Web App
                 </a>
               </li>
@@ -240,7 +276,10 @@ export function MarketingFooter() {
                   href={`${landingSettings.appUrl}/charts`}
                   className="inline-flex items-center gap-2 text-xs font-semibold text-muted-foreground transition-colors hover:text-primary"
                 >
-                  <IconChartBar className="size-3.5 shrink-0" aria-hidden="true" />
+                  <IconChartBar
+                    className="size-3.5 shrink-0"
+                    aria-hidden="true"
+                  />
                   Jodi &amp; Panel Charts
                 </a>
               </li>
@@ -251,7 +290,10 @@ export function MarketingFooter() {
                     download={landingSettings.apkFilename}
                     className="inline-flex items-center gap-2 text-xs font-semibold text-muted-foreground transition-colors hover:text-primary"
                   >
-                    <IconDownload className="size-3.5 shrink-0" aria-hidden="true" />
+                    <IconDownload
+                      className="size-3.5 shrink-0"
+                      aria-hidden="true"
+                    />
                     Download Android APK
                   </a>
                 </li>
@@ -286,7 +328,10 @@ export function MarketingFooter() {
         {/* Responsible notice & copyright */}
         <div className="space-y-2 border-t border-border/40 py-6 text-center">
           <div className="inline-flex items-center justify-center gap-1.5 text-[11px] font-bold tracking-wide text-amber-400 uppercase">
-            <IconAlertTriangle className="size-4 shrink-0" aria-hidden="true" />
+            <IconAlertTriangle
+              className="size-4 shrink-0"
+              aria-hidden="true"
+            />
             <span>18+ Only • Responsible Participation</span>
           </div>
           <p className="mx-auto max-w-2xl text-[11px] leading-relaxed text-muted-foreground/80">
@@ -322,11 +367,17 @@ export function MarketingFooter() {
                 |{" "}
               </>
             )}
-            <a href="#about" className="transition-colors hover:text-primary">
+            <a
+              href="#about"
+              className="transition-colors hover:text-primary"
+            >
               About
             </a>{" "}
             |{" "}
-            <a href="#faq" className="transition-colors hover:text-primary">
+            <a
+              href="#faq"
+              className="transition-colors hover:text-primary"
+            >
               FAQ
             </a>{" "}
             |{" "}
@@ -342,4 +393,3 @@ export function MarketingFooter() {
     </footer>
   );
 }
-

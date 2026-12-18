@@ -45,4 +45,3 @@ export function MobileSupportView() {
 
   return <SupportView config={config} />;
 }
-

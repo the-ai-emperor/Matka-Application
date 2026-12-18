@@ -22,10 +22,7 @@ const DEFAULT_CACHE_CONTROL = "public, max-age=15, stale-while-revalidate=30";
 const CORS_METHODS = "GET, POST, PATCH, PUT, DELETE, OPTIONS";
 const CORS_HEADERS = "Content-Type, Authorization";
 
-function buildHeaders(
-  cacheControl: string,
-  corsOrigin = "*",
-): HeadersInit {
+function buildHeaders(cacheControl: string, corsOrigin = "*"): HeadersInit {
   return {
     "Access-Control-Allow-Origin": corsOrigin,
     "Access-Control-Allow-Methods": CORS_METHODS,
@@ -143,7 +140,10 @@ export function publicRoute<T>(
 
     try {
       const data = await handler({ request, requestId });
-      return NextResponse.json({ ok: true, data, requestId }, { status: 200, headers });
+      return NextResponse.json(
+        { ok: true, data, requestId },
+        { status: 200, headers },
+      );
     } catch (error) {
       return handleRouteError<T>(error, requestId, options?.corsOrigin);
     }

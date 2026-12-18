@@ -45,8 +45,10 @@ export function ChartsView({
         </h1>
       </div>
 
-      <ChartsMarketList markets={markets} baseHref={baseHref} />
+      <ChartsMarketList
+        markets={markets}
+        baseHref={baseHref}
+      />
     </div>
   );
 }
-

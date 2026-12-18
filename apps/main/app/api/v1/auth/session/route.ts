@@ -25,4 +25,3 @@ export const GET = publicRoute(
   },
   { cacheControl: "private, no-store" },
 );
-

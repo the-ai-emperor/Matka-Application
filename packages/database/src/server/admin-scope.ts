@@ -31,4 +31,3 @@ export async function getAdminUserDataScope(): Promise<AdminUserDataScope> {
 
   return parseAdminUserDataScope(row?.value);
 }
-

@@ -56,7 +56,8 @@ export function MarketingSupport() {
             bgClass: "bg-emerald-500/5 hover:bg-emerald-500/10",
             iconBg: "bg-emerald-500 text-white",
             buttonClass: "bg-emerald-600 hover:bg-emerald-500 text-white",
-            badgeClass: "border-emerald-500/40 bg-emerald-500/15 text-emerald-300",
+            badgeClass:
+              "border-emerald-500/40 bg-emerald-500/15 text-emerald-300",
           },
         ]
       : []),
@@ -175,7 +176,10 @@ export function MarketingSupport() {
         <div className="mb-10 space-y-3 text-center sm:mb-12">
           <div className="flex flex-wrap items-center justify-center gap-2">
             <div className="inline-flex items-center gap-1.5 rounded-full border border-primary/40 bg-primary/10 px-3 py-1 text-[11px] font-bold tracking-wider text-primary uppercase">
-              <IconHeadset className="size-3.5" aria-hidden="true" />
+              <IconHeadset
+                className="size-3.5"
+                aria-hidden="true"
+              />
               <span>Official Support</span>
             </div>
             {hasWorkingHours && (
@@ -184,7 +188,10 @@ export function MarketingSupport() {
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
                   <span className="relative inline-flex size-2 rounded-full bg-emerald-500" />
                 </span>
-                <IconClock className="ml-0.5 size-3 text-emerald-400" aria-hidden="true" />
+                <IconClock
+                  className="ml-0.5 size-3 text-emerald-400"
+                  aria-hidden="true"
+                />
                 <span>{support.supportWorkingHours}</span>
               </div>
             )}
@@ -219,7 +226,10 @@ export function MarketingSupport() {
                     <div
                       className={`flex size-11 shrink-0 items-center justify-center rounded-xl shadow-xs transition-transform group-hover:scale-105 ${channel.iconBg}`}
                     >
-                      <Icon className="size-6" aria-hidden="true" />
+                      <Icon
+                        className="size-6"
+                        aria-hidden="true"
+                      />
                     </div>
                     <IconExternalLink
                       className="size-4 text-muted-foreground transition-colors group-hover:text-foreground"
@@ -235,7 +245,10 @@ export function MarketingSupport() {
                     <div
                       className={`mb-2 inline-flex items-center gap-1.5 rounded-lg border px-2 py-0.5 font-mono text-xs font-bold ${channel.badgeClass}`}
                     >
-                      <Icon className="size-3.5" aria-hidden="true" />
+                      <Icon
+                        className="size-3.5"
+                        aria-hidden="true"
+                      />
                       <span>{channel.helplineNumber}</span>
                     </div>
                   )}
@@ -260,4 +273,3 @@ export function MarketingSupport() {
     </section>
   );
 }
-

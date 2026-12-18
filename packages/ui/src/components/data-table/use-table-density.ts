@@ -72,4 +72,3 @@ export const DENSITY_ROW_CLASSES: Record<TableDensity, string> = {
   medium: "text-xs",
   large: "text-sm",
 };
-

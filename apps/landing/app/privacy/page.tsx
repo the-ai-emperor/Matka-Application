@@ -57,7 +57,9 @@ export default function PrivacyPolicyPage() {
 
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-slate-500 sm:text-sm">
             <div>
-              <span className="font-semibold text-slate-700">Effective Date:</span>{" "}
+              <span className="font-semibold text-slate-700">
+                Effective Date:
+              </span>{" "}
               {lastUpdated}
             </div>
             <div>
@@ -65,7 +67,9 @@ export default function PrivacyPolicyPage() {
               {landingSettings.appName}
             </div>
             <div>
-              <span className="font-semibold text-slate-700">Official URL:</span>{" "}
+              <span className="font-semibold text-slate-700">
+                Official URL:
+              </span>{" "}
               <a
                 href={landingSettings.privacyPolicyUrl}
                 className="text-blue-600 underline"
@@ -92,13 +96,16 @@ export default function PrivacyPolicyPage() {
             Data Collection Summary: Minimal Data Only (Name &amp; Phone Number)
           </p>
           <p>
-            We limit data collection to what is needed for account functionality:
-            your Name and Mobile Phone Number for user account creation, profile
-            display, login, and authentication.
+            We limit data collection to what is needed for account
+            functionality: your Name and Mobile Phone Number for user account
+            creation, profile display, login, and authentication.
           </p>
         </div>
 
-        <section id="section-1" className="mb-8">
+        <section
+          id="section-1"
+          className="mb-8"
+        >
           <h2 className="mb-3 border-b border-slate-200 pb-2 text-lg font-bold text-slate-900 sm:text-xl">
             1. Developer &amp; Platform Identification
           </h2>
@@ -119,7 +126,10 @@ export default function PrivacyPolicyPage() {
           </ul>
         </section>
 
-        <section id="section-2" className="mb-8">
+        <section
+          id="section-2"
+          className="mb-8"
+        >
           <h2 className="mb-3 border-b border-slate-200 pb-2 text-lg font-bold text-slate-900 sm:text-xl">
             2. Information We Collect &amp; Security
           </h2>
@@ -131,7 +141,10 @@ export default function PrivacyPolicyPage() {
           </p>
         </section>
 
-        <section id="section-3" className="mb-8">
+        <section
+          id="section-3"
+          className="mb-8"
+        >
           <div className="rounded-2xl border-2 border-red-300 bg-red-50 p-6 text-red-950 sm:p-7">
             <h2 className="mb-3 text-lg font-extrabold text-red-900 sm:text-xl">
               3. Account Deletion &amp; Data Erasure
@@ -140,7 +153,10 @@ export default function PrivacyPolicyPage() {
               Users may request permanent account deletion at any time using the
               in-app Profile / Settings controls or via our official support
               channels listed on the{" "}
-              <a href={landingSettings.appUrl} className="font-bold underline">
+              <a
+                href={landingSettings.appUrl}
+                className="font-bold underline"
+              >
                 {landingSettings.appName} portal
               </a>
               .
@@ -154,7 +170,10 @@ export default function PrivacyPolicyPage() {
             reserved.
           </p>
           <div className="mt-2 flex items-center justify-center gap-4 text-slate-600">
-            <Link href="/" className="underline hover:text-blue-600">
+            <Link
+              href="/"
+              className="underline hover:text-blue-600"
+            >
               Home
             </Link>
             <span>•</span>
@@ -165,7 +184,10 @@ export default function PrivacyPolicyPage() {
               Privacy Policy
             </Link>
             <span>•</span>
-            <Link href="/#support" className="underline hover:text-blue-600">
+            <Link
+              href="/#support"
+              className="underline hover:text-blue-600"
+            >
               Official Support
             </Link>
           </div>

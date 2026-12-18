@@ -10,4 +10,3 @@ export const PATCH = authedRoute(
   { body: updateOwnProfileSchema },
   ({ user, body }) => authService.updateOwnProfile(user, body),
 );
-

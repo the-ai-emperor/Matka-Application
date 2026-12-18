@@ -68,9 +68,15 @@ export function MarketingNavbar() {
           aria-expanded={mobileMenuOpen}
         >
           {mobileMenuOpen ? (
-            <IconX className="size-5" aria-hidden="true" />
+            <IconX
+              className="size-5"
+              aria-hidden="true"
+            />
           ) : (
-            <IconMenu2 className="size-5" aria-hidden="true" />
+            <IconMenu2
+              className="size-5"
+              aria-hidden="true"
+            />
           )}
         </button>
       </div>
@@ -78,7 +84,10 @@ export function MarketingNavbar() {
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
         <div className="border-t border-border/60 bg-background/95 px-4 py-4 backdrop-blur-lg md:hidden">
-          <nav aria-label="Mobile navigation" className="flex flex-col space-y-2">
+          <nav
+            aria-label="Mobile navigation"
+            className="flex flex-col space-y-2"
+          >
             {navLinks.map((link) => (
               <a
                 key={link.href}

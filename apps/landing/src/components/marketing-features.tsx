@@ -50,7 +50,10 @@ export function MarketingFeatures() {
                 className="group relative flex flex-col items-center rounded-2xl border border-border/70 bg-card/80 p-6 text-center shadow-sm backdrop-blur-xs transition-all duration-300 hover:-translate-y-1 hover:border-primary/60 hover:shadow-xl hover:shadow-primary/10"
               >
                 <div className="mb-4 flex size-14 items-center justify-center rounded-2xl border border-primary/40 bg-primary/10 text-primary shadow-inner transition-transform group-hover:scale-110">
-                  <Icon className="size-7" aria-hidden="true" />
+                  <Icon
+                    className="size-7"
+                    aria-hidden="true"
+                  />
                 </div>
                 <h3 className="font-heading mb-2 text-base font-bold text-foreground">
                   {title}
@@ -66,4 +69,3 @@ export function MarketingFeatures() {
     </section>
   );
 }
-

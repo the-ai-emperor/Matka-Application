@@ -28,4 +28,3 @@ export const adminLogoutAction = actionClient
     await clearAdminAuthCookie();
     return { loggedOut: true as const };
   });
-

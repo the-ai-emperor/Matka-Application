@@ -34,10 +34,12 @@
 ### Task 1: Add `wallet.is_withdrawal_enabled` & Drizzle Migration (`@repo/database`)
 
 **Files:**
+
 - Modify: `packages/database/src/schema/auth/wallet/wallet.table.ts:17-20`
 - Create: `packages/database/drizzle/<timestamp>_add_wallet_is_withdrawal_enabled/migration.sql` (via `db:generate`)
 
 **Interfaces:**
+
 - Produces: `walletTable.is_withdrawal_enabled` (`boolean`, `default(true)`, `notNull`)
 
 - [ ] **Step 1: Add `is_withdrawal_enabled` to `packages/database/src/schema/auth/wallet/wallet.table.ts`**
@@ -59,12 +61,14 @@ Expected: `Database check passed (...)`, 0 type errors, 0 lint warnings.
 ### Task 2: Global `withdrawal_enabled` Setting (`@repo/settings`) & Shared `buildWhatsAppHref` (`@repo/transactions`, `@repo/common`)
 
 **Files:**
+
 - Modify: `packages/settings/src/registry.ts:45-67`
 - Modify: `packages/transactions/src/utils/index.ts:1-96`
 - Test: `packages/transactions/src/utils/index.test.ts`
 - Modify: `packages/common/src/components/support-view.tsx:37-55`
 
 **Interfaces:**
+
 - Produces:
   - Setting slug `"withdrawal_enabled"` (`boolean`, default `true`, category `"finance"`, `isPublic: true`)
   - `buildWhatsAppHref(link?: string, phone?: string): string` in `@repo/transactions/utils`
@@ -72,6 +76,7 @@ Expected: `Database check passed (...)`, 0 type errors, 0 lint warnings.
 - [ ] **Step 1: Write failing unit tests for `buildWhatsAppHref` in `packages/transactions/src/utils/index.test.ts`**
 
 Test:
+
 - Full `https://wa.me/...` link passes through.
 - Bare domain `wa.me/919876543210` gets `https://` prefixed.
 - 10-digit Indian phone number formats to `https://wa.me/91<digits>`.
@@ -95,6 +100,7 @@ Expected: PASS.
 ### Task 3: Auth Types, Schema, Service, & Admin Per-User Toggle (`@repo/auth`, `apps/admin`)
 
 **Files:**
+
 - Modify: `packages/auth/src/types/index.ts:10-22`
 - Modify: `packages/auth/src/server/internal/mapper.ts:10-24`
 - Modify: `packages/auth/src/schemas/index.ts:215-225`
@@ -106,6 +112,7 @@ Expected: PASS.
 - Modify: `apps/admin/src/features/admin/users/components/user-details-view.tsx:65-75, 261-273, 331-338`
 
 **Interfaces:**
+
 - Consumes: `walletTable.is_withdrawal_enabled` from Task 1
 - Produces:
   - `AuthUser.isWithdrawalEnabled: boolean`
@@ -126,6 +133,7 @@ Expected: PASS (0 type errors, 0 lint warnings).
 ### Task 4: Server Withdrawal Eligibility & Block Enforcement (`@repo/transactions`, `apps/main` actions)
 
 **Files:**
+
 - Modify: `packages/transactions/src/types/index.ts:85-103`
 - Modify: `packages/transactions/src/server/funds-service.ts:69-145, 388-531`
 - Create: `packages/transactions/src/server/internal/withdrawal-eligibility.ts` (pure validator helper tested via TDD)
@@ -133,6 +141,7 @@ Expected: PASS (0 type errors, 0 lint warnings).
 - Modify: `apps/main/src/features/funds/actions/funds.actions.ts:13-66`
 
 **Interfaces:**
+
 - Consumes: `walletTable.is_withdrawal_enabled`, `withdrawal_enabled`, `whatsapp_number`, `whatsapp_link`
 - Produces:
   - `UserFundsSettings.withdrawalEnabled`, `whatsappNumber`, `whatsappLink`
@@ -142,6 +151,7 @@ Expected: PASS (0 type errors, 0 lint warnings).
 - [ ] **Step 1: Write failing unit tests in `packages/transactions/src/server/internal/withdrawal-eligibility.test.ts`**
 
 Test `assertWithdrawalEligibility` rejects with exact messages when:
+
 - `!withdrawalEnabled` -> website disabled
 - `!isWithdrawalEnabled` -> user disabled
 - `walletBalance < minWithdrawalRupees` -> balance below min withdrawal
@@ -165,11 +175,13 @@ Expected: PASS.
 ### Task 5: User `/funds` Withdrawal Modal, Action Buttons & WhatsApp Support (`apps/main`)
 
 **Files:**
+
 - Modify: `apps/main/src/features/funds/components/funds-action-buttons.tsx:1-58`
 - Modify: `apps/main/src/features/funds/components/withdrawal-modal.tsx:1-454`
 - Modify: `apps/main/src/features/funds/components/funds-view.tsx:1-118`
 
 **Interfaces:**
+
 - Consumes: `UserFundsInitialData` (`isWithdrawalEnabled`, `hasDeposited`, `hasPlayedBet`), `UserFundsSettings` (`withdrawalEnabled`, `whatsappLink`, `whatsappNumber`), `buildWhatsAppHref` from `@repo/transactions/utils`
 
 - [ ] **Step 1: Update `FundsActionButtons` so `Withdraw` stays clickable when withdrawals are disabled globally or per-user (keeping deposit/frozen/maintenance disabling intact)**
@@ -189,4 +201,3 @@ Expected: PASS (0 warnings).
 
 - [ ] **Step 1: Format all modified files**
 - [ ] **Step 2: Run all unit tests, `db:check`, `check-types`, `lint` across affected packages, and `admin` build**
-

@@ -143,7 +143,10 @@ export function GameRatesView({ markets, rates }: GameRatesViewProps) {
                       {rate.gameName}
                     </span>
                     {rate.isFeatured ? (
-                      <Badge variant="default" className="h-4 px-1.5 text-[9px]">
+                      <Badge
+                        variant="default"
+                        className="h-4 px-1.5 text-[9px]"
+                      >
                         Featured
                       </Badge>
                     ) : null}
@@ -195,7 +198,8 @@ export function GameRatesView({ markets, rates }: GameRatesViewProps) {
                         {market.name}
                       </div>
                       <div className="text-[11px] text-muted-foreground">
-                        {mRates.length} custom rate{mRates.length === 1 ? "" : "s"}
+                        {mRates.length} custom rate
+                        {mRates.length === 1 ? "" : "s"}
                       </div>
                     </div>
                   </div>
@@ -231,4 +235,3 @@ export function GameRatesView({ markets, rates }: GameRatesViewProps) {
     </div>
   );
 }
-

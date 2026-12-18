@@ -8,4 +8,3 @@ export const OPTIONS = () => optionsResponse();
 export const GET = authedRoute({}, ({ user }) =>
   referralsService.getUserReferralsPageData(user.id),
 );
-

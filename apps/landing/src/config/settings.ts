@@ -10,11 +10,9 @@ export const landingSettings = {
   appName,
   shortCode: siteConfig.name,
   logoSrc: logo.src,
-  description:
-    `${appName} — India's #1 Most Trusted Satta Matka Platform. Check live Kalyan Matka & market results, historical Jodi & Panel charts, and download the official APK free.`,
+  description: `${appName} — India's #1 Most Trusted Satta Matka Platform. Check live Kalyan Matka & market results, historical Jodi & Panel charts, and download the official APK free.`,
   tagline: "India's Most Trusted Satta Matka Platform",
-  longDescription:
-    `${appName} is India's largest and most trusted online Satta Matka platform, trusted by over 10 million players across India. Explore live open and close results across top markets including Kalyan Matka, Mumbai Matka, Single Ank, Jodi, Single Pana, Double Pana, Triple Pana, Half Sangam, and Full Sangam with top market rates. Featuring instant live results, historical Jodi & Panel charts, dedicated customer support, and a 100% secure experience on web and Android.`,
+  longDescription: `${appName} is India's largest and most trusted online Satta Matka platform, trusted by over 10 million players across India. Explore live open and close results across top markets including Kalyan Matka, Mumbai Matka, Single Ank, Jodi, Single Pana, Double Pana, Triple Pana, Half Sangam, and Full Sangam with top market rates. Featuring instant live results, historical Jodi & Panel charts, dedicated customer support, and a 100% secure experience on web and Android.`,
   trustTagline: `India's #1 Most Trusted Online Satta Matka & ${appName} App`,
 
   productionUrl,
@@ -71,8 +69,7 @@ export const landingSettings = {
     },
     {
       title: "Mobile-First Android & Web App",
-      description:
-        `Ultra-fast web app across any browser plus the free official ${appName} Android APK for smooth access on mobile.`,
+      description: `Ultra-fast web app across any browser plus the free official ${appName} Android APK for smooth access on mobile.`,
     },
     {
       title: "Superfast Payouts to Bank",
@@ -90,8 +87,7 @@ export const landingSettings = {
     {
       number: "1",
       title: "Download APK or Open Web App",
-      description:
-        `Download the official ${appName} Android APK for free or open the web portal directly in your browser.`,
+      description: `Download the official ${appName} Android APK for free or open the web portal directly in your browser.`,
     },
     {
       number: "2",
@@ -102,36 +98,30 @@ export const landingSettings = {
     {
       number: "3",
       title: "Track Results & Charts Live",
-      description:
-        `Follow Kalyan, Mumbai, Milan, and Rajdhani markets in real time and tap any chart icon on ${appName} to view Jodi & Panel charts.`,
+      description: `Follow Kalyan, Mumbai, Milan, and Rajdhani markets in real time and tap any chart icon on ${appName} to view Jodi & Panel charts.`,
     },
   ],
 
   faqs: [
     {
       question: `What is ${appName}?`,
-      answer:
-        `${appName} is India's trusted online Satta Matka platform for Kalyan Matka, Mumbai Matka, Single Ank, Jodi, Panna, Sangam live results, charts, and web play.`,
+      answer: `${appName} is India's trusted online Satta Matka platform for Kalyan Matka, Mumbai Matka, Single Ank, Jodi, Panna, Sangam live results, charts, and web play.`,
     },
     {
       question: `How do I download the ${appName} APK?`,
-      answer:
-        `You can download the official ${appName} Android APK directly using the Download APK button on this page for fast mobile access.`,
+      answer: `You can download the official ${appName} Android APK directly using the Download APK button on this page for fast mobile access.`,
     },
     {
       question: `How do I view Jodi & Panel charts on ${appName}?`,
-      answer:
-        `Tap the chart icon on any live market card to open the interactive historical Jodi and Panel chart on ${appName}.`,
+      answer: `Tap the chart icon on any live market card to open the interactive historical Jodi and Panel chart on ${appName}.`,
     },
     {
       question: `What Satta Matka markets are available on ${appName}?`,
-      answer:
-        `${appName} covers major Matka markets including Kalyan Matka, Mumbai Matka, Milan Day, Milan Night, Rajdhani Day, Rajdhani Night, and more with live open & close timings.`,
+      answer: `${appName} covers major Matka markets including Kalyan Matka, Mumbai Matka, Milan Day, Milan Night, Rajdhani Day, Rajdhani Night, and more with live open & close timings.`,
     },
     {
       question: `Can I access ${appName} online without installing an app?`,
-      answer:
-        `Yes. Click Play Online in the navigation bar to open the ${appName} web portal directly in any mobile or desktop browser.`,
+      answer: `Yes. Click Play Online in the navigation bar to open the ${appName} web portal directly in any mobile or desktop browser.`,
     },
   ],
 

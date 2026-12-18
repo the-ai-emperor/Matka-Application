@@ -11,9 +11,8 @@ import {
 } from "@/lib/landing-api";
 
 export function PrivacyDynamicContacts() {
-  const [support, setSupport] = React.useState<LandingSupportConfig>(
-    EMPTY_SUPPORT_CONFIG,
-  );
+  const [support, setSupport] =
+    React.useState<LandingSupportConfig>(EMPTY_SUPPORT_CONFIG);
 
   React.useEffect(() => {
     const controller = new AbortController();
@@ -51,7 +50,10 @@ export function PrivacyDynamicContacts() {
         <li>
           <strong>Helpline / WhatsApp:</strong>{" "}
           {whatsappUrl ? (
-            <a href={whatsappUrl} className="text-blue-600 underline">
+            <a
+              href={whatsappUrl}
+              className="text-blue-600 underline"
+            >
               {formatPhoneDisplay(phone)}
             </a>
           ) : (
@@ -62,4 +64,3 @@ export function PrivacyDynamicContacts() {
     </>
   );
 }
-

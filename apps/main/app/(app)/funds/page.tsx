@@ -12,13 +12,25 @@ export const metadata: Metadata = {
   description: "Deposit, withdraw, and inspect wallet transactions.",
 };
 
-export default async function FundsPage() {
-  const session = await getCurrentAuth();
+interface FundsPageProps {
+  searchParams: Promise<{ deposit?: string }>;
+}
+
+export default async function FundsPage({ searchParams }: FundsPageProps) {
+  const [{ deposit }, session] = await Promise.all([
+    searchParams,
+    getCurrentAuth(),
+  ]);
   if (!session) {
     redirect("/login");
   }
 
   const initialData = await getUserFundsInitialData(session.user);
 
-  return <FundsView initialData={initialData} />;
+  return (
+    <FundsView
+      initialData={initialData}
+      depositSuccess={deposit === "success"}
+    />
+  );
 }

@@ -38,28 +38,33 @@ export function MarketingHowToPlay() {
 
         {/* 3-step cards */}
         <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-          {landingSettings.howToPlay.map(({ number, title, description }, idx) => {
-            const Icon = stepIcons[idx % stepIcons.length]!;
-            return (
-              <div
-                key={number}
-                className="relative flex flex-col items-center rounded-2xl border border-border/70 bg-card/80 p-6 text-center shadow-sm backdrop-blur-xs transition-all hover:border-primary/50"
-              >
-                <div className="font-heading absolute -top-4 flex size-8 items-center justify-center rounded-full bg-primary text-sm font-black text-primary-foreground shadow-md shadow-primary/30">
-                  {number}
+          {landingSettings.howToPlay.map(
+            ({ number, title, description }, idx) => {
+              const Icon = stepIcons[idx % stepIcons.length]!;
+              return (
+                <div
+                  key={number}
+                  className="relative flex flex-col items-center rounded-2xl border border-border/70 bg-card/80 p-6 text-center shadow-sm backdrop-blur-xs transition-all hover:border-primary/50"
+                >
+                  <div className="font-heading absolute -top-4 flex size-8 items-center justify-center rounded-full bg-primary text-sm font-black text-primary-foreground shadow-md shadow-primary/30">
+                    {number}
+                  </div>
+                  <div className="mt-2 mb-4 flex size-14 items-center justify-center rounded-2xl border border-primary/40 bg-primary/10 text-primary">
+                    <Icon
+                      className="size-7"
+                      aria-hidden="true"
+                    />
+                  </div>
+                  <h3 className="font-heading mb-2 text-base font-bold text-foreground">
+                    {title}
+                  </h3>
+                  <p className="text-xs leading-relaxed text-muted-foreground">
+                    {description}
+                  </p>
                 </div>
-                <div className="mt-2 mb-4 flex size-14 items-center justify-center rounded-2xl border border-primary/40 bg-primary/10 text-primary">
-                  <Icon className="size-7" aria-hidden="true" />
-                </div>
-                <h3 className="font-heading mb-2 text-base font-bold text-foreground">
-                  {title}
-                </h3>
-                <p className="text-xs leading-relaxed text-muted-foreground">
-                  {description}
-                </p>
-              </div>
-            );
-          })}
+              );
+            },
+          )}
         </div>
 
         {/* Action Buttons */}
@@ -73,7 +78,10 @@ export function MarketingHowToPlay() {
                 size="lg"
                 className="h-11 bg-primary px-6 font-bold text-primary-foreground shadow-lg shadow-primary/25 transition-transform hover:brightness-110 active:scale-95"
               >
-                <IconDownload className="size-4" aria-hidden="true" />
+                <IconDownload
+                  className="size-4"
+                  aria-hidden="true"
+                />
                 Download APK
               </Button>
             </a>
@@ -90,18 +98,28 @@ export function MarketingHowToPlay() {
                   : "bg-primary text-primary-foreground shadow-lg shadow-primary/25 hover:brightness-110",
               )}
             >
-              <IconPlayerPlay className="size-4 fill-current" aria-hidden="true" />
+              <IconPlayerPlay
+                className="size-4 fill-current"
+                aria-hidden="true"
+              />
               Play Online Now
             </Button>
           </a>
 
           {hasWhatsapp && (
-            <a href={whatsappLink} target="_blank" rel="noopener noreferrer">
+            <a
+              href={whatsappLink}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
               <Button
                 size="lg"
                 className="h-11 border border-emerald-400 bg-emerald-600 px-6 font-bold text-white hover:bg-emerald-500"
               >
-                <IconBrandWhatsapp className="size-4" aria-hidden="true" />
+                <IconBrandWhatsapp
+                  className="size-4"
+                  aria-hidden="true"
+                />
                 WhatsApp Help
               </Button>
             </a>
@@ -111,4 +129,3 @@ export function MarketingHowToPlay() {
     </section>
   );
 }
-

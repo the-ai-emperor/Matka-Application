@@ -10,4 +10,3 @@ export const POST = publicMutationRoute(
   { body: forgotPasswordResetSchema },
   ({ body }) => authService.resetPasswordWithOtp(body),
 );
-

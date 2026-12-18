@@ -11,7 +11,10 @@ export function SupportLoadingSkeleton() {
         <div className="mb-10 space-y-3 text-center sm:mb-12">
           <div className="flex flex-wrap items-center justify-center gap-2">
             <div className="inline-flex items-center gap-1.5 rounded-full border border-primary/40 bg-primary/10 px-3 py-1 text-[11px] font-bold tracking-wider text-primary uppercase">
-              <IconHeadset className="size-3.5" aria-hidden="true" />
+              <IconHeadset
+                className="size-3.5"
+                aria-hidden="true"
+              />
               <span>Official Support</span>
             </div>
           </div>
@@ -44,4 +47,3 @@ export function SupportLoadingSkeleton() {
     </section>
   );
 }
-

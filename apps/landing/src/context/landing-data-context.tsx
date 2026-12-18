@@ -2,7 +2,12 @@
 
 import * as React from "react";
 import { sanitizeClientErrorMessage } from "@repo/core/http";
-import type { GameRate, Market, MarketHoliday, MarketResult } from "@repo/markets/types";
+import type {
+  GameRate,
+  Market,
+  MarketHoliday,
+  MarketResult,
+} from "@repo/markets/types";
 import {
   EMPTY_SUPPORT_CONFIG,
   fetchDefaultGameRatesApi,
@@ -60,13 +65,17 @@ export function LandingDataProvider({
 }) {
   const [markets, setMarkets] = React.useState<Market[]>([]);
   const [holidays, setHolidays] = React.useState<MarketHoliday[]>([]);
-  const [resultsMap, setResultsMap] = React.useState<Record<string, MarketResult>>({});
+  const [resultsMap, setResultsMap] = React.useState<
+    Record<string, MarketResult>
+  >({});
   const [rates, setRates] = React.useState<GameRate[]>([]);
-  const [support, setSupport] = React.useState<LandingSupportConfig>(EMPTY_SUPPORT_CONFIG);
+  const [support, setSupport] =
+    React.useState<LandingSupportConfig>(EMPTY_SUPPORT_CONFIG);
 
   const [isLoading, setIsLoading] = React.useState<boolean>(true);
   const [isRatesLoading, setIsRatesLoading] = React.useState<boolean>(true);
-  const [isSettingsLoading, setIsSettingsLoading] = React.useState<boolean>(true);
+  const [isSettingsLoading, setIsSettingsLoading] =
+    React.useState<boolean>(true);
   const [isRefreshing, setIsRefreshing] = React.useState<boolean>(false);
   const [error, setError] = React.useState<string | null>(null);
   const [nowMs, setNowMs] = React.useState<number>(() => Date.now());

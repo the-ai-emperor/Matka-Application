@@ -22,4 +22,3 @@ export const POST = authedRoute({ body: resetOwnPinSchema }, ({ user, body }) =>
     confirmPin: body.pin,
   }),
 );
-

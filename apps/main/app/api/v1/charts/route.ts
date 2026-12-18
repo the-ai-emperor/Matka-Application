@@ -28,4 +28,3 @@ export const GET = publicRoute(
   },
   { cacheControl: "public, max-age=30, stale-while-revalidate=60" },
 );
-

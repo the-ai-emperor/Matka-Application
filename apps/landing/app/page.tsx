@@ -102,7 +102,10 @@ export default function LandingPage() {
             Skip to main content
           </a>
           <MarketingNavbar />
-          <main id="main-content" className="w-full flex-1 pt-16">
+          <main
+            id="main-content"
+            className="w-full flex-1 pt-16"
+          >
             <MarketingHero />
             <MarketingLiveMarkets />
             <MarketingAbout />

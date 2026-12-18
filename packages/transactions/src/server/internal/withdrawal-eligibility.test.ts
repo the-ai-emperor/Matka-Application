@@ -69,4 +69,3 @@ test("assertWithdrawalEligibility enforces minimum balance, deposit, and bet con
     /place at least one bet/i,
   );
 });
-

@@ -2,6 +2,7 @@
 
 import {
   createPayoutMethodSchema,
+  initiateAutomaticDepositSchema,
   listTransactionsSchema,
   payoutMethodIdSchema,
   requestManualDepositSchema,
@@ -43,6 +44,22 @@ export const requestManualDepositAction = authedAction
   .action(async ({ ctx, parsedInput }) => {
     const [transaction, walletAccount] = await Promise.all([
       transactionsService.requestManualDeposit(ctx.user, parsedInput),
+      transactionsService.getUserWalletAccount(ctx.user.id),
+    ]);
+    return {
+      transaction,
+      walletBalance: walletAccount.walletBalance,
+      walletStatus: walletAccount.walletStatus,
+      isWithdrawalEnabled: walletAccount.isWithdrawalEnabled,
+    };
+  });
+
+export const initiateAutomaticDepositAction = authedAction
+  .metadata({ name: "user.deposit.automatic" })
+  .inputSchema(initiateAutomaticDepositSchema)
+  .action(async ({ ctx, parsedInput }) => {
+    const [transaction, walletAccount] = await Promise.all([
+      transactionsService.initiateAutomaticDeposit(ctx.user, parsedInput),
       transactionsService.getUserWalletAccount(ctx.user.id),
     ]);
     return {

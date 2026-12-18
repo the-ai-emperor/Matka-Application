@@ -79,19 +79,28 @@ export function MarketingHero() {
                 size="lg"
                 className="h-11 w-full bg-primary px-6 text-sm font-bold text-primary-foreground shadow-lg shadow-primary/25 transition-transform hover:brightness-110 active:scale-95"
               >
-                <IconDownload className="size-4.5" aria-hidden="true" />
+                <IconDownload
+                  className="size-4.5"
+                  aria-hidden="true"
+                />
                 Download APK
               </Button>
             </a>
           )}
 
-          <a href={landingSettings.appUrl} className="w-full sm:w-auto">
+          <a
+            href={landingSettings.appUrl}
+            className="w-full sm:w-auto"
+          >
             <Button
               size="lg"
               variant={landingSettings.showApkDownload ? "outline" : "default"}
               className="h-11 w-full border-primary/60 px-6 text-sm font-bold text-foreground transition-transform hover:bg-primary/15 hover:text-primary active:scale-95"
             >
-              <IconPlayerPlay className="size-4.5 fill-current" aria-hidden="true" />
+              <IconPlayerPlay
+                className="size-4.5 fill-current"
+                aria-hidden="true"
+              />
               Play Online
             </Button>
           </a>
@@ -107,7 +116,10 @@ export function MarketingHero() {
                 size="lg"
                 className="h-11 w-full border border-emerald-400 bg-emerald-600 px-6 text-sm font-bold text-white shadow-lg shadow-emerald-500/20 transition-transform hover:bg-emerald-500 active:scale-95"
               >
-                <IconBrandWhatsapp className="size-4.5" aria-hidden="true" />
+                <IconBrandWhatsapp
+                  className="size-4.5"
+                  aria-hidden="true"
+                />
                 WhatsApp Us
               </Button>
             </a>
@@ -121,7 +133,10 @@ export function MarketingHero() {
               key={text}
               className="flex items-center justify-center gap-2.5 rounded-xl border border-border/70 bg-card/70 px-4 py-3 text-xs font-bold text-foreground shadow-xs backdrop-blur-xs transition-colors hover:border-primary/50 sm:text-sm"
             >
-              <Icon className="size-4.5 shrink-0 text-primary" aria-hidden="true" />
+              <Icon
+                className="size-4.5 shrink-0 text-primary"
+                aria-hidden="true"
+              />
               <span>{text}</span>
             </div>
           ))}
@@ -130,4 +145,3 @@ export function MarketingHero() {
     </section>
   );
 }
-

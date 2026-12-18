@@ -1,8 +1,5 @@
 import { siteConfig } from "@repo/config";
-import {
-  parseApiResponse,
-  sanitizeClientErrorMessage,
-} from "@repo/core/http";
+import { parseApiResponse, sanitizeClientErrorMessage } from "@repo/core/http";
 import type {
   GameRate,
   Market,
@@ -102,7 +99,10 @@ export function fetchDefaultGameRatesApi(
 export function fetchPublicSettingsApi(
   signal?: AbortSignal,
 ): Promise<PublicSettingsApiPayload> {
-  return fetchJsonEndpoint<PublicSettingsApiPayload>("/api/v1/settings", signal);
+  return fetchJsonEndpoint<PublicSettingsApiPayload>(
+    "/api/v1/settings",
+    signal,
+  );
 }
 
 export function formatLandingResult(
@@ -229,7 +229,9 @@ export interface LandingRateRow {
 
 export function resolveDisplayRates(rates: GameRate[]): LandingRateRow[] {
   return rates
-    .filter((rate) => rate.marketId === null && rate.isActive && !rate.isDeleted)
+    .filter(
+      (rate) => rate.marketId === null && rate.isActive && !rate.isDeleted,
+    )
     .map((rate) => ({
       type: rate.gameName,
       bet: rate.baseValue,
@@ -247,6 +249,8 @@ export function buildAbsoluteAssetUrl(base: string, pathOrUrl: string): string {
     return pathOrUrl;
   }
   const normalizedBase = base.replace(/\/+$/, "");
-  const normalizedPath = pathOrUrl.startsWith("/") ? pathOrUrl : `/${pathOrUrl}`;
+  const normalizedPath = pathOrUrl.startsWith("/")
+    ? pathOrUrl
+    : `/${pathOrUrl}`;
   return `${normalizedBase}${normalizedPath}`;
 }

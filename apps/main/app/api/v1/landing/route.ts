@@ -8,4 +8,3 @@ export const OPTIONS = () => optionsResponse();
 export const GET = publicRoute(() => getLandingPayload(), {
   cacheControl: "public, max-age=15, stale-while-revalidate=30",
 });
-

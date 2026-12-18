@@ -10,7 +10,10 @@ export function MarketsLoadingSkeleton() {
       <div className="mx-auto max-w-5xl px-4 sm:px-6">
         <div className="mb-8 space-y-2 text-center sm:mb-12">
           <div className="inline-flex items-center gap-1.5 rounded-full border border-primary/40 bg-primary/10 px-3.5 py-1 text-xs font-bold tracking-wider text-primary uppercase">
-            <IconDice5 className="size-4 animate-spin" aria-hidden="true" />
+            <IconDice5
+              className="size-4 animate-spin"
+              aria-hidden="true"
+            />
             <span>Market Results</span>
           </div>
 
@@ -47,4 +50,3 @@ export function MarketsLoadingSkeleton() {
     </section>
   );
 }
-

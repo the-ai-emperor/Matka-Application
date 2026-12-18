@@ -43,4 +43,3 @@ export function RowPinButton<TData>({
     </Button>
   );
 }
-

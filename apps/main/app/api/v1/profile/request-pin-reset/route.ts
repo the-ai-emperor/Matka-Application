@@ -8,4 +8,3 @@ export const OPTIONS = () => optionsResponse();
 export const POST = authedRoute({}, ({ user }) =>
   authService.requestPasswordReset({ phone: user.phone }),
 );
-

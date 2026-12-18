@@ -7,4 +7,3 @@ export const OPTIONS = () => optionsResponse();
 export const POST = publicMutationRoute({}, async () => ({
   loggedOut: true as const,
 }));
-

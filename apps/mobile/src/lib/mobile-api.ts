@@ -18,10 +18,7 @@ import type {
 } from "@repo/auth/types";
 import type { SupportConfig } from "@repo/common/components/support-view";
 import { siteConfig } from "@repo/config";
-import {
-  parseApiResponse,
-  sanitizeClientErrorMessage,
-} from "@repo/core/http";
+import { parseApiResponse, sanitizeClientErrorMessage } from "@repo/core/http";
 import type {
   GameRate,
   Market,
@@ -274,7 +271,9 @@ export function fetchMobileChartsApi(
   signal?: AbortSignal,
 ): Promise<MobileChartsResponse> {
   const query = marketId ? `?id=${encodeURIComponent(marketId)}` : "";
-  return requestJson<MobileChartsResponse>(`/api/v1/charts${query}`, { signal });
+  return requestJson<MobileChartsResponse>(`/api/v1/charts${query}`, {
+    signal,
+  });
 }
 
 export function fetchMobileDefaultGameRatesApi(
@@ -294,4 +293,3 @@ export function fetchMobileReferralsApi(
     signal,
   });
 }
-

@@ -12,6 +12,7 @@ import { referralsErrors } from "./schema/referrals/referrals/referrals.errors";
 import { userReferralCodesErrors } from "./schema/referrals/user_referral_codes/user_referral_codes.errors";
 import { appSettingsErrors } from "./schema/settings/app_settings/app_settings.errors";
 import { payoutMethodsErrors } from "./schema/transactions/payout_methods/payout_methods.errors";
+import { paymentsErrors } from "./schema/transactions/payments/payments.errors";
 import { transactionsErrors } from "./schema/transactions/transactions/transactions.errors";
 
 export interface DbErrorDefinition {
@@ -75,6 +76,7 @@ export const dbErrors = composeDbErrors([
   marketBetsErrors,
   marketResultsErrors,
   transactionsErrors,
+  paymentsErrors,
   payoutMethodsErrors,
   bonusesErrors,
   bonusClaimsErrors,

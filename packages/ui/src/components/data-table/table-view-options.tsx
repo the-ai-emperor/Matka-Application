@@ -68,7 +68,10 @@ export function TableViewOptions<TData>({
   };
 
   return (
-    <div className="relative inline-block" ref={containerRef}>
+    <div
+      className="relative inline-block"
+      ref={containerRef}
+    >
       <Button
         type="button"
         variant="outline"

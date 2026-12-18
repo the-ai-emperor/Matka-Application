@@ -90,6 +90,8 @@ export async function getUserFundsSettings(
   return {
     maintenanceMode: Boolean(bySlug.get("maintenance_mode")),
     withdrawalEnabled: bySlug.get("withdrawal_enabled") !== false,
+    automaticDepositEnabled: bySlug.get("automatic_deposit_enabled") !== false,
+    manualDepositEnabled: bySlug.get("manual_deposit_enabled") !== false,
     minDepositRupees: num("min_deposit_rupees", 500),
     maxDepositRupees: num("max_deposit_rupees", 100000),
     minWithdrawalRupees: num("min_withdrawal_rupees", 1000),
@@ -344,10 +346,8 @@ export async function requestManualDeposit(
     throw Err.validation("Temporarily restricted during system maintenance.");
   }
 
-  if (!settings.withdrawalEnabled) {
-    throw Err.forbidden(
-      "Withdrawals are currently disabled across the website.",
-    );
+  if (!settings.manualDepositEnabled) {
+    throw Err.forbidden("Manual UPI deposits are currently disabled.");
   }
 
   if (parsed.amount < settings.minDepositRupees) {

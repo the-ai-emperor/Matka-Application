@@ -33,7 +33,10 @@ export function MarketingGameRates() {
           <div className="flex items-center justify-center gap-3">
             <div className="h-px w-16 bg-gradient-to-r from-transparent to-primary/60" />
             <div className="rounded-full border border-primary/40 bg-primary/20 p-1.5 text-primary">
-              <IconCrown className="size-4" aria-hidden="true" />
+              <IconCrown
+                className="size-4"
+                aria-hidden="true"
+              />
             </div>
             <div className="h-px w-16 bg-gradient-to-l from-transparent to-primary/60" />
           </div>
@@ -48,7 +51,10 @@ export function MarketingGameRates() {
           </div>
 
           {isRatesLoading ? (
-            <div className="divide-y divide-border/40" aria-busy="true">
+            <div
+              className="divide-y divide-border/40"
+              aria-busy="true"
+            >
               {Array.from({ length: 6 }).map((_, idx) => (
                 <div
                   key={idx}
@@ -114,7 +120,10 @@ export function MarketingGameRates() {
               size="lg"
               className="h-11 bg-primary px-8 text-sm font-bold text-primary-foreground shadow-lg shadow-primary/25 transition-transform hover:brightness-110 active:scale-95"
             >
-              <IconPlayerPlay className="size-4 fill-current" aria-hidden="true" />
+              <IconPlayerPlay
+                className="size-4 fill-current"
+                aria-hidden="true"
+              />
               Play Online Now
             </Button>
           </a>

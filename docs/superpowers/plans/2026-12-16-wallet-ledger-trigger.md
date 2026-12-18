@@ -32,10 +32,12 @@
 ### Task 1: Shared Memoized Wallet Balance Formula (`@repo/auth`)
 
 **Files:**
+
 - Create: `packages/auth/src/lib/wallet.ts`
 - Test: `packages/auth/src/lib/wallet.test.ts`
 
 **Interfaces:**
+
 - Produces:
   - `WalletBalanceBreakdown` interface (`deposit`, `withdrawal`, `bet`, `bet_win`, `bet_refund`, `settlement_add`, `settlement_subtract`, `bonus`, `locked_balance` — all `number`)
   - `calculateWalletBalance(wallet?: Partial<WalletBalanceBreakdown> | null): number`
@@ -65,7 +67,10 @@ test("calculateWalletBalance applies the exact formula", () => {
 test("calculateWalletBalance handles null, undefined, partial objects, and negative net totals", () => {
   assert.equal(calculateWalletBalance(null), 0);
   assert.equal(calculateWalletBalance(undefined), 0);
-  assert.equal(calculateWalletBalance({ deposit: 500, locked_balance: 200 }), 300);
+  assert.equal(
+    calculateWalletBalance({ deposit: 500, locked_balance: 200 }),
+    300,
+  );
   assert.equal(calculateWalletBalance({ bet_win: 0, withdrawal: 1000 }), -1000);
 });
 
@@ -107,12 +112,14 @@ git commit -m "feat(auth): add memoized wallet balance formula"
 ### Task 2: Update `wallet` Drizzle Schema, Zod, Errors & Generate Backfill Migration (`@repo/database`)
 
 **Files:**
+
 - Modify: `packages/database/src/schema/auth/wallet/wallet.table.ts:1-32`
 - Modify: `packages/database/src/schema/auth/wallet/wallet.zod.ts:1-25`
 - Modify: `packages/database/src/schema/auth/wallet/wallet.errors.ts:1-18`
 - Create: `packages/database/drizzle/<timestamp>_wallet_kind_columns/migration.sql` (via `db:generate` + backfill SQL edit)
 
 **Interfaces:**
+
 - Produces:
   - `walletTable` columns: `id`, `auth_id`, `status`, `deposit`, `withdrawal`, `bet`, `bet_win`, `bet_refund`, `settlement_add`, `settlement_subtract`, `bonus`, `locked_balance`, `created_at`, `updated_at`
   - `WalletRow`, `WalletInsert`, `walletSelectSchema`, `walletInsertSchema`, `walletUpdateSchema`
@@ -130,6 +137,7 @@ In `wallet.errors.ts`, replace `wallet_balance_non_negative_ck` with entries for
 
 Run: `pnpm --filter @repo/database db:generate --name wallet_kind_columns`
 Inspect the generated `packages/database/drizzle/*_wallet_kind_columns/migration.sql`. Ensure the SQL order is:
+
 1. Prepend `-- DESTRUCTIVE: replaces wallet.balance with per-transaction-kind sum columns and locked_balance`.
 2. Add the 9 `bigint DEFAULT 0 NOT NULL` columns and 9 `CHECK` constraints first.
 3. Insert missing `public.wallet (auth_id)` rows for any `auth_id` in `public.transactions` (`ON CONFLICT ("auth_id") DO NOTHING`), then `UPDATE public.wallet w` from an aggregated `public.transactions` CTE (`SUM(amount) FILTER (WHERE status = 'success' AND kind = '<kind>')` for each of the 8 kinds, and `SUM(amount) FILTER (WHERE status = 'pending' AND kind = 'withdrawal')` for `locked_balance`).
@@ -152,12 +160,14 @@ git commit -m "feat(database): replace wallet.balance with kind sum and locked_b
 ### Task 3: Add PostgreSQL Transaction-to-Wallet Sync Trigger (`@repo/database`)
 
 **Files:**
+
 - Create: `packages/database/src/schema/transactions/_fn/trgfn_transactions_sync_wallet.sql`
 - Create: `packages/database/src/schema/transactions/transactions/transactions.triggers.sql`
 
 - [ ] **Step 1: Write `packages/database/src/schema/transactions/_fn/trgfn_transactions_sync_wallet.sql`**
 
 Create `public.trgfn_transactions_sync_wallet()` (`RETURNS trigger LANGUAGE plpgsql VOLATILE SET search_path = public, pg_temp`) following `.ai/db/code-style.md` (`p_` / `v_` prefixes, schema-qualified `public.wallet`, `REVOKE ALL ON FUNCTION ... FROM PUBLIC`):
+
 - Compute 9 `v_old_*` bigint locals (if `TG_OP IN ('UPDATE', 'DELETE')`):
   - If `OLD.status = 'success'`, assign `OLD.amount` to the local matching `OLD.kind`.
   - Else if `OLD.kind = 'withdrawal' AND OLD.status = 'pending'`, assign `OLD.amount` to `v_old_locked_balance`.
@@ -175,9 +185,10 @@ Create `public.trgfn_transactions_sync_wallet()` (`RETURNS trigger LANGUAGE plpg
 -- Synchronizes per-kind totals and locked_balance in public.wallet whenever public.transactions changes.
 DROP TRIGGER IF EXISTS transactions_sync_wallet_trg ON public.transactions;
 
-CREATE TRIGGER transactions_sync_wallet_trg
-AFTER INSERT OR UPDATE OR DELETE ON public.transactions FOR EACH ROW
-EXECUTE FUNCTION public.trgfn_transactions_sync_wallet ();
+CREATE TRIGGER transactions_sync_wallet_trg AFTER INSERT
+OR
+UPDATE
+OR DELETE ON public.transactions FOR EACH ROW EXECUTE FUNCTION public.trgfn_transactions_sync_wallet ();
 ```
 
 - [ ] **Step 3: Format and verify `@repo/database` SQL composition**
@@ -197,10 +208,12 @@ git commit -m "feat(database): add transactions trigger to sync wallet columns"
 ### Task 4: Update `@repo/auth` Mapper & Admin Users Balance Sorting
 
 **Files:**
+
 - Modify: `packages/auth/src/server/internal/mapper.ts:1-33`
 - Modify: `packages/auth/src/server/admin-users-service.ts:97-110`
 
 **Interfaces:**
+
 - Consumes: `calculateWalletBalance` from `../../lib/wallet`, updated `walletTable` from Task 2
 
 - [ ] **Step 1: Update `toAuthUser` in `packages/auth/src/server/internal/mapper.ts`**
@@ -229,12 +242,14 @@ git commit -m "refactor(auth): compute user balance via shared formula"
 ### Task 5: Update `@repo/transactions` Pre-Flight Checks & Post-Mutation Reads
 
 **Files:**
+
 - Modify: `packages/transactions/src/server/internal/wallet-tx.ts:1-101`
 - Test: `packages/transactions/src/server/internal/wallet-tx.test.ts`
 - Modify: `packages/transactions/src/server/funds-service.ts:113-139, 344-383, 446-507`
 - Modify: `packages/transactions/src/server/transactions-service.ts:334-346, 418-426, 488-494, 530-555`
 
 **Interfaces:**
+
 - Consumes: `calculateWalletBalance` from `@repo/auth/lib/wallet`, updated `walletTable` from Task 2
 - Produces:
   - `getAppliedWalletDelta(kind: TransactionKind, status: TransactionStatus, amount: number): number`
@@ -244,6 +259,7 @@ git commit -m "refactor(auth): compute user balance via shared formula"
 - [ ] **Step 1: Write failing unit tests for `getAppliedWalletDelta` in `packages/transactions/src/server/internal/wallet-tx.test.ts`**
 
 Verify:
+
 - `withdrawal` returns `-amount` for `pending` and `success`, `0` for `failed`.
 - `bet` returns `-amount` ONLY for `success`, and `0` for `pending` and `failed`.
 - `settlement_subtract` returns `-amount` only for `success`.
@@ -290,12 +306,14 @@ git commit -m "refactor(transactions): verify wallet via formula and rely on db 
 ### Task 6: Update `@repo/markets` & `@repo/bonuses` Services
 
 **Files:**
+
 - Modify: `packages/markets/src/server/internal/bet-wallet-tx.ts:1-96`
 - Modify: `packages/markets/src/server/bets-service.ts:75-80, 644-708, 1094-1180, 1236-1248`
 - Modify: `packages/markets/src/server/results-service.ts:965-1016, 1095-1126`
 - Modify: `packages/bonuses/src/server/bonuses-service.ts:478-623`
 
 **Interfaces:**
+
 - Consumes: `calculateWalletBalance` from `@repo/auth/lib/wallet`, updated `walletTable` from Task 2
 - Produces:
   - `lockAndVerifyBetWalletDelta(tx: DbTransaction, authId: string, delta: number): Promise<number>`
@@ -317,8 +335,9 @@ Replace `lockAndApplyBetWalletDelta` with `lockAndVerifyBetWalletDelta(tx, authI
 - [ ] **Step 3: Update `packages/bonuses/src/server/bonuses-service.ts`**
 
 In `claimBonusRewardInTx`:
+
 - Keep `INSERT ... ON CONFLICT DO NOTHING` on `walletTable` and `SELECT ... FOR UPDATE` checking `wallet.status !== "active"`.
-- Remove the manual `tx.update(walletTable).set({ balance: sql\`...\` })` query after inserting `transactionsTable`.
+- Remove the manual `tx.update(walletTable).set({ balance: sql\`...\` })`query after inserting`transactionsTable`.
 - Instead, after inserting `transactionsTable` (`kind: "bonus"`, `status: "success"`), select the 9 sum columns from `walletTable` (`where eq(walletTable.id, wallet.id)`) and return `newBalance: updatedWallet ? calculateWalletBalance(updatedWallet) : null`.
 
 - [ ] **Step 4: Verify `@repo/markets` and `@repo/bonuses`**
@@ -345,6 +364,7 @@ Expected: Exits 0 cleanly.
 - [ ] **Step 2: Run unit tests, DB check, type-check, lint, and build across the monorepo**
 
 Run:
+
 ```bash
 node --test packages/auth/src/lib/wallet.test.ts packages/transactions/src/server/internal/wallet-tx.test.ts
 pnpm --filter @repo/database db:check
@@ -352,6 +372,7 @@ pnpm check-types
 pnpm lint
 pnpm build
 ```
+
 Expected: All unit tests pass, `db:check` passes, `check-types` passes across all workspaces, `lint` passes with 0 warnings, and `build` succeeds.
 
 - [ ] **Step 3: Final status check**
@@ -368,4 +389,3 @@ Expected: Clean working tree (or only expected committed changes; remind human t
 3. **Type consistency:** `WalletBalanceBreakdown`, `calculateWalletBalance`, `getAppliedWalletDelta`, `lockAndVerifyWalletForDelta`, `readWalletBalance`, `lockAndVerifyBetWalletDelta`, and `readBetWalletBalance` match identically across `Interfaces` and consumer tasks.
 4. **Review Focus:** All 5 failure modes (pending withdrawal lock/release, non-withdrawal pending & bet status, transaction edits changing `auth_id`/`kind`/`status`/`amount`, `deleteMarketResult`, memoization bounds/null-safety) are covered in Tasks 1, 3, 5, and 6.
 5. **Proportion:** Concise task specifications without bloated full-file code dumps.
-

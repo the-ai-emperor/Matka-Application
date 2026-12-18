@@ -22,4 +22,3 @@ export function getCommonPinningStyles<TData>(
     position: "sticky",
   };
 }
-

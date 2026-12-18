@@ -29,7 +29,10 @@ export function toAuthActionResult<TData>(
   }
 
   if (result.validationErrors) {
-    return { ok: false, error: "Please check your entered details and try again." };
+    return {
+      ok: false,
+      error: "Please check your entered details and try again.",
+    };
   }
 
   if (result.data !== undefined) {

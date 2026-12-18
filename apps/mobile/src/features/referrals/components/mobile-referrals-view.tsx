@@ -74,7 +74,10 @@ export function MobileReferralsView() {
         appName={siteConfig.name}
         mode="result-only"
       />
-      <ApplyReferrerBox referrerInfo={data.referrerInfo} mode="result-only" />
+      <ApplyReferrerBox
+        referrerInfo={data.referrerInfo}
+        mode="result-only"
+      />
       <UserReferralsList
         referrals={data.referrals}
         referralCode={data.profile.code}
@@ -84,4 +87,3 @@ export function MobileReferralsView() {
     </div>
   );
 }
-

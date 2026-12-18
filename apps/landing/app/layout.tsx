@@ -39,7 +39,9 @@ const organizationSchema = {
     reviewCount: landingSettings.schema.reviewCount,
     bestRating: landingSettings.schema.bestRating,
   },
-  sameAs: [landingSettings.productionUrl, landingSettings.appUrl].filter(Boolean),
+  sameAs: [landingSettings.productionUrl, landingSettings.appUrl].filter(
+    Boolean,
+  ),
 };
 
 const websiteSchema = {
@@ -121,7 +123,9 @@ export const metadata: Metadata = {
   },
   description: landingSettings.description,
   keywords: [...landingSettings.seoKeywords],
-  authors: [{ name: landingSettings.appName, url: landingSettings.productionUrl }],
+  authors: [
+    { name: landingSettings.appName, url: landingSettings.productionUrl },
+  ],
   creator: landingSettings.appName,
   publisher: landingSettings.appName,
   applicationName: landingSettings.appName,

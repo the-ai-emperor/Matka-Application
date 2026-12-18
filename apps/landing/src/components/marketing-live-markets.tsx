@@ -9,10 +9,7 @@ import {
 } from "@tabler/icons-react";
 import { landingSettings } from "@/config/settings";
 import { useLandingData } from "@/context/landing-data-context";
-import {
-  formatLandingResult,
-  getMarketDisplayStatus,
-} from "@/lib/landing-api";
+import { formatLandingResult, getMarketDisplayStatus } from "@/lib/landing-api";
 import { MarketsLoadingSkeleton } from "./markets-skeleton";
 
 export function MarketingLiveMarkets() {
@@ -41,7 +38,10 @@ export function MarketingLiveMarkets() {
         {/* Section Header */}
         <div className="mb-8 space-y-2 text-center sm:mb-12">
           <div className="inline-flex items-center gap-2 rounded-full border border-primary/40 bg-primary/10 px-3.5 py-1 text-xs font-bold tracking-wider text-primary uppercase">
-            <IconDice5 className="size-4" aria-hidden="true" />
+            <IconDice5
+              className="size-4"
+              aria-hidden="true"
+            />
             <span>Market Results</span>
             {markets.length > 0 && (
               <>
@@ -76,14 +76,18 @@ export function MarketingLiveMarkets() {
           </div>
 
           <p className="mx-auto max-w-lg text-sm text-muted-foreground sm:text-base">
-            Today&apos;s live draw results and timings for all {landingSettings.appName} markets.
+            Today&apos;s live draw results and timings for all{" "}
+            {landingSettings.appName} markets.
           </p>
         </div>
 
         {/* Error State */}
         {error && markets.length === 0 && (
           <div className="mx-auto max-w-md space-y-3 rounded-2xl border border-destructive/30 bg-destructive/5 p-8 text-center">
-            <IconAlertCircle className="mx-auto size-8 text-destructive" aria-hidden="true" />
+            <IconAlertCircle
+              className="mx-auto size-8 text-destructive"
+              aria-hidden="true"
+            />
             <p className="text-sm font-semibold text-foreground">
               Unable to load live markets at the moment.
             </p>
@@ -93,7 +97,10 @@ export function MarketingLiveMarkets() {
               onClick={refresh}
               className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-bold tracking-wider text-primary-foreground uppercase transition-opacity hover:opacity-95"
             >
-              <IconRefresh className="size-3.5" aria-hidden="true" />
+              <IconRefresh
+                className="size-3.5"
+                aria-hidden="true"
+              />
               <span>Retry</span>
             </button>
           </div>
@@ -114,7 +121,12 @@ export function MarketingLiveMarkets() {
             {markets.map((market) => {
               const result = resultsMap[market.id] ?? null;
               const resInfo = formatLandingResult(result);
-              const timing = getMarketDisplayStatus(market, holidays, result, now);
+              const timing = getMarketDisplayStatus(
+                market,
+                holidays,
+                result,
+                now,
+              );
               const chartsHref = `${landingSettings.appUrl}/charts?id=${encodeURIComponent(market.id)}`;
 
               return (
@@ -161,7 +173,10 @@ export function MarketingLiveMarkets() {
                       aria-label={`View ${market.name} charts`}
                       className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-emerald-500/35 bg-emerald-600/15 px-3.5 py-2 text-xs font-bold text-emerald-400 shadow-sm transition-all hover:border-emerald-400 hover:bg-emerald-600 hover:text-white active:scale-95 sm:px-4 sm:py-2.5 sm:text-sm"
                     >
-                      <IconChartBar className="size-3.5 sm:size-4" aria-hidden="true" />
+                      <IconChartBar
+                        className="size-3.5 sm:size-4"
+                        aria-hidden="true"
+                      />
                       <span>Charts</span>
                     </a>
 
@@ -194,4 +209,3 @@ export function MarketingLiveMarkets() {
     </section>
   );
 }
-

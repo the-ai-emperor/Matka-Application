@@ -21,10 +21,7 @@ import { Card, CardContent } from "@repo/ui/components/ui/card";
 import { Skeleton } from "@repo/ui/components/ui/skeleton";
 import { cn } from "@repo/ui/lib/utils";
 import { PhoneLink } from "./phone-link";
-import type {
-  ReferralViewMode,
-  SharedReferralSummary,
-} from "./referral-views";
+import type { ReferralViewMode, SharedReferralSummary } from "./referral-views";
 
 export interface ProfileMetaChipsProps {
   joinDate: string;
@@ -166,7 +163,10 @@ export function ProfileHeaderCard({
           </Button>
         </div>
 
-        <ProfileMetaChips joinDate={formattedJoinDate} userId={user.id} />
+        <ProfileMetaChips
+          joinDate={formattedJoinDate}
+          userId={user.id}
+        />
       </CardContent>
     </Card>
   );
@@ -256,7 +256,10 @@ export function ProfileSecurityCard({
   ];
 
   return (
-    <Card className="border-border/70 shadow-xs" size="sm">
+    <Card
+      className="border-border/70 shadow-xs"
+      size="sm"
+    >
       <CardContent className="space-y-1 p-2">
         {items.map((item) => {
           const Icon = item.icon;
@@ -288,7 +291,10 @@ export function ProfileSecurityCard({
 }
 
 export interface ProfileReferralCardProps {
-  initialSummary?: Pick<SharedReferralSummary, "code" | "totalReferrals"> | null;
+  initialSummary?: Pick<
+    SharedReferralSummary,
+    "code" | "totalReferrals"
+  > | null;
   siteUrl?: string;
   appName: string;
   mode?: ReferralViewMode;
@@ -364,7 +370,10 @@ export function ProfileReferralCard({
   const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
 
   return (
-    <Card className="border-border/70 shadow-xs" size="sm">
+    <Card
+      className="border-border/70 shadow-xs"
+      size="sm"
+    >
       <CardContent className="p-3 sm:p-3.5">
         {isLoading && summary === null ? (
           <div className="space-y-2 py-2">
@@ -447,4 +456,3 @@ export function ProfileReferralCard({
     </Card>
   );
 }
-

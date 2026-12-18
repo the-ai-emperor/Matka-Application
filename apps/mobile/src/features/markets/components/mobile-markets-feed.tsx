@@ -63,7 +63,8 @@ export function MobileMarketsFeed() {
         const count = res.settings.live_online_players_count;
         const variance = res.settings.live_online_players_variance;
         if (typeof count === "number" && count > 0) setLiveCount(count);
-        if (typeof variance === "number" && variance > 0) setLiveVariance(variance);
+        if (typeof variance === "number" && variance > 0)
+          setLiveVariance(variance);
       })
       .catch(() => {
         // Ignore settings failure and keep defaults
@@ -100,12 +101,18 @@ export function MobileMarketsFeed() {
 
   return (
     <div className="space-y-3">
-      <LiveUsersBox baseCount={liveCount} variance={liveVariance} />
+      <LiveUsersBox
+        baseCount={liveCount}
+        variance={liveVariance}
+      />
 
       {isLoading && !data ? (
         <div className="space-y-3">
           {Array.from({ length: 4 }).map((_, i) => (
-            <Skeleton key={i} className="h-28 w-full rounded-xl" />
+            <Skeleton
+              key={i}
+              className="h-28 w-full rounded-xl"
+            />
           ))}
         </div>
       ) : errorMessage && !data ? (
@@ -153,4 +160,3 @@ export function MobileMarketsFeed() {
     </div>
   );
 }
-

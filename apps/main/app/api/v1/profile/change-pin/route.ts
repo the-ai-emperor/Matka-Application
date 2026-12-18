@@ -10,4 +10,3 @@ export const POST = authedRoute(
   { body: changeOwnPinSchema },
   ({ user, body }) => authService.changeOwnPin(user, body),
 );
-

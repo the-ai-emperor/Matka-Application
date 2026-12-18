@@ -2,10 +2,12 @@
 
 import * as React from "react";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import {
   IconAlertCircle,
   IconAlertTriangle,
   IconBolt,
+  IconBrandWhatsapp,
   IconCheck,
   IconCircleCheckFilled,
   IconCopy,
@@ -14,8 +16,11 @@ import {
 } from "@tabler/icons-react";
 import { useAction } from "next-safe-action/hooks";
 import type { UserFundsSettings } from "@repo/transactions/types";
-import { formatRupeesNumber } from "@repo/transactions/utils";
-import { Button } from "@repo/ui/components/ui/button";
+import {
+  buildWhatsAppHref,
+  formatRupeesNumber,
+} from "@repo/transactions/utils";
+import { Button, buttonVariants } from "@repo/ui/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -25,7 +30,10 @@ import {
 } from "@repo/ui/components/ui/dialog";
 import { Input } from "@repo/ui/components/ui/input";
 import { cn } from "@repo/ui/lib/utils";
-import { requestManualDepositAction } from "../actions/funds.actions";
+import {
+  initiateAutomaticDepositAction,
+  requestManualDepositAction,
+} from "../actions/funds.actions";
 import { AmountQuickChips } from "./amount-quick-chips";
 
 export type DepositMode = "automatic" | "manual";
@@ -86,11 +94,28 @@ function DepositModalBody({
   settings,
   onSuccess,
 }: Omit<DepositModalProps, "isOpen">) {
-  const { minDepositRupees, maxDepositRupees, maintenanceMode } = settings;
+  const router = useRouter();
+  const {
+    minDepositRupees,
+    maxDepositRupees,
+    maintenanceMode,
+    automaticDepositEnabled,
+    manualDepositEnabled,
+    whatsappLink,
+    whatsappNumber,
+  } = settings;
+
+  const defaultMode: DepositMode = automaticDepositEnabled
+    ? "automatic"
+    : manualDepositEnabled
+      ? "manual"
+      : "automatic";
 
   const [step, setStep] = React.useState<DepositStep>("amount");
   const [amount, setAmount] = React.useState(minDepositRupees);
-  const [mode, setMode] = React.useState<DepositMode>("automatic");
+  const [mode, setMode] = React.useState<DepositMode>(defaultMode);
+  const [disabledWarningMode, setDisabledWarningMode] =
+    React.useState<DepositMode | null>(null);
   const [utr, setUtr] = React.useState("");
   const [copied, setCopied] = React.useState(false);
   const [failedQrUrl, setFailedQrUrl] = React.useState<string | null>(null);
@@ -99,9 +124,16 @@ function DepositModalBody({
     null,
   );
 
-  const { executeAsync: executeDeposit, isExecuting: isSubmitting } = useAction(
-    requestManualDepositAction,
-  );
+  const { executeAsync: executeDeposit, isExecuting: isSubmittingManual } =
+    useAction(requestManualDepositAction);
+  const { executeAsync: executeAutomatic, isExecuting: isSubmittingAuto } =
+    useAction(initiateAutomaticDepositAction);
+
+  const isSubmitting = isSubmittingManual || isSubmittingAuto;
+  const whatsappHref = buildWhatsAppHref(whatsappLink, whatsappNumber);
+
+  const isModeAllowed = (target: DepositMode) =>
+    target === "automatic" ? automaticDepositEnabled : manualDepositEnabled;
 
   const upiId = settings.depositUpiId.trim();
   const payeeName = settings.depositUpiName.trim();
@@ -123,12 +155,25 @@ function DepositModalBody({
     return `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(upiUri)}`;
   }, [upiUri]);
 
-  const handleContinue = () => {
+  const handleSelectMode = (target: DepositMode) => {
+    setValidationError(null);
+    if (!isModeAllowed(target)) {
+      setDisabledWarningMode(target);
+      return;
+    }
+    setMode(target);
+  };
+
+  const handleContinue = async () => {
     setValidationError(null);
     if (maintenanceMode) {
       setValidationError(
         "This action is temporarily restricted during scheduled maintenance.",
       );
+      return;
+    }
+    if (!isModeAllowed(mode)) {
+      setDisabledWarningMode(mode);
       return;
     }
     if (!Number.isFinite(amount) || amount < minDepositRupees) {
@@ -140,8 +185,18 @@ function DepositModalBody({
       return;
     }
     if (mode === "automatic") {
-      setValidationError(
-        "Automatic UPI deposit is not yet implemented. Please choose Manual UPI.",
+      const res = await executeAutomatic({ amount: Math.round(amount) });
+      if (res?.serverError?.message) {
+        setValidationError(res.serverError.message);
+        return;
+      }
+      if (!res?.data?.transaction?.id) {
+        setValidationError("Failed to initiate automatic deposit payment.");
+        return;
+      }
+      onClose();
+      router.push(
+        `/payments?id=${encodeURIComponent(res.data.transaction.id)}&amount=${Math.round(amount)}`,
       );
       return;
     }
@@ -374,15 +429,14 @@ function DepositModalBody({
       <div className="grid grid-cols-2 gap-2">
         <button
           type="button"
-          onClick={() => {
-            setMode("automatic");
-            setValidationError(null);
-          }}
+          onClick={() => handleSelectMode("automatic")}
           className={cn(
             "flex cursor-pointer items-center justify-center rounded-xl border p-2.5 transition-all",
-            mode === "automatic"
-              ? "border-emerald-500 bg-emerald-500/10 shadow-xs"
-              : "border-border/60 bg-muted/30 hover:border-border",
+            !automaticDepositEnabled
+              ? "border-border/50 bg-muted/20 opacity-60"
+              : mode === "automatic"
+                ? "border-emerald-500 bg-emerald-500/10 shadow-xs"
+                : "border-border/60 bg-muted/30 hover:border-border",
           )}
         >
           <div className="flex items-center gap-1.5 text-sm font-bold text-foreground">
@@ -393,15 +447,14 @@ function DepositModalBody({
 
         <button
           type="button"
-          onClick={() => {
-            setMode("manual");
-            setValidationError(null);
-          }}
+          onClick={() => handleSelectMode("manual")}
           className={cn(
             "flex cursor-pointer items-center justify-center rounded-xl border p-2.5 transition-all",
-            mode === "manual"
-              ? "border-primary bg-primary/10 shadow-xs"
-              : "border-border/60 bg-muted/30 hover:border-border",
+            !manualDepositEnabled
+              ? "border-border/50 bg-muted/20 opacity-60"
+              : mode === "manual"
+                ? "border-primary bg-primary/10 shadow-xs"
+                : "border-border/60 bg-muted/30 hover:border-border",
           )}
         >
           <div className="flex items-center gap-1.5 text-sm font-bold text-foreground">
@@ -456,13 +509,98 @@ function DepositModalBody({
         <Button
           type="button"
           size="sm"
-          onClick={handleContinue}
+          onClick={() => void handleContinue()}
           disabled={maintenanceMode || isSubmitting}
           className="cursor-pointer border border-primary font-semibold"
         >
-          {mode === "automatic" ? "Pay" : "Generate QR"}
+          {isSubmitting
+            ? "Opening..."
+            : mode === "automatic"
+              ? "Pay"
+              : "Generate QR"}
         </Button>
       </div>
+
+      <Dialog
+        open={Boolean(disabledWarningMode)}
+        onOpenChange={(open) => {
+          if (!open) setDisabledWarningMode(null);
+        }}
+      >
+        <DialogContent className="sm:max-w-xs">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-amber-600 dark:text-amber-400">
+              <IconAlertTriangle className="size-5 shrink-0" />
+              <span>
+                {!automaticDepositEnabled && !manualDepositEnabled
+                  ? "Deposits Unavailable"
+                  : disabledWarningMode === "automatic"
+                    ? "Instant UPI Disabled"
+                    : "Manual UPI Disabled"}
+              </span>
+            </DialogTitle>
+            <DialogDescription className="text-xs leading-relaxed">
+              {!automaticDepositEnabled && !manualDepositEnabled
+                ? "All deposit methods are currently disabled."
+                : disabledWarningMode === "automatic"
+                  ? "Instant UPI gateway deposits are currently disabled."
+                  : "Manual UPI QR deposits are currently disabled."}
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="flex flex-col gap-2 pt-1">
+            {disabledWarningMode === "automatic" && manualDepositEnabled && (
+              <Button
+                type="button"
+                size="sm"
+                onClick={() => {
+                  setMode("manual");
+                  setDisabledWarningMode(null);
+                }}
+                className="w-full cursor-pointer font-semibold"
+              >
+                Use Manual UPI
+              </Button>
+            )}
+            {disabledWarningMode === "manual" && automaticDepositEnabled && (
+              <Button
+                type="button"
+                size="sm"
+                onClick={() => {
+                  setMode("automatic");
+                  setDisabledWarningMode(null);
+                }}
+                className="w-full cursor-pointer font-semibold"
+              >
+                Use Instant UPI
+              </Button>
+            )}
+            {whatsappHref && (
+              <a
+                href={whatsappHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={cn(
+                  buttonVariants({ variant: "outline", size: "sm" }),
+                  "w-full gap-1.5 border-emerald-500/40 bg-emerald-500/10 font-semibold text-emerald-700 hover:bg-emerald-500/20 dark:text-emerald-300",
+                )}
+              >
+                <IconBrandWhatsapp className="size-4" />
+                <span>Contact Support</span>
+              </a>
+            )}
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setDisabledWarningMode(null)}
+              className="w-full cursor-pointer border-border"
+            >
+              Close
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

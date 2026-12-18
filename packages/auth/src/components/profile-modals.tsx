@@ -98,7 +98,10 @@ export function EditProfileModal({
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form
+          onSubmit={handleSubmit}
+          className="space-y-4"
+        >
           {error ? (
             <div className="rounded-md border border-destructive/20 bg-destructive/10 p-2.5 text-xs text-destructive">
               {error}
@@ -234,7 +237,10 @@ export function ChangePasswordModal({
           <DialogTitle>Change Password</DialogTitle>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-3">
+        <form
+          onSubmit={handleSubmit}
+          className="space-y-3"
+        >
           {error ? (
             <div className="rounded-md border border-destructive/20 bg-destructive/10 p-2 text-xs text-destructive">
               {error}
@@ -466,7 +472,10 @@ export function ResetPasswordModal({
             </div>
           </div>
         ) : (
-          <form onSubmit={handleResetSubmit} className="space-y-3">
+          <form
+            onSubmit={handleResetSubmit}
+            className="space-y-3"
+          >
             <div className="space-y-1">
               <label className="text-xs font-medium text-foreground">
                 Verification OTP
@@ -533,4 +542,3 @@ export function ResetPasswordModal({
     </Dialog>
   );
 }
-

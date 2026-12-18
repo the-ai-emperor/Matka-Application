@@ -1,5 +1,9 @@
 import type { UserType, WalletStatus } from "@repo/auth/types";
 import {
+  paymentStatusValues,
+  type PaymentStatus,
+} from "@repo/database/enums/payment_status";
+import {
   payoutMethodTypeValues,
   type PayoutMethodType,
 } from "@repo/database/enums/payout_method_type";
@@ -13,9 +17,11 @@ import {
 } from "@repo/database/enums/transaction_status";
 
 export {
+  paymentStatusValues,
   payoutMethodTypeValues,
   transactionKindValues,
   transactionStatusValues,
+  type PaymentStatus,
   type PayoutMethodType,
   type TransactionKind,
   type TransactionStatus,
@@ -85,6 +91,8 @@ export interface PayoutMethod {
 export interface UserFundsSettings {
   maintenanceMode: boolean;
   withdrawalEnabled: boolean;
+  automaticDepositEnabled: boolean;
+  manualDepositEnabled: boolean;
   minDepositRupees: number;
   maxDepositRupees: number;
   minWithdrawalRupees: number;
@@ -106,4 +114,73 @@ export interface UserFundsInitialData {
   settings: UserFundsSettings;
   payoutMethods: PayoutMethod[];
   transactions: ListTransactionsResult;
+}
+
+export interface PaymentRecord {
+  id: string;
+  authId: string;
+  transactionId: string | null;
+  gatewayOrderId: string | null;
+  linkToken: string | null;
+  paymentUrl: string | null;
+  provider: string | null;
+  merchantAccountId: string | null;
+  accountLabel: string | null;
+  template: string | null;
+  amountRupees: number;
+  currency: string;
+  status: PaymentStatus;
+  mxpayStatus: string | null;
+  utr: string | null;
+  gatewayTxnId: string | null;
+  paidAt: string | null;
+  customerMobile: string | null;
+  remark: string | null;
+  errorCode: string | null;
+  errorDescription: string | null;
+  expiresAt: string | null;
+  capturedVia: string | null;
+  metadata: Record<string, unknown>;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AdminPaymentItem extends PaymentRecord {
+  user?: TransactionUserInfo | null;
+}
+
+export interface CreateDepositOrderResult {
+  paymentId: string;
+  transactionId: string | null;
+  orderId: string;
+  linkToken: string | null;
+  paymentUrl: string;
+  amountRupees: number;
+  currency: string;
+  expiresAt: string | null;
+  provider: string | null;
+}
+
+export interface PaymentStatusResult {
+  status: PaymentStatus;
+  isCompleted: boolean;
+  amountRupees?: number;
+  utr?: string | null;
+  paymentUrl?: string | null;
+}
+
+export interface ListAdminPaymentsResult {
+  payments: AdminPaymentItem[];
+  total: number;
+}
+
+export interface AdminPaymentStats {
+  totalVolumeRupees: number;
+  capturedVolumeRupees: number;
+  totalCount: number;
+  capturedCount: number;
+  pendingCount: number;
+  failedCount: number;
+  expiredCount: number;
+  successRate: number;
 }

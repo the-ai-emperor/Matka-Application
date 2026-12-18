@@ -1,4 +1,8 @@
-import type { TransactionKind, TransactionStatus } from "../types";
+import type {
+  PaymentStatus,
+  TransactionKind,
+  TransactionStatus,
+} from "../types";
 
 export const TRANSACTION_KIND_OPTIONS: {
   value: TransactionKind | "all" | "other";
@@ -25,6 +29,24 @@ export const TRANSACTION_STATUS_OPTIONS: {
   { value: "success", label: "Success" },
   { value: "failed", label: "Failed" },
 ];
+
+export const PAYMENT_STATUS_OPTIONS: {
+  value: PaymentStatus | "all";
+  label: string;
+}[] = [
+  { value: "all", label: "All Statuses" },
+  { value: "captured", label: "Captured" },
+  { value: "pending", label: "Pending" },
+  { value: "failed", label: "Failed" },
+  { value: "expired", label: "Expired" },
+];
+
+export const MXPAY_STATUS_MAP: Record<string, PaymentStatus> = {
+  PENDING: "pending",
+  TXN_SUCCESS: "captured",
+  FAILED: "failed",
+  EXPIRED: "expired",
+};
 
 export function formatRupeesNumber(amount: number): string {
   return Math.round(amount).toLocaleString("en-IN");
@@ -113,4 +135,42 @@ export function buildWhatsAppHref(link?: string, phone?: string): string {
     return `https://wa.me/91${cleanDigits}`;
   }
   return `https://wa.me/${cleanDigits}`;
+}
+
+export function sanitizePaymentUrl(url: string | null | undefined): string {
+  if (!url) return "";
+  const trimmed = url.trim();
+  if (!trimmed) return "";
+
+  if (trimmed.startsWith("//")) {
+    return `https:${trimmed}`;
+  }
+
+  if (/^http:\/\//i.test(trimmed)) {
+    return trimmed.replace(/^http:\/\//i, "https://");
+  }
+
+  if (trimmed.startsWith("/")) {
+    return `https://mxpay.vip${trimmed}`;
+  }
+
+  return trimmed;
+}
+
+export function getPaymentEmbedUrl(
+  url: string | null | undefined,
+  fallbackOrigin = "https://mxpay.vip",
+): string {
+  const safeUrl = sanitizePaymentUrl(url);
+  if (!safeUrl) return "";
+
+  try {
+    const parsed = new URL(safeUrl, fallbackOrigin);
+    parsed.protocol = "https:";
+    parsed.searchParams.set("embed", "true");
+    return parsed.toString();
+  } catch {
+    const sep = safeUrl.includes("?") ? "&" : "?";
+    return `${safeUrl}${sep}embed=true`;
+  }
 }

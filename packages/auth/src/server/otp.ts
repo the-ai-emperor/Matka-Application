@@ -88,7 +88,9 @@ export async function consumeOtp(
     .limit(1);
 
   if (!record || record.code_hash !== code) {
-    throw Err.unauthorized("Invalid or expired verification code. Please check and try again.");
+    throw Err.unauthorized(
+      "Invalid or expired verification code. Please check and try again.",
+    );
   }
 
   await executor

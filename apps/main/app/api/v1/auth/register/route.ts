@@ -9,4 +9,3 @@ export const OPTIONS = () => optionsResponse();
 export const POST = publicMutationRoute({ body: registerSchema }, ({ body }) =>
   authService.registerUser(body),
 );
-

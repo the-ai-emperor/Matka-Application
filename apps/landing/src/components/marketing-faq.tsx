@@ -16,7 +16,10 @@ export function MarketingFaq() {
       <div className="mx-auto max-w-4xl px-4 sm:px-6">
         <div className="mb-10 space-y-2 text-center sm:mb-12">
           <div className="inline-flex items-center gap-1.5 rounded-full border border-primary/40 bg-primary/10 px-3.5 py-1 text-[11px] font-bold tracking-widest text-primary uppercase">
-            <IconHelpCircle className="size-3.5" aria-hidden="true" />
+            <IconHelpCircle
+              className="size-3.5"
+              aria-hidden="true"
+            />
             <span>Frequently Asked Questions</span>
           </div>
           <h2
@@ -32,7 +35,11 @@ export function MarketingFaq() {
         </div>
 
         {/* FAQ Accordion */}
-        <div className="space-y-3" itemScope itemType="https://schema.org/FAQPage">
+        <div
+          className="space-y-3"
+          itemScope
+          itemType="https://schema.org/FAQPage"
+        >
           {landingSettings.faqs.map((faq, idx) => (
             <details
               key={faq.question}
@@ -101,4 +108,3 @@ export function MarketingFaq() {
     </section>
   );
 }
-

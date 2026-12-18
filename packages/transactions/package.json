@@ -16,6 +16,7 @@
   "dependencies": {
     "@repo/auth": "workspace:*",
     "@repo/bonuses": "workspace:*",
+    "@repo/config": "workspace:*",
     "@repo/core": "workspace:*",
     "@repo/database": "workspace:*",
     "@repo/settings": "workspace:*",
@@ -31,4 +32,3 @@
     "typescript": "^5"
   }
 }
-

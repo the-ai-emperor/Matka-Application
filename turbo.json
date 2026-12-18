@@ -12,7 +12,12 @@
     "DB_URL",
     "JWT_SECRET",
     "ADMIN_USERNAME",
-    "ADMIN_PASSWORD"
+    "ADMIN_PASSWORD",
+    "MXPAY_API",
+    "MXPAY_API_KEY",
+    "MXPAY_SECRET",
+    "MXPAY_BASE_URL",
+    "MXPAY_FALLBACK_URL"
   ],
   "tasks": {
     "build": {

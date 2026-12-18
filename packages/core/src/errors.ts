@@ -72,8 +72,9 @@ export const Err = {
       "NOT_FOUND",
       `${resource} could not be found. Please check and try again.`,
     ),
-  conflict: (message = "This record already exists. Please use a different value.") =>
-    new AppError("CONFLICT", message),
+  conflict: (
+    message = "This record already exists. Please use a different value.",
+  ) => new AppError("CONFLICT", message),
   rateLimited: (
     message = "Too many attempts. Please wait a moment and try again.",
   ) => new AppError("RATE_LIMITED", message),
@@ -93,12 +94,16 @@ const DEFAULT_USER_MESSAGES: Record<Exclude<ErrorCode, "INTERNAL">, string> = {
   VALIDATION: USER_FIX_DEFAULT_MESSAGE,
   UNAUTHORIZED: "Please sign in with valid credentials and try again.",
   FORBIDDEN: "You do not have permission to perform this action.",
-  NOT_FOUND: "The requested item could not be found. Please check and try again.",
+  NOT_FOUND:
+    "The requested item could not be found. Please check and try again.",
   CONFLICT: "This entry already exists. Please try a different value.",
   RATE_LIMITED: "Too many attempts. Please wait a moment and try again.",
 };
 
-function sanitizeUserMessage(code: Exclude<ErrorCode, "INTERNAL">, raw: string): string {
+function sanitizeUserMessage(
+  code: Exclude<ErrorCode, "INTERNAL">,
+  raw: string,
+): string {
   const cleaned = raw.trim();
   if (!cleaned || looksTechnicalMessage(cleaned)) {
     return DEFAULT_USER_MESSAGES[code];
@@ -150,7 +155,8 @@ export function sanitizeError(error: unknown): SanitizedError {
     return {
       code: "BAD_REQUEST",
       status: ERROR_STATUS.BAD_REQUEST,
-      message: "The selected item could not be found. Please refresh and try again.",
+      message:
+        "The selected item could not be found. Please refresh and try again.",
       isServerIssue: false,
     };
   }

@@ -158,7 +158,10 @@ export function AdvanceDataTable<TData>({
             <tbody>
               {isLoading ? (
                 Array.from({ length: 6 }).map((_, rowIndex) => (
-                  <tr key={`table-skeleton-${rowIndex}`} className="h-12">
+                  <tr
+                    key={`table-skeleton-${rowIndex}`}
+                    className="h-12"
+                  >
                     {Array.from({ length: colSpan }).map((__, colIndex) => (
                       <td
                         key={colIndex}
@@ -184,7 +187,10 @@ export function AdvanceDataTable<TData>({
                 ))
               ) : totalRows === 0 ? (
                 <tr>
-                  <td colSpan={colSpan} className="h-44 p-6 text-center">
+                  <td
+                    colSpan={colSpan}
+                    className="h-44 p-6 text-center"
+                  >
                     <p className="text-sm font-semibold text-foreground">
                       {emptyTitle}
                     </p>

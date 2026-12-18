@@ -44,4 +44,3 @@ export const POST = publicMutationRoute(
     return session;
   },
 );
-

@@ -725,6 +725,9 @@ importers:
       '@repo/bonuses':
         specifier: workspace:*
         version: link:../bonuses
+      '@repo/config':
+        specifier: workspace:*
+        version: link:../config
       '@repo/core':
         specifier: workspace:*
         version: link:../core

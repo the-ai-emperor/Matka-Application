@@ -9,4 +9,3 @@ export const OPTIONS = () => optionsResponse();
 export const POST = publicMutationRoute({ body: resendOtpSchema }, ({ body }) =>
   authService.resendAuthOtp(body),
 );
-

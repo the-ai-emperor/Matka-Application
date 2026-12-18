@@ -58,7 +58,7 @@ function assertAdmin(caller: AdminActor): void {
   }
 }
 
-function mapUserSummary(
+export function mapUserSummary(
   row?: {
     id: string;
     name: string;
