@@ -22,6 +22,9 @@ export const getFundsSummaryAction = authedAction
       isAccountActive: walletAccount.isAccountActive,
       walletBalance: walletAccount.walletBalance,
       walletStatus: walletAccount.walletStatus,
+      isWithdrawalEnabled: walletAccount.isWithdrawalEnabled,
+      hasDeposited: walletAccount.hasDeposited,
+      hasPlayedBet: walletAccount.hasPlayedBet,
       payoutMethods,
       settings,
     };
@@ -46,6 +49,7 @@ export const requestManualDepositAction = authedAction
       transaction,
       walletBalance: walletAccount.walletBalance,
       walletStatus: walletAccount.walletStatus,
+      isWithdrawalEnabled: walletAccount.isWithdrawalEnabled,
     };
   });
 
@@ -61,6 +65,7 @@ export const requestManualWithdrawalAction = authedAction
       transaction,
       walletBalance: walletAccount.walletBalance,
       walletStatus: walletAccount.walletStatus,
+      isWithdrawalEnabled: walletAccount.isWithdrawalEnabled,
     };
   });
 

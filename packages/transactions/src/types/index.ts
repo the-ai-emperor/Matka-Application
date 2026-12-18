@@ -84,6 +84,7 @@ export interface PayoutMethod {
 
 export interface UserFundsSettings {
   maintenanceMode: boolean;
+  withdrawalEnabled: boolean;
   minDepositRupees: number;
   maxDepositRupees: number;
   minWithdrawalRupees: number;
@@ -91,12 +92,17 @@ export interface UserFundsSettings {
   lowBalanceThresholdRupees: number;
   depositUpiId: string;
   depositUpiName: string;
+  whatsappNumber: string;
+  whatsappLink: string;
 }
 
 export interface UserFundsInitialData {
   isAccountActive: boolean;
   walletBalance: number;
   walletStatus: WalletStatus;
+  isWithdrawalEnabled: boolean;
+  hasDeposited: boolean;
+  hasPlayedBet: boolean;
   settings: UserFundsSettings;
   payoutMethods: PayoutMethod[];
   transactions: ListTransactionsResult;

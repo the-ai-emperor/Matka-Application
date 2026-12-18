@@ -94,3 +94,23 @@ export function istDateToUtcRange(
     toUtc: toUtc && !Number.isNaN(toUtc.getTime()) ? toUtc : undefined,
   };
 }
+
+/**
+ * Resolves a direct WhatsApp chat URL from a configured `wa.me` link or
+ * helpline phone number (defaulting 10-digit numbers to India `+91`).
+ */
+export function buildWhatsAppHref(link?: string, phone?: string): string {
+  const trimmedLink = (link || "").trim();
+  if (trimmedLink) {
+    return /^https?:\/\//i.test(trimmedLink)
+      ? trimmedLink
+      : `https://${trimmedLink}`;
+  }
+
+  const cleanDigits = (phone || "").replace(/\D/g, "");
+  if (!cleanDigits) return "";
+  if (cleanDigits.length === 10) {
+    return `https://wa.me/91${cleanDigits}`;
+  }
+  return `https://wa.me/${cleanDigits}`;
+}

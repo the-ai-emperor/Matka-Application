@@ -37,6 +37,7 @@ import {
   ChangeUserPinDialog,
   ChangeUserStatusDialog,
   ChangeUserWalletStatusDialog,
+  ChangeUserWithdrawalAccessDialog,
   DeleteUserAccountDialog,
   EditUserProfileDialog,
 } from "./user-detail-modals";
@@ -66,6 +67,8 @@ export function UserDetailsView({ userId }: { userId: string }) {
   const [isPinOpen, setIsPinOpen] = React.useState(false);
   const [isStatusOpen, setIsStatusOpen] = React.useState(false);
   const [isWalletOpen, setIsWalletOpen] = React.useState(false);
+  const [isWithdrawalAccessOpen, setIsWithdrawalAccessOpen] =
+    React.useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = React.useState(false);
   const [walletFundsModalType, setWalletFundsModalType] = React.useState<
     "add" | "deduct" | null
@@ -265,6 +268,7 @@ export function UserDetailsView({ userId }: { userId: string }) {
           onOpenPin={() => setIsPinOpen(true)}
           onOpenStatus={() => setIsStatusOpen(true)}
           onOpenWalletStatus={() => setIsWalletOpen(true)}
+          onOpenWithdrawalAccess={() => setIsWithdrawalAccessOpen(true)}
           onOpenDelete={() => setIsDeleteOpen(true)}
           onToggleUserType={() => void handleToggleUserType()}
           isUpdatingUserType={isUpdatingUserType}
@@ -331,6 +335,13 @@ export function UserDetailsView({ userId }: { userId: string }) {
       <ChangeUserWalletStatusDialog
         isOpen={isWalletOpen}
         onClose={() => setIsWalletOpen(false)}
+        user={user}
+        onUpdated={setUser}
+      />
+
+      <ChangeUserWithdrawalAccessDialog
+        isOpen={isWithdrawalAccessOpen}
+        onClose={() => setIsWithdrawalAccessOpen(false)}
         user={user}
         onUpdated={setUser}
       />

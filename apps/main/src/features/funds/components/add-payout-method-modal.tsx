@@ -294,9 +294,6 @@ export function AddPayoutMethodModal({
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Add Payout Method</DialogTitle>
-          <DialogDescription>
-            Save account details to receive payouts.
-          </DialogDescription>
         </DialogHeader>
 
         {isOpen && (

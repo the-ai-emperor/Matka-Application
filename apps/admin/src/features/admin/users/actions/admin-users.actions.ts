@@ -9,6 +9,7 @@ import {
   adminUpdateUserStatusSchema,
   adminUpdateUserTypeSchema,
   adminUpdateWalletStatusSchema,
+  adminUpdateWalletWithdrawalSchema,
   adminUserIdSchema,
 } from "@repo/auth/schemas";
 import * as authService from "@repo/auth/server";
@@ -75,6 +76,13 @@ export const updateUserWalletStatusAction = adminAction
   .inputSchema(adminUpdateWalletStatusSchema)
   .action(async ({ ctx, parsedInput }) => {
     return authService.updateUserWalletStatusByAdmin(ctx.user, parsedInput);
+  });
+
+export const updateUserWithdrawalAction = adminAction
+  .metadata({ name: "admin.users.updateWalletWithdrawal" })
+  .inputSchema(adminUpdateWalletWithdrawalSchema)
+  .action(async ({ ctx, parsedInput }) => {
+    return authService.updateUserWithdrawalByAdmin(ctx.user, parsedInput);
   });
 
 export const deleteUserAction = adminAction

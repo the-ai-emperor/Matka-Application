@@ -1,14 +1,5 @@
 "use client";
 
-import * as React from "react";
-import {
-  IconAlertTriangle,
-  IconCheck,
-  IconLoader2,
-  IconMinus,
-  IconPlus,
-  IconX,
-} from "@tabler/icons-react";
 import {
   transactionKindValues,
   transactionStatusValues,
@@ -39,6 +30,15 @@ import {
   SelectValue,
 } from "@repo/ui/components/ui/select";
 import { cn } from "@repo/ui/lib/utils";
+import {
+  IconAlertTriangle,
+  IconCheck,
+  IconLoader2,
+  IconMinus,
+  IconPlus,
+  IconX,
+} from "@tabler/icons-react";
+import * as React from "react";
 
 const STATUS_LABELS: Record<TransactionStatus, string> = {
   pending: "Pending",
@@ -671,11 +671,6 @@ export function AdminWalletFundsModal({
             )}
             <span>{isAdd ? "Add Funds" : "Deduct Funds"}</span>
           </DialogTitle>
-          <DialogDescription>
-            {isAdd
-              ? `Credit funds directly to ${userName}'s wallet (auto-approved).`
-              : `Deduct funds directly from ${userName}'s wallet (auto-approved).`}
-          </DialogDescription>
         </DialogHeader>
 
         {isOpen && (

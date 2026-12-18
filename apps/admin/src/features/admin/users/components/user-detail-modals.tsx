@@ -4,6 +4,7 @@ import * as React from "react";
 import { useAction } from "next-safe-action/hooks";
 import {
   IconAlertTriangle,
+  IconArrowUpRight,
   IconKey,
   IconLoader2,
   IconLock,
@@ -44,6 +45,7 @@ import {
   updateUserProfileAction,
   updateUserStatusAction,
   updateUserWalletStatusAction,
+  updateUserWithdrawalAction,
 } from "../actions/admin-users.actions";
 
 export function EditUserProfileDialog({
@@ -613,6 +615,105 @@ export function ChangeUserWalletStatusDialog({
               />
             ) : null}
             <span>{isCurrentlyFrozen ? "Unfreeze" : "Freeze Wallet"}</span>
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+export function ChangeUserWithdrawalAccessDialog({
+  isOpen,
+  onClose,
+  user,
+  onUpdated,
+}: {
+  isOpen: boolean;
+  onClose: () => void;
+  user: AdminAuthUser;
+  onUpdated: (updated: AdminAuthUser) => void;
+}) {
+  const [errorMsg, setErrorMsg] = React.useState<string | null>(null);
+  const { executeAsync, isExecuting } = useAction(updateUserWithdrawalAction);
+
+  const isCurrentlyEnabled = user.isWithdrawalEnabled;
+  const nextEnabled = !isCurrentlyEnabled;
+
+  const handleConfirm = async () => {
+    setErrorMsg(null);
+    const res = await executeAsync({
+      id: user.id,
+      isWithdrawalEnabled: nextEnabled,
+    });
+    if (res?.serverError?.message) {
+      setErrorMsg(res.serverError.message);
+      return;
+    }
+    if (res?.data) {
+      onUpdated(res.data);
+      onClose();
+    }
+  };
+
+  return (
+    <Dialog
+      open={isOpen}
+      onOpenChange={(open) => !open && onClose()}
+    >
+      <DialogContent className="sm:max-w-sm">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <IconArrowUpRight
+              className={
+                isCurrentlyEnabled
+                  ? "size-4 text-rose-500"
+                  : "size-4 text-emerald-500"
+              }
+            />
+            <span>
+              {isCurrentlyEnabled
+                ? "Disable Withdrawals"
+                : "Enable Withdrawals"}
+            </span>
+          </DialogTitle>
+          <DialogDescription>
+            {isCurrentlyEnabled
+              ? "Prevent this user from requesting withdrawals while keeping deposits and betting active."
+              : "Allow this user to request withdrawals when website rules and eligibility checks pass."}
+          </DialogDescription>
+        </DialogHeader>
+
+        {errorMsg ? (
+          <div className="rounded-md border border-destructive/20 bg-destructive/10 p-2.5 text-xs text-destructive">
+            {errorMsg}
+          </div>
+        ) : null}
+
+        <DialogFooter>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={onClose}
+            disabled={isExecuting}
+          >
+            Cancel
+          </Button>
+          <Button
+            type="button"
+            variant={isCurrentlyEnabled ? "destructive" : "default"}
+            size="sm"
+            onClick={() => void handleConfirm()}
+            disabled={isExecuting}
+            className="border"
+          >
+            {isExecuting ? (
+              <IconLoader2
+                data-icon="inline-start"
+                className="animate-spin"
+              />
+            ) : null}
+            <span>{isCurrentlyEnabled ? "Disable" : "Enable"}</span>
           </Button>
         </DialogFooter>
       </DialogContent>

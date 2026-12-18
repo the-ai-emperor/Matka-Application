@@ -117,9 +117,6 @@ export function UserBidsView({ initialData }: UserBidsViewProps) {
             <IconHistory className="size-4" />
           </div>
           <p className="text-xs font-bold text-foreground">No Bets Found</p>
-          <p className="mx-auto max-w-xs text-[11px] text-muted-foreground">
-            No bids match your active game or date selection.
-          </p>
         </div>
       ) : (
         <div className="space-y-2">

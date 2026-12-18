@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "e3cf2a11-f199-4e49-a917-5f454165683f",
+  "prevIds": [
+    "4c7ef05c-b60b-45fa-b862-e55b583a4e88"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "wallet",
+        "is_withdrawal_enabled"
+      ],
+      "writes": [
+        "s|col|public.wallet.is_withdrawal_enabled",
+        "n|col|public.wallet.is_withdrawal_enabled",
+        "e|col|public.wallet.is_withdrawal_enabled"
+      ],
+      "reads": [
+        "n|tbl|public.wallet",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "wallet",
+        "name": "is_withdrawal_enabled",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "true",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

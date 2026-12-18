@@ -1,19 +1,10 @@
 "use client";
 
-import * as React from "react";
-import {
-  IconAlertCircle,
-  IconAlertTriangle,
-  IconBuildingBank,
-  IconCheck,
-  IconDeviceMobile,
-  IconLock,
-  IconPlus,
-  IconReceipt2,
-} from "@tabler/icons-react";
-import { useAction } from "next-safe-action/hooks";
 import type { PayoutMethod, UserFundsSettings } from "@repo/transactions/types";
-import { formatRupeesNumber } from "@repo/transactions/utils";
+import {
+  buildWhatsAppHref,
+  formatRupeesNumber,
+} from "@repo/transactions/utils";
 import { Button } from "@repo/ui/components/ui/button";
 import {
   Dialog,
@@ -24,6 +15,20 @@ import {
 } from "@repo/ui/components/ui/dialog";
 import { Input } from "@repo/ui/components/ui/input";
 import { cn } from "@repo/ui/lib/utils";
+import {
+  IconAlertCircle,
+  IconAlertTriangle,
+  IconBrandWhatsapp,
+  IconBuildingBank,
+  IconCheck,
+  IconDeviceMobile,
+  IconLock,
+  IconPlus,
+  IconReceipt2,
+  IconX,
+} from "@tabler/icons-react";
+import { useAction } from "next-safe-action/hooks";
+import * as React from "react";
 import { requestManualWithdrawalAction } from "../actions/funds.actions";
 import { AddPayoutMethodModal } from "./add-payout-method-modal";
 import { AmountQuickChips } from "./amount-quick-chips";
@@ -32,6 +37,9 @@ export interface WithdrawalModalProps {
   isOpen: boolean;
   onClose: () => void;
   isAccountActive: boolean;
+  isWithdrawalEnabled: boolean;
+  hasDeposited: boolean;
+  hasPlayedBet: boolean;
   walletBalance?: number;
   settings: UserFundsSettings;
   payoutMethods: PayoutMethod[];
@@ -195,17 +203,193 @@ function WithdrawalMethodsSelector({
   );
 }
 
+function WhatsAppSupportAction({
+  whatsappHref,
+  onClose,
+}: {
+  whatsappHref: string;
+  onClose: () => void;
+}) {
+  return (
+    <div className="flex flex-col gap-2 border-t border-border/40 pt-3 sm:flex-row sm:justify-end">
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        onClick={onClose}
+        className="h-9 cursor-pointer border border-border"
+      >
+        Close
+      </Button>
+      {whatsappHref ? (
+        <Button
+          size="sm"
+          nativeButton={false}
+          className="h-9 cursor-pointer gap-1.5 border border-emerald-600 bg-emerald-600 font-semibold text-white hover:bg-emerald-700"
+          render={
+            <a
+              href={whatsappHref}
+              target="_blank"
+              rel="noopener noreferrer"
+            />
+          }
+        >
+          <IconBrandWhatsapp
+            className="size-4"
+            aria-hidden="true"
+          />
+          <span>WhatsApp Support</span>
+        </Button>
+      ) : (
+        <Button
+          type="button"
+          size="sm"
+          disabled
+          className="h-9 gap-1.5"
+        >
+          <IconBrandWhatsapp
+            className="size-4"
+            aria-hidden="true"
+          />
+          <span>WhatsApp Unavailable</span>
+        </Button>
+      )}
+    </div>
+  );
+}
+
+function WithdrawalBlockedView({
+  message,
+  whatsappHref,
+  onClose,
+}: {
+  message: string;
+  whatsappHref: string;
+  onClose: () => void;
+}) {
+  return (
+    <div className="space-y-3.5">
+      <div
+        role="alert"
+        className="flex items-center gap-2 rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-xs font-medium text-destructive"
+      >
+        <IconLock
+          className="size-4 shrink-0"
+          aria-hidden="true"
+        />
+        <span>{message}</span>
+      </div>
+      <WhatsAppSupportAction
+        whatsappHref={whatsappHref}
+        onClose={onClose}
+      />
+    </div>
+  );
+}
+
+function WithdrawalEligibilityView({
+  walletBalance,
+  minWithdrawalRupees,
+  hasDeposited,
+  hasPlayedBet,
+  whatsappHref,
+  onClose,
+}: {
+  walletBalance: number;
+  minWithdrawalRupees: number;
+  hasDeposited: boolean;
+  hasPlayedBet: boolean;
+  whatsappHref: string;
+  onClose: () => void;
+}) {
+  const conditions = [
+    {
+      id: "min-balance",
+      met: walletBalance >= minWithdrawalRupees,
+      label: `Wallet balance at least ₹${formatRupeesNumber(minWithdrawalRupees)}`,
+    },
+    {
+      id: "deposit",
+      met: hasDeposited,
+      label: "At least 1 successful deposit",
+    },
+    {
+      id: "bet",
+      met: hasPlayedBet,
+      label: "Play at least 1 bet (win or loss)",
+    },
+  ];
+
+  return (
+    <div className="space-y-3.5">
+      <ul className="space-y-2">
+        {conditions.map((item) => (
+          <li
+            key={item.id}
+            className={cn(
+              "flex items-center justify-between gap-2.5 rounded-xl border p-2.5 text-xs",
+              item.met
+                ? "border-emerald-500/30 bg-emerald-500/10"
+                : "border-rose-500/30 bg-rose-500/10",
+            )}
+          >
+            <div className="flex min-w-0 items-center gap-2">
+              <div
+                className={cn(
+                  "flex size-5 shrink-0 items-center justify-center rounded-full",
+                  item.met
+                    ? "bg-emerald-500 text-white"
+                    : "bg-rose-500 text-white",
+                )}
+              >
+                {item.met ? (
+                  <IconCheck
+                    className="size-3.5 stroke-[2.5]"
+                    aria-hidden="true"
+                  />
+                ) : (
+                  <IconX
+                    className="size-3.5 stroke-[2.5]"
+                    aria-hidden="true"
+                  />
+                )}
+              </div>
+              <div className="min-w-0">
+                <p className="font-semibold text-foreground">{item.label}</p>
+              </div>
+            </div>
+          </li>
+        ))}
+      </ul>
+
+      <WhatsAppSupportAction
+        whatsappHref={whatsappHref}
+        onClose={onClose}
+      />
+    </div>
+  );
+}
+
 function WithdrawalModalBody({
   onClose,
   isAccountActive,
+  isWithdrawalEnabled,
+  hasDeposited,
+  hasPlayedBet,
   walletBalance,
   settings,
   payoutMethods,
   onPayoutMethodAdded,
   onSuccess,
 }: Omit<WithdrawalModalProps, "isOpen">) {
-  const { minWithdrawalRupees, maxDailyWithdrawalRupees, maintenanceMode } =
-    settings;
+  const {
+    minWithdrawalRupees,
+    maxDailyWithdrawalRupees,
+    maintenanceMode,
+    withdrawalEnabled,
+    whatsappLink,
+    whatsappNumber,
+  } = settings;
 
   const [amount, setAmount] = React.useState(minWithdrawalRupees);
   const [selectedMethodId, setSelectedMethodId] = React.useState<string | null>(
@@ -219,6 +403,15 @@ function WithdrawalModalBody({
     useAction(requestManualWithdrawalAction);
 
   const isLocked = !isAccountActive;
+  const currentBalance = walletBalance ?? 0;
+  const whatsappHref = buildWhatsAppHref(whatsappLink, whatsappNumber);
+  const blockMessage = !withdrawalEnabled
+    ? "Withdrawals are currently disabled across the website."
+    : !isWithdrawalEnabled
+      ? "Withdrawals are currently disabled for your account."
+      : null;
+  const isEligibilityMet =
+    currentBalance >= minWithdrawalRupees && hasDeposited && hasPlayedBet;
   const selectedMethod =
     payoutMethods.find((m) => m.id === selectedMethodId) ?? null;
 
@@ -290,6 +483,21 @@ function WithdrawalModalBody({
         <WithdrawalSuccessView
           amount={amount}
           methodTitle={selectedMethod?.title}
+          onClose={onClose}
+        />
+      ) : blockMessage ? (
+        <WithdrawalBlockedView
+          message={blockMessage}
+          whatsappHref={whatsappHref}
+          onClose={onClose}
+        />
+      ) : !isLocked && !maintenanceMode && !isEligibilityMet ? (
+        <WithdrawalEligibilityView
+          walletBalance={currentBalance}
+          minWithdrawalRupees={minWithdrawalRupees}
+          hasDeposited={hasDeposited}
+          hasPlayedBet={hasPlayedBet}
+          whatsappHref={whatsappHref}
           onClose={onClose}
         />
       ) : (
@@ -416,12 +624,24 @@ export function WithdrawalModal({
   isOpen,
   onClose,
   isAccountActive,
+  isWithdrawalEnabled,
+  hasDeposited,
+  hasPlayedBet,
   walletBalance,
   settings,
   payoutMethods,
   onPayoutMethodAdded,
   onSuccess,
 }: WithdrawalModalProps) {
+  const isBlocked = !settings.withdrawalEnabled || !isWithdrawalEnabled;
+  const isEligibilityUnmet =
+    isAccountActive &&
+    !settings.maintenanceMode &&
+    !isBlocked &&
+    ((walletBalance ?? 0) < settings.minWithdrawalRupees ||
+      !hasDeposited ||
+      !hasPlayedBet);
+
   return (
     <Dialog
       open={isOpen}
@@ -431,16 +651,22 @@ export function WithdrawalModal({
     >
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Withdraw Funds</DialogTitle>
-          <DialogDescription>
-            Request payout to your bank or UPI.
-          </DialogDescription>
+          <DialogTitle>
+            {isBlocked
+              ? "Withdrawals Unavailable"
+              : isEligibilityUnmet
+                ? "Withdrawal Requirements"
+                : "Withdraw Funds"}
+          </DialogTitle>
         </DialogHeader>
 
         {isOpen && (
           <WithdrawalModalBody
             onClose={onClose}
             isAccountActive={isAccountActive}
+            isWithdrawalEnabled={isWithdrawalEnabled}
+            hasDeposited={hasDeposited}
+            hasPlayedBet={hasPlayedBet}
             walletBalance={walletBalance}
             settings={settings}
             payoutMethods={payoutMethods}

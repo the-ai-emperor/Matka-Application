@@ -30,6 +30,15 @@ export function FundsView({ initialData }: FundsViewProps) {
   const [walletStatus, setWalletStatus] = React.useState<WalletStatus>(
     initialData.walletStatus,
   );
+  const [isWithdrawalEnabled, setIsWithdrawalEnabled] = React.useState<boolean>(
+    initialData.isWithdrawalEnabled,
+  );
+  const [hasDeposited, setHasDeposited] = React.useState<boolean>(
+    initialData.hasDeposited,
+  );
+  const [hasPlayedBet, setHasPlayedBet] = React.useState<boolean>(
+    initialData.hasPlayedBet,
+  );
   const [settings, setSettings] = React.useState<UserFundsSettings>(
     initialData.settings,
   );
@@ -48,6 +57,9 @@ export function FundsView({ initialData }: FundsViewProps) {
       setIsAccountActive(res.data.isAccountActive);
       setWalletBalance(res.data.walletBalance);
       setWalletStatus(res.data.walletStatus);
+      setIsWithdrawalEnabled(res.data.isWithdrawalEnabled);
+      setHasDeposited(res.data.hasDeposited);
+      setHasPlayedBet(res.data.hasPlayedBet);
       setPayoutMethods(res.data.payoutMethods);
       setSettings(res.data.settings);
 
@@ -59,6 +71,7 @@ export function FundsView({ initialData }: FundsViewProps) {
             ...authState.user,
             balance: res.data.walletBalance,
             walletStatus: res.data.walletStatus,
+            isWithdrawalEnabled: res.data.isWithdrawalEnabled,
             isActive: res.data.isAccountActive,
           },
         });
@@ -86,6 +99,9 @@ export function FundsView({ initialData }: FundsViewProps) {
         isLocked={settings.maintenanceMode}
         isAccountLocked={!isAccountActive}
         isWalletFrozen={isWalletFrozen}
+        isWithdrawalBlocked={
+          !settings.withdrawalEnabled || !isWithdrawalEnabled
+        }
       />
 
       {/* Transactions History Ledger with Filters & Pagination */}
@@ -105,6 +121,9 @@ export function FundsView({ initialData }: FundsViewProps) {
         isOpen={isWithdrawalOpen}
         onClose={() => setIsWithdrawalOpen(false)}
         isAccountActive={isAccountActive && !isWalletFrozen}
+        isWithdrawalEnabled={isWithdrawalEnabled}
+        hasDeposited={hasDeposited}
+        hasPlayedBet={hasPlayedBet}
         walletBalance={walletBalance}
         settings={settings}
         payoutMethods={payoutMethods}

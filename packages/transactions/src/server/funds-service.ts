@@ -28,6 +28,7 @@ import {
   lockAndVerifyWalletForDelta,
   walletBreakdownSelect,
 } from "./internal/wallet-tx";
+import { assertWithdrawalEligibility } from "./internal/withdrawal-eligibility";
 import {
   createPayoutMethodSchema,
   listTransactionsSchema,
@@ -88,6 +89,7 @@ export async function getUserFundsSettings(
 
   return {
     maintenanceMode: Boolean(bySlug.get("maintenance_mode")),
+    withdrawalEnabled: bySlug.get("withdrawal_enabled") !== false,
     minDepositRupees: num("min_deposit_rupees", 500),
     maxDepositRupees: num("max_deposit_rupees", 100000),
     minWithdrawalRupees: num("min_withdrawal_rupees", 1000),
@@ -95,6 +97,8 @@ export async function getUserFundsSettings(
     lowBalanceThresholdRupees: num("low_balance_threshold_rupees", 100),
     depositUpiId: str("deposit_upi_id").trim(),
     depositUpiName: str("deposit_upi_name").trim(),
+    whatsappNumber: str("whatsapp_number").trim(),
+    whatsappLink: str("whatsapp_link").trim(),
   };
 }
 
@@ -118,11 +122,15 @@ export async function getUserWalletAccount(authId: string): Promise<{
   isAccountActive: boolean;
   walletBalance: number;
   walletStatus: WalletStatus;
+  isWithdrawalEnabled: boolean;
+  hasDeposited: boolean;
+  hasPlayedBet: boolean;
 }> {
   const [row] = await db
     .select({
       isActive: authTable.is_active,
       status: walletTable.status,
+      isWithdrawalEnabled: walletTable.is_withdrawal_enabled,
       ...walletBreakdownSelect,
     })
     .from(authTable)
@@ -138,6 +146,9 @@ export async function getUserWalletAccount(authId: string): Promise<{
     isAccountActive: row.isActive,
     walletBalance: calculateWalletBalance(row),
     walletStatus: row.status ?? "active",
+    isWithdrawalEnabled: row.isWithdrawalEnabled ?? true,
+    hasDeposited: Number(row.deposit ?? 0) > 0,
+    hasPlayedBet: Number(row.bet ?? 0) > 0,
   };
 }
 
@@ -235,6 +246,12 @@ export async function createUserPayoutMethod(
     throw Err.validation("Temporarily restricted during system maintenance.");
   }
 
+  if (!settings.withdrawalEnabled) {
+    throw Err.forbidden(
+      "Withdrawals are currently disabled across the website.",
+    );
+  }
+
   const title =
     parsed.title?.trim() ||
     (parsed.type === "upi"
@@ -327,6 +344,12 @@ export async function requestManualDeposit(
     throw Err.validation("Temporarily restricted during system maintenance.");
   }
 
+  if (!settings.withdrawalEnabled) {
+    throw Err.forbidden(
+      "Withdrawals are currently disabled across the website.",
+    );
+  }
+
   if (parsed.amount < settings.minDepositRupees) {
     throw Err.validation(
       `Minimum deposit amount is ${formatRupees(settings.minDepositRupees)}`,
@@ -400,6 +423,12 @@ export async function requestManualWithdrawal(
     throw Err.validation("Temporarily restricted during system maintenance.");
   }
 
+  if (!settings.withdrawalEnabled) {
+    throw Err.forbidden(
+      "Withdrawals are currently disabled across the website.",
+    );
+  }
+
   if (parsed.amount < settings.minWithdrawalRupees) {
     throw Err.validation(
       `Minimum withdrawal amount is ${formatRupees(settings.minWithdrawalRupees)}`,
@@ -447,8 +476,31 @@ export async function requestManualWithdrawal(
         );
       }
 
-      // Lock the user's wallet row upfront so daily limits and deduction serialize atomically.
-      await lockAndVerifyWalletForDelta(tx, caller.id, 0);
+      // Lock the user's wallet row upfront so daily limits, eligibility, and deduction serialize atomically.
+      const currentBalance = await lockAndVerifyWalletForDelta(
+        tx,
+        caller.id,
+        0,
+      );
+
+      const [lockedWallet] = await tx
+        .select({
+          isWithdrawalEnabled: walletTable.is_withdrawal_enabled,
+          deposit: walletTable.deposit,
+          bet: walletTable.bet,
+        })
+        .from(walletTable)
+        .where(eq(walletTable.auth_id, caller.id))
+        .limit(1);
+
+      assertWithdrawalEligibility({
+        withdrawalEnabled: settings.withdrawalEnabled,
+        isWithdrawalEnabled: lockedWallet?.isWithdrawalEnabled ?? true,
+        walletBalance: currentBalance,
+        minWithdrawalRupees: settings.minWithdrawalRupees,
+        depositTotal: Number(lockedWallet?.deposit ?? 0),
+        betTotal: Number(lockedWallet?.bet ?? 0),
+      });
 
       const todayIst = getTodayIstDateString();
       const { fromUtc, toUtc } = istDateToUtcRange(todayIst, todayIst);
@@ -528,6 +580,9 @@ export async function getUserFundsInitialData(
     isAccountActive: walletAccount.isAccountActive,
     walletBalance: walletAccount.walletBalance,
     walletStatus: walletAccount.walletStatus,
+    isWithdrawalEnabled: walletAccount.isWithdrawalEnabled,
+    hasDeposited: walletAccount.hasDeposited,
+    hasPlayedBet: walletAccount.hasPlayedBet,
     settings,
     payoutMethods,
     transactions,

@@ -16,6 +16,8 @@ export const walletTable = t.pgTable(
 
     status: walletStatusEnum().default("active").notNull(),
 
+    is_withdrawal_enabled: t.boolean().default(true).notNull(),
+
     deposit: t.bigint({ mode: "number" }).default(0).notNull(),
 
     withdrawal: t.bigint({ mode: "number" }).default(0).notNull(),

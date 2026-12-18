@@ -23,12 +23,10 @@ export {
   updateUserStatusByAdmin,
   updateUserTypeByAdmin,
   updateUserWalletStatusByAdmin,
+  updateUserWithdrawalByAdmin,
   deleteUserByAdmin,
 } from "./admin-users-service";
-export {
-  registerOtpDispatcher,
-  type OtpDispatcher,
-} from "./otp";
+export { registerOtpDispatcher, type OtpDispatcher } from "./otp";
 export {
   signAuthToken,
   verifyAuthToken,

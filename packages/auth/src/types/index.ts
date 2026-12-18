@@ -16,6 +16,7 @@ export interface AuthUser {
   readonly isVerified: boolean;
   readonly balance: number;
   readonly walletStatus: WalletStatus;
+  readonly isWithdrawalEnabled: boolean;
   readonly createdAt: string;
   readonly updatedAt: string;
 }

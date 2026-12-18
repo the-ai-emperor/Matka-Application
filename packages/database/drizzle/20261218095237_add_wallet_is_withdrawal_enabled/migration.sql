@@ -1,0 +1,1 @@
+ALTER TABLE "wallet" ADD COLUMN "is_withdrawal_enabled" boolean DEFAULT true NOT NULL;

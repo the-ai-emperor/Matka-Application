@@ -54,6 +54,18 @@ export const PRECONFIGURED_SETTINGS: readonly PreconfiguredSettingDefinition[] =
       isPublic: true,
     },
     {
+      slug: "withdrawal_enabled",
+      label: "Withdrawal Enabled",
+      description:
+        "Controls whether players can submit withdrawal requests across the website.",
+      useCase:
+        "Turn this OFF to pause all player withdrawals site-wide while keeping deposits and betting active.",
+      defaultValue: true,
+      valueType: "boolean",
+      category: "finance",
+      isPublic: true,
+    },
+    {
       slug: "max_daily_withdrawal_rupees",
       label: "Maximum Daily Withdrawal",
       description:

@@ -198,7 +198,9 @@ export const adminUpdateUserTypeSchema = z
   })
   .strict();
 
-export type AdminUpdateUserTypeInput = z.infer<typeof adminUpdateUserTypeSchema>;
+export type AdminUpdateUserTypeInput = z.infer<
+  typeof adminUpdateUserTypeSchema
+>;
 
 export const adminUpdateUserStatusSchema = z
   .object({
@@ -221,6 +223,17 @@ export const adminUpdateWalletStatusSchema = z
 
 export type AdminUpdateWalletStatusInput = z.infer<
   typeof adminUpdateWalletStatusSchema
+>;
+
+export const adminUpdateWalletWithdrawalSchema = z
+  .object({
+    id: z.string().uuid("Invalid user ID"),
+    isWithdrawalEnabled: z.boolean(),
+  })
+  .strict();
+
+export type AdminUpdateWalletWithdrawalInput = z.infer<
+  typeof adminUpdateWalletWithdrawalSchema
 >;
 
 export const updateOwnProfileSchema = z

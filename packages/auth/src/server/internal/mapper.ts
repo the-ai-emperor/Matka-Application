@@ -18,6 +18,7 @@ export function toAuthUser(row: AuthRow, wallet?: WalletRow | null): AuthUser {
     isVerified: row.is_verified,
     balance: calculateWalletBalance(wallet),
     walletStatus: wallet?.status ?? "active",
+    isWithdrawalEnabled: wallet?.is_withdrawal_enabled ?? true,
     createdAt: row.created_at.toISOString(),
     updatedAt: row.updated_at.toISOString(),
   };

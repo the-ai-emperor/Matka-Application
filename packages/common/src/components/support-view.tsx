@@ -14,6 +14,7 @@ import {
   IconPhone,
   type TablerIcon,
 } from "@tabler/icons-react";
+import { buildWhatsAppHref } from "@repo/transactions/utils";
 import { Button } from "@repo/ui/components/ui/button";
 import { Card, CardContent } from "@repo/ui/components/ui/card";
 import { cn } from "@repo/ui/lib/utils";
@@ -39,17 +40,6 @@ function formatBrowseUrl(url?: string): string {
   if (!trimmed) return "";
   if (/^https?:\/\//i.test(trimmed)) return trimmed;
   return `https://${trimmed}`;
-}
-
-function buildWhatsAppHref(link?: string, phone?: string): string {
-  const formattedLink = formatBrowseUrl(link);
-  if (formattedLink) return formattedLink;
-  const cleanDigits = (phone || "").replace(/\D/g, "");
-  if (!cleanDigits) return "";
-  if (cleanDigits.length === 10) {
-    return `https://wa.me/91${cleanDigits}`;
-  }
-  return `https://wa.me/${cleanDigits}`;
 }
 
 interface SupportChannelCardProps {
@@ -195,7 +185,8 @@ export function SupportView({ config }: SupportViewProps) {
       subtitle: "Follow our official page",
       href: instagramLink,
       icon: IconBrandInstagram,
-      iconBgClass: "bg-gradient-to-tr from-amber-500 via-rose-500 to-purple-600 text-white",
+      iconBgClass:
+        "bg-gradient-to-tr from-amber-500 via-rose-500 to-purple-600 text-white",
       borderClass: "border-pink-500/30 hover:border-pink-500/60",
       bgClass: "bg-pink-500/5 hover:bg-pink-500/10",
     });
@@ -271,11 +262,13 @@ export function SupportView({ config }: SupportViewProps) {
       ) : (
         <div className="space-y-2.5 text-xs">
           {channels.map((channel) => (
-            <SupportChannelCard key={channel.title} {...channel} />
+            <SupportChannelCard
+              key={channel.title}
+              {...channel}
+            />
           ))}
         </div>
       )}
     </div>
   );
 }
-

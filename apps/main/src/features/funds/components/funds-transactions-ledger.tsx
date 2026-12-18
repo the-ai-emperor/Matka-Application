@@ -143,11 +143,6 @@ export function FundsTransactionsLedger({
             <p className="text-xs font-semibold text-foreground">
               No transactions found
             </p>
-            <p className="max-w-xs text-[11px] text-muted-foreground">
-              {hasActiveFilters
-                ? "Try clearing filters to view your records."
-                : "Your deposits and withdrawals will appear here."}
-            </p>
           </CardContent>
         </Card>
       ) : (

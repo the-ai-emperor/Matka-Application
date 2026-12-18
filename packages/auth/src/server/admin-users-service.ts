@@ -31,6 +31,7 @@ import {
   adminUpdateUserStatusSchema,
   adminUpdateUserTypeSchema,
   adminUpdateWalletStatusSchema,
+  adminUpdateWalletWithdrawalSchema,
   adminUserIdSchema,
   type AdminCreateUserInput,
   type AdminListUsersInput,
@@ -39,6 +40,7 @@ import {
   type AdminUpdateUserStatusInput,
   type AdminUpdateUserTypeInput,
   type AdminUpdateWalletStatusInput,
+  type AdminUpdateWalletWithdrawalInput,
 } from "../schemas";
 import type {
   AdminActor,
@@ -339,6 +341,39 @@ export async function updateUserWalletStatusByAdmin(
       .onConflictDoUpdate({
         target: walletTable.auth_id,
         set: { status: parsed.status },
+      });
+  });
+
+  return getUserByIdForAdmin(caller, parsed.id);
+}
+
+export async function updateUserWithdrawalByAdmin(
+  caller: AdminActor,
+  input: AdminUpdateWalletWithdrawalInput,
+): Promise<AdminAuthUser> {
+  assertAdmin(caller);
+  const parsed = adminUpdateWalletWithdrawalSchema.parse(input);
+
+  await withTransaction(async (tx) => {
+    const [existingUser] = await tx
+      .select({ id: authTable.id })
+      .from(authTable)
+      .where(eq(authTable.id, parsed.id))
+      .limit(1);
+
+    if (!existingUser) {
+      throw Err.notFound("User");
+    }
+
+    await tx
+      .insert(walletTable)
+      .values({
+        auth_id: parsed.id,
+        is_withdrawal_enabled: parsed.isWithdrawalEnabled,
+      })
+      .onConflictDoUpdate({
+        target: walletTable.auth_id,
+        set: { is_withdrawal_enabled: parsed.isWithdrawalEnabled },
       });
   });
 

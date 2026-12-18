@@ -12,6 +12,7 @@ import {
   CardTitle,
 } from "@repo/ui/components/ui/card";
 import {
+  IconArrowUpRight,
   IconCalendar,
   IconCheck,
   IconClock,
@@ -66,6 +67,7 @@ export function UserProfileTab({
   onOpenPin,
   onOpenStatus,
   onOpenWalletStatus,
+  onOpenWithdrawalAccess,
   onOpenDelete,
   onToggleUserType,
   isUpdatingUserType = false,
@@ -75,12 +77,14 @@ export function UserProfileTab({
   onOpenPin: () => void;
   onOpenStatus: () => void;
   onOpenWalletStatus: () => void;
+  onOpenWithdrawalAccess: () => void;
   onOpenDelete: () => void;
   onToggleUserType?: () => void;
   isUpdatingUserType?: boolean;
 }) {
   const [copied, setCopied] = React.useState(false);
   const isWalletFrozen = user.walletStatus !== "active";
+  const isWithdrawalEnabled = user.isWithdrawalEnabled;
 
   const handleCopyId = () => {
     void navigator.clipboard.writeText(user.id);
@@ -243,6 +247,24 @@ export function UserProfileTab({
                   </Badge>
                 </div>
               </div>
+
+              <div>
+                <span className="block text-[11px] font-semibold text-muted-foreground uppercase">
+                  Withdrawals
+                </span>
+                <div className="mt-1">
+                  <Badge
+                    variant="outline"
+                    className={
+                      isWithdrawalEnabled
+                        ? "border-emerald-500/30 bg-emerald-500/10 text-[10px] text-emerald-500"
+                        : "border-rose-500/30 bg-rose-500/10 text-[10px] text-rose-500"
+                    }
+                  >
+                    {isWithdrawalEnabled ? "Enabled" : "Disabled"}
+                  </Badge>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -324,6 +346,25 @@ export function UserProfileTab({
               )}
               <span>
                 {isWalletFrozen ? "Unfreeze Wallet" : "Freeze Wallet"}
+              </span>
+            </Button>
+
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={onOpenWithdrawalAccess}
+              className={
+                isWithdrawalEnabled
+                  ? "h-8 gap-1.5 border border-rose-500/40 text-xs font-semibold text-rose-500 hover:bg-rose-500/10 hover:text-rose-500"
+                  : "h-8 gap-1.5 border border-emerald-500/40 text-xs font-semibold text-emerald-500 hover:bg-emerald-500/10 hover:text-emerald-500"
+              }
+            >
+              <IconArrowUpRight className="size-3.5" />
+              <span>
+                {isWithdrawalEnabled
+                  ? "Disable Withdrawals"
+                  : "Enable Withdrawals"}
               </span>
             </Button>
           </div>

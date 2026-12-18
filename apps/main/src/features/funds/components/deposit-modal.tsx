@@ -93,6 +93,7 @@ function DepositModalBody({
   const [mode, setMode] = React.useState<DepositMode>("automatic");
   const [utr, setUtr] = React.useState("");
   const [copied, setCopied] = React.useState(false);
+  const [failedQrUrl, setFailedQrUrl] = React.useState<string | null>(null);
   const [mobileHint, setMobileHint] = React.useState<string | null>(null);
   const [validationError, setValidationError] = React.useState<string | null>(
     null,
@@ -141,6 +142,12 @@ function DepositModalBody({
     if (mode === "automatic") {
       setValidationError(
         "Automatic UPI deposit is not yet implemented. Please choose Manual UPI.",
+      );
+      return;
+    }
+    if (!upiId) {
+      setValidationError(
+        "Manual UPI deposit is unavailable. Set Manual Deposit UPI ID in Admin Settings.",
       );
       return;
     }
@@ -209,11 +216,12 @@ function DepositModalBody({
   }
 
   if (step === "qr") {
+    const isQrLoadFailed = Boolean(qrUrl) && failedQrUrl === qrUrl;
     return (
       <div className="space-y-3.5">
         {/* QR Code Container */}
         <div className="flex flex-col items-center justify-center space-y-2.5 rounded-xl border border-border/60 bg-muted/30 p-3.5 text-center">
-          {qrUrl ? (
+          {qrUrl && !isQrLoadFailed ? (
             <div className="relative flex items-center justify-center rounded-2xl border border-border/50 bg-white p-2.5 shadow-xs">
               <Image
                 src={qrUrl}
@@ -221,10 +229,20 @@ function DepositModalBody({
                 width={176}
                 height={176}
                 unoptimized
+                onError={() => setFailedQrUrl(qrUrl)}
                 className="size-44 rounded-lg object-contain"
               />
             </div>
-          ) : null}
+          ) : (
+            <div className="flex w-full items-center justify-center gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs font-medium text-amber-600 dark:text-amber-400">
+              <IconAlertTriangle className="size-4 shrink-0" />
+              <span>
+                {isQrLoadFailed
+                  ? "Unable to load QR image. Please pay using the UPI ID below."
+                  : "Manual Deposit UPI ID is not configured in Admin Settings."}
+              </span>
+            </div>
+          )}
 
           <div className="space-y-0.5">
             <p className="text-xs font-bold text-foreground">
@@ -289,10 +307,9 @@ function DepositModalBody({
         </div>
 
         {/* UTR Reference Input */}
-        <div className="space-y-1">
+        <div className="space-y-3">
           <label className="text-xs font-medium text-foreground">
             12-Digit UTR / Transaction Reference{" "}
-            <span className="text-muted-foreground">(Optional)</span>
           </label>
           <Input
             type="text"
@@ -301,10 +318,6 @@ function DepositModalBody({
             maxLength={24}
             className="h-9 font-mono text-xs"
           />
-          <p className="text-[10px] text-muted-foreground">
-            Enter the 12-digit UTR reference number from your payment app after
-            completing the transfer.
-          </p>
         </div>
 
         {validationError && (
@@ -472,11 +485,11 @@ export function DepositModal({
           <DialogTitle>Add Funds</DialogTitle>
           <DialogDescription>
             <span className="text-xs text-muted-foreground">
-              Min deposit:{" "}
-              <span className="font-mono font-semibold text-foreground">
+              Min:{" "}
+              <span className="font-mono font-semibold text-foreground mr-9">
                 ₹{formatRupeesNumber(settings.minDepositRupees)}
               </span>{" "}
-              • Max deposit:{" "}
+              Max:{" "}
               <span className="font-mono font-semibold text-foreground">
                 ₹{formatRupeesNumber(settings.maxDepositRupees)}
               </span>

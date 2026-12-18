@@ -10,6 +10,7 @@ export interface FundsActionButtonsProps {
   isLocked?: boolean;
   isAccountLocked?: boolean;
   isWalletFrozen?: boolean;
+  isWithdrawalBlocked?: boolean;
 }
 
 export function FundsActionButtons({
@@ -18,8 +19,10 @@ export function FundsActionButtons({
   isLocked = false,
   isAccountLocked = false,
   isWalletFrozen = false,
+  isWithdrawalBlocked = false,
 }: FundsActionButtonsProps) {
-  const disabled = isLocked || isAccountLocked || isWalletFrozen;
+  const depositDisabled = isLocked || isAccountLocked || isWalletFrozen;
+  const withdrawDisabled = isLocked || isAccountLocked || isWalletFrozen;
 
   return (
     <div className="space-y-1">
@@ -27,7 +30,7 @@ export function FundsActionButtons({
         <Button
           type="button"
           onClick={onOpenDeposit}
-          disabled={disabled}
+          disabled={depositDisabled}
           className="h-10 cursor-pointer gap-1.5 rounded-xl border border-emerald-600 bg-emerald-600 text-xs font-bold text-white shadow-xs transition-all hover:bg-emerald-700 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50"
         >
           <div className="flex size-4.5 items-center justify-center rounded-full bg-white/20">
@@ -40,11 +43,11 @@ export function FundsActionButtons({
           type="button"
           variant="outline"
           onClick={onOpenWithdrawal}
-          disabled={disabled}
+          disabled={withdrawDisabled}
           className="h-10 cursor-pointer gap-1.5 rounded-xl border border-border/80 text-xs font-bold transition-all hover:bg-muted/80 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50"
         >
           <div className="flex size-4.5 items-center justify-center rounded-full bg-muted-foreground/10">
-            {isAccountLocked || isWalletFrozen ? (
+            {isAccountLocked || isWalletFrozen || isWithdrawalBlocked ? (
               <IconLock className="size-3 stroke-[2.5] text-destructive" />
             ) : (
               <IconArrowUpRight className="size-3 stroke-[2.5] text-foreground" />
