@@ -172,6 +172,7 @@ export interface BetStats {
   totalCount: number;
   totalStake: number;
   totalWin: number;
+  potentialWinPayout: number;
   pendingCount: number;
   wonCount: number;
   lostCount: number;

@@ -18,17 +18,22 @@ import {
   CardHeader,
   CardTitle,
 } from "@repo/ui/components/ui/card";
-import type { PendingMarketItem } from "../data/dummy-dashboard-data";
+import type { PendingMarketItem } from "../types";
 
 export interface DashboardPendingMarketsProps {
   pendingMarkets: PendingMarketItem[];
+  selectedDate?: string;
   isLoading?: boolean;
 }
 
 export function DashboardPendingMarkets({
   pendingMarkets,
+  selectedDate,
   isLoading = false,
 }: DashboardPendingMarketsProps) {
+  const declareHref = selectedDate
+    ? `/declare-result?date=${encodeURIComponent(selectedDate)}`
+    : "/declare-result";
   return (
     <Card className="flex h-[480px] flex-col border-border/70 shadow-2xs">
       <CardHeader className="flex shrink-0 flex-row items-center justify-between border-b border-border/60 px-3.5 py-2.5">
@@ -45,7 +50,7 @@ export function DashboardPendingMarkets({
           variant="ghost"
           size="sm"
           nativeButton={false}
-          render={<Link href="/declare-result" />}
+          render={<Link href={declareHref} />}
           className="h-6 gap-1 px-2 text-xs font-semibold text-primary hover:text-primary"
         >
           <span>Declare Result</span>
@@ -86,7 +91,8 @@ export function DashboardPendingMarkets({
                       variant="outline"
                       className="border-blue-500/25 bg-blue-500/10 px-1.5 py-0 text-[9px] font-bold text-blue-600 dark:text-blue-400"
                     >
-                      Open: {result?.openPanna || "Declared"}
+                      Open:{" "}
+                      {result?.openPanna || result?.openDigit || "Declared"}
                     </Badge>
                   ) : (
                     <Badge
@@ -111,7 +117,7 @@ export function DashboardPendingMarkets({
                   size="xs"
                   variant="outline"
                   nativeButton={false}
-                  render={<Link href="/declare-result" />}
+                  render={<Link href={declareHref} />}
                   className="h-7 cursor-pointer gap-1 border-primary/30 px-2.5 text-[11px] font-bold text-primary shadow-2xs hover:bg-primary/10"
                 >
                   <IconSpeakerphone className="size-3 text-primary" />

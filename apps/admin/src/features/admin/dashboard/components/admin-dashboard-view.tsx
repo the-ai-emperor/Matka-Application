@@ -1,22 +1,17 @@
 "use client";
 
 import * as React from "react";
+import { IconAlertCircle } from "@tabler/icons-react";
+import { useAction } from "next-safe-action/hooks";
 import {
   getTodayDateRange,
   type DateRange,
 } from "@repo/common/components/date-range-picker";
-import type { MarketBetWithDetails } from "@repo/markets/types";
 import type { Transaction } from "@repo/transactions/types";
-import {
-  computeDummyBetStats,
-  computeDummyTransactionStats,
-  createInitialDummyBets,
-  createInitialDummyMarkets,
-  createInitialDummyResults,
-  createInitialDummyTransactions,
-  isIsoInIstRange,
-  type PendingMarketItem,
-} from "../data/dummy-dashboard-data";
+import { updateTransactionStatusAction } from "@/features/admin/transactions/actions/admin-transactions.actions";
+import { TransactionStatusModal } from "@/features/admin/transactions/components/transaction-modals";
+import { getAdminDashboardDataAction } from "../actions/admin-dashboard.actions";
+import type { AdminDashboardData } from "../types";
 import { DashboardBidsAndPendingResults } from "./dashboard-bids-and-pending-results";
 import { DashboardTopBar } from "./dashboard-top-bar";
 import { DashboardTransactionsOverview } from "./dashboard-transactions-overview";
@@ -24,193 +19,164 @@ import { FundsOverviewSection } from "./funds-overview-section";
 import { MarketOverviewSection } from "./market-overview-section";
 import { PlatformOverviewSection } from "./platform-overview-section";
 
-export function AdminDashboardView() {
+export interface AdminDashboardViewProps {
+  initialData?: AdminDashboardData | null;
+}
+
+export function AdminDashboardView({
+  initialData = null,
+}: AdminDashboardViewProps) {
   const [dateRange, setDateRange] =
     React.useState<DateRange>(getTodayDateRange);
-  const [transactions, setTransactions] = React.useState<Transaction[]>(
-    createInitialDummyTransactions,
+  const [dashboard, setDashboard] = React.useState<AdminDashboardData | null>(
+    initialData,
   );
-  const [bets, setBets] = React.useState<MarketBetWithDetails[]>(
-    createInitialDummyBets,
+  const [errorMsg, setErrorMsg] = React.useState<string | null>(null);
+  const [statusTarget, setStatusTarget] = React.useState<{
+    tx: Transaction;
+    status: "success" | "failed";
+  } | null>(null);
+
+  const { executeAsync: execFetchDashboard, isExecuting: isLoading } =
+    useAction(getAdminDashboardDataAction);
+  const { executeAsync: execUpdateTxStatus, isExecuting: isTxUpdating } =
+    useAction(updateTransactionStatusAction);
+
+  const loadDashboard = React.useCallback(async () => {
+    setErrorMsg(null);
+    const res = await execFetchDashboard({
+      dateFrom: dateRange.from,
+      dateTo: dateRange.to,
+    });
+    if (res?.serverError?.message) {
+      setErrorMsg(res.serverError.message);
+      return;
+    }
+    if (res?.data) {
+      setDashboard(res.data);
+    }
+  }, [dateRange.from, dateRange.to, execFetchDashboard]);
+
+  const initialKeyRef = React.useRef<string | null>(
+    initialData
+      ? JSON.stringify({
+          from: dateRange.from ?? null,
+          to: dateRange.to ?? null,
+        })
+      : null,
   );
-  const [markets] = React.useState(createInitialDummyMarkets);
-  const [results] = React.useState(createInitialDummyResults);
-  const [isRefreshing, setIsRefreshing] = React.useState(false);
-  const refreshTimerRef = React.useRef<number | null>(null);
 
   React.useEffect(() => {
-    return () => {
-      if (refreshTimerRef.current !== null) {
-        window.clearTimeout(refreshTimerRef.current);
-      }
-    };
-  }, []);
-
-  const handleRefresh = React.useCallback(() => {
-    setIsRefreshing(true);
-    if (refreshTimerRef.current !== null) {
-      window.clearTimeout(refreshTimerRef.current);
+    const key = JSON.stringify({
+      from: dateRange.from ?? null,
+      to: dateRange.to ?? null,
+    });
+    if (initialKeyRef.current === key) {
+      initialKeyRef.current = null;
+      return;
     }
-    refreshTimerRef.current = window.setTimeout(() => {
-      setIsRefreshing(false);
-      refreshTimerRef.current = null;
-    }, 250);
-  }, []);
 
-  const filteredTransactions = React.useMemo(
-    () =>
-      transactions
-        .filter((tx) =>
-          isIsoInIstRange(tx.createdAt, dateRange.from, dateRange.to),
-        )
-        .sort(
-          (a, b) =>
-            new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-        ),
-    [transactions, dateRange.from, dateRange.to],
-  );
+    let active = true;
+    void execFetchDashboard({
+      dateFrom: dateRange.from,
+      dateTo: dateRange.to,
+    }).then((res) => {
+      if (!active) return;
+      if (res?.serverError?.message) {
+        setErrorMsg(res.serverError.message);
+        return;
+      }
+      if (res?.data) {
+        setErrorMsg(null);
+        setDashboard(res.data);
+      }
+    });
 
-  const filteredBets = React.useMemo(
-    () =>
-      bets
-        .filter((bet) =>
-          isIsoInIstRange(bet.createdAt, dateRange.from, dateRange.to),
-        )
-        .sort(
-          (a, b) =>
-            new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-        ),
-    [bets, dateRange.from, dateRange.to],
-  );
+    return () => {
+      active = false;
+    };
+  }, [dateRange.from, dateRange.to, execFetchDashboard]);
 
-  const txStats = React.useMemo(
-    () => computeDummyTransactionStats(filteredTransactions),
-    [filteredTransactions],
-  );
+  const handleConfirmTxStatus = async (
+    id: string,
+    status: "success" | "failed",
+    note?: string,
+  ) => {
+    const res = await execUpdateTxStatus({ id, status, note });
+    if (res?.serverError?.message) {
+      throw new Error(res.serverError.message);
+    }
+    await loadDashboard();
+  };
 
-  const mainBetsStats = React.useMemo(
-    () => computeDummyBetStats(filteredBets),
-    [filteredBets],
-  );
-
-  const recentDeposits = React.useMemo(
-    () =>
-      filteredTransactions.filter((tx) => tx.kind === "deposit").slice(0, 15),
-    [filteredTransactions],
-  );
-
-  const recentWithdrawals = React.useMemo(
-    () =>
-      filteredTransactions
-        .filter((tx) => tx.kind === "withdrawal")
-        .slice(0, 15),
-    [filteredTransactions],
-  );
-
-  const recentMainBets = React.useMemo(
-    () => filteredBets.slice(0, 15),
-    [filteredBets],
-  );
-
-  const pendingMarkets: PendingMarketItem[] = React.useMemo(() => {
-    const resultByMarket = new Map(results.map((r) => [r.marketId, r]));
-    return markets
-      .filter((m) => m.isActive)
-      .map((market) => {
-        const result = resultByMarket.get(market.id) ?? null;
-        const isFullDeclared = Boolean(
-          result?.fullResultAt || result?.closePanna,
-        );
-        const isHalfDeclared = Boolean(
-          result?.halfResultAt || result?.openPanna,
-        );
-        return { market, result, isHalfDeclared, isFullDeclared };
-      })
-      .filter((item) => !item.isFullDeclared)
-      .sort((a, b) =>
-        a.market.name.localeCompare(b.market.name, undefined, {
-          sensitivity: "base",
-        }),
-      );
-  }, [markets, results]);
-
-  const handleTransactionStatus = React.useCallback(
-    (tx: Transaction, nextStatus: "success" | "failed") => {
-      const now = new Date().toISOString();
-      setTransactions((prev) =>
-        prev.map((item) =>
-          item.id === tx.id
-            ? {
-                ...item,
-                status: nextStatus,
-                systemNote:
-                  nextStatus === "success"
-                    ? "Approved by Admin"
-                    : "Declined by Admin",
-                updatedAt: now,
-              }
-            : item,
-        ),
-      );
-    },
-    [],
-  );
-
-  const handleUpdateBet = React.useCallback((updated: MarketBetWithDetails) => {
-    setBets((prev) =>
-      prev.map((item) => (item.id === updated.id ? updated : item)),
-    );
-  }, []);
-
-  const handleDeleteBet = React.useCallback((betId: string) => {
-    setBets((prev) => prev.filter((item) => item.id !== betId));
-  }, []);
+  const txStats = dashboard?.txStats;
+  const betStats = dashboard?.betStats;
+  const recentDeposits = dashboard?.recentDeposits ?? [];
+  const recentWithdrawals = dashboard?.recentWithdrawals ?? [];
+  const recentBets = dashboard?.recentBets ?? [];
+  const pendingMarkets = dashboard?.pendingMarkets ?? [];
 
   return (
     <div className="space-y-6 pb-8">
       <DashboardTopBar
         dateRange={dateRange}
         onDateRangeChange={setDateRange}
-        onRefresh={handleRefresh}
-        isRefreshing={isRefreshing}
+        onRefresh={() => void loadDashboard()}
+        isRefreshing={isLoading}
       />
 
+      {errorMsg ? (
+        <div className="flex items-center gap-2 rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive">
+          <IconAlertCircle className="size-4 shrink-0" />
+          <span>{errorMsg}</span>
+        </div>
+      ) : null}
+
       <FundsOverviewSection
-        totalDeposit={txStats.totalDeposit}
-        totalWithdrawal={txStats.totalWithdrawal}
-        isLoading={isRefreshing}
+        totalDeposit={txStats?.totalDeposit ?? 0}
+        totalWithdrawal={txStats?.totalWithdrawal ?? 0}
+        pendingWithdrawal={txStats?.pendingWithdrawal ?? 0}
+        isLoading={isLoading}
       />
 
       <MarketOverviewSection
-        title="Main market overview"
-        stats={mainBetsStats}
-        isLoading={isRefreshing}
+        title="Market Overview"
+        stats={betStats}
+        isLoading={isLoading}
       />
 
       <PlatformOverviewSection
-        betLoss={mainBetsStats.lossStake}
-        settlementDeduct={txStats.settlementSubtract}
-        bonuses={txStats.bonusGiven}
-        settlementAdd={txStats.settlementAdd}
-        betWin={mainBetsStats.totalWin}
-        isLoading={isRefreshing}
+        betLoss={betStats?.lossStake ?? 0}
+        settlementDeduct={txStats?.settlementSubtract ?? 0}
+        bonuses={txStats?.bonusGiven ?? 0}
+        betWinPayout={txStats?.betsPayout ?? 0}
+        isLoading={isLoading}
       />
 
       <DashboardTransactionsOverview
         deposits={recentDeposits}
         withdrawals={recentWithdrawals}
-        isLoading={isRefreshing}
-        onApprove={(tx) => handleTransactionStatus(tx, "success")}
-        onDecline={(tx) => handleTransactionStatus(tx, "failed")}
+        isLoading={isLoading}
+        onApprove={(tx) => setStatusTarget({ tx, status: "success" })}
+        onDecline={(tx) => setStatusTarget({ tx, status: "failed" })}
       />
 
       <DashboardBidsAndPendingResults
-        recentBets={recentMainBets}
+        recentBets={recentBets}
         pendingMarkets={pendingMarkets}
-        isBetsLoading={isRefreshing}
-        isMarketsLoading={isRefreshing}
-        onUpdateBet={handleUpdateBet}
-        onDeleteBet={handleDeleteBet}
+        selectedDate={dashboard?.selectedDate}
+        isBetsLoading={isLoading}
+        isMarketsLoading={isLoading}
+        onBetMutated={() => void loadDashboard()}
+      />
+
+      <TransactionStatusModal
+        isOpen={Boolean(statusTarget)}
+        onClose={() => setStatusTarget(null)}
+        transaction={statusTarget?.tx ?? null}
+        targetStatus={statusTarget?.status ?? "success"}
+        onConfirm={handleConfirmTxStatus}
+        isPending={isTxUpdating}
       />
     </div>
   );

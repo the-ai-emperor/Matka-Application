@@ -14,8 +14,7 @@ export interface PlatformOverviewSectionProps {
   betLoss?: number;
   settlementDeduct?: number;
   bonuses?: number;
-  settlementAdd?: number;
-  betWin?: number;
+  betWinPayout?: number;
   isLoading?: boolean;
 }
 
@@ -23,14 +22,11 @@ export function PlatformOverviewSection({
   betLoss = 0,
   settlementDeduct = 0,
   bonuses = 0,
-  settlementAdd = 0,
-  betWin = 0,
+  betWinPayout = 0,
   isLoading = false,
 }: PlatformOverviewSectionProps) {
   const platformIncome = betLoss + settlementDeduct;
-  const platformPayout = bonuses + settlementAdd + betWin;
-  const platformBonuses = bonuses;
-  const netProfitLoss = platformIncome - platformPayout;
+  const netProfitLoss = platformIncome - bonuses - betWinPayout;
   const isProfit = netProfitLoss >= 0;
 
   return (
@@ -49,23 +45,23 @@ export function PlatformOverviewSection({
         />
 
         <DashboardStatsCard
-          title="Platform Payout"
-          value={formatRupees(platformPayout)}
-          icon={IconReceiptRefund}
-          color="rose"
-          isLoading={isLoading}
-        />
-
-        <DashboardStatsCard
-          title="Platform Bonuses"
-          value={formatRupees(platformBonuses)}
+          title="Bonuses"
+          value={formatRupees(bonuses)}
           icon={IconGift}
           color="violet"
           isLoading={isLoading}
         />
 
         <DashboardStatsCard
-          title="Net Profit & Loss"
+          title="Payout"
+          value={formatRupees(betWinPayout)}
+          icon={IconReceiptRefund}
+          color="rose"
+          isLoading={isLoading}
+        />
+
+        <DashboardStatsCard
+          title="Net Profit / Loss"
           value={formatRupees(netProfitLoss)}
           icon={IconScale}
           color={isProfit ? "emerald" : "rose"}

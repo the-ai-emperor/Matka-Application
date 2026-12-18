@@ -4,6 +4,7 @@ import * as React from "react";
 import {
   IconArrowDownLeft,
   IconArrowUpRight,
+  IconClockHour4,
   IconScale,
 } from "@tabler/icons-react";
 import { formatRupees } from "@repo/transactions/utils";
@@ -12,16 +13,18 @@ import { DashboardStatsCard } from "./dashboard-stats-card";
 export interface FundsOverviewSectionProps {
   totalDeposit?: number;
   totalWithdrawal?: number;
+  pendingWithdrawal?: number;
   isLoading?: boolean;
 }
 
 export function FundsOverviewSection({
   totalDeposit = 0,
   totalWithdrawal = 0,
+  pendingWithdrawal = 0,
   isLoading = false,
 }: FundsOverviewSectionProps) {
-  const netProfit = totalDeposit - totalWithdrawal;
-  const isNetProfitPositive = netProfit >= 0;
+  const netProfitLoss = totalDeposit - totalWithdrawal;
+  const isNetProfitPositive = netProfitLoss >= 0;
 
   return (
     <div className="space-y-2.5">
@@ -47,8 +50,16 @@ export function FundsOverviewSection({
         />
 
         <DashboardStatsCard
-          title="Net Profit"
-          value={formatRupees(netProfit)}
+          title="Pending Withdrawal"
+          value={formatRupees(pendingWithdrawal)}
+          icon={IconClockHour4}
+          color="amber"
+          isLoading={isLoading}
+        />
+
+        <DashboardStatsCard
+          title="Net Profit / Loss"
+          value={formatRupees(netProfitLoss)}
           icon={IconScale}
           color={isNetProfitPositive ? "emerald" : "rose"}
           isLoading={isLoading}

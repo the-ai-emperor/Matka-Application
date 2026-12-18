@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { IconCheck, IconX } from "@tabler/icons-react";
+import { IconCheck, IconExternalLink, IconX } from "@tabler/icons-react";
 import { PhoneLink } from "@repo/common/components/phone-link";
 import type { Transaction } from "@repo/transactions/types";
 import { formatRupees } from "@repo/transactions/utils";
@@ -49,9 +49,17 @@ export function DashboardTransactionItem({
           </Link>
           <PhoneLink phone={tx.user?.phone} />
         </div>
-        <p className="text-[10px] text-muted-foreground">
-          {dateTimeFormatter.format(new Date(tx.createdAt))}
-        </p>
+        <div className="flex items-center gap-2 text-[10px] text-muted-foreground">
+          <span>{dateTimeFormatter.format(new Date(tx.createdAt))}</span>
+          <Link
+            href={`/transactions/${encodeURIComponent(tx.id)}`}
+            className="inline-flex items-center gap-0.5 font-mono text-primary hover:underline"
+            title="View transaction details"
+          >
+            <span>#{tx.id.slice(0, 6)}</span>
+            <IconExternalLink className="size-2.5" />
+          </Link>
+        </div>
       </div>
 
       <div className="flex shrink-0 items-center gap-2">

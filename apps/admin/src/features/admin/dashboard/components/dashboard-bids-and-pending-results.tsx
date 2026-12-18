@@ -2,26 +2,26 @@
 
 import * as React from "react";
 import type { MarketBetWithDetails } from "@repo/markets/types";
-import type { PendingMarketItem } from "../data/dummy-dashboard-data";
+import type { PendingMarketItem } from "../types";
 import { DashboardPendingMarkets } from "./dashboard-pending-markets";
 import { DashboardRecentMainBids } from "./dashboard-recent-main-bids";
 
 export interface DashboardBidsAndPendingResultsProps {
   recentBets: MarketBetWithDetails[];
   pendingMarkets: PendingMarketItem[];
+  selectedDate?: string;
   isBetsLoading?: boolean;
   isMarketsLoading?: boolean;
-  onUpdateBet: (updated: MarketBetWithDetails) => void;
-  onDeleteBet: (betId: string) => void;
+  onBetMutated: () => void;
 }
 
 export function DashboardBidsAndPendingResults({
   recentBets,
   pendingMarkets,
+  selectedDate,
   isBetsLoading = false,
   isMarketsLoading = false,
-  onUpdateBet,
-  onDeleteBet,
+  onBetMutated,
 }: DashboardBidsAndPendingResultsProps) {
   return (
     <div className="space-y-2.5">
@@ -33,12 +33,12 @@ export function DashboardBidsAndPendingResults({
         <DashboardRecentMainBids
           bets={recentBets}
           isLoading={isBetsLoading}
-          onUpdateBet={onUpdateBet}
-          onDeleteBet={onDeleteBet}
+          onBetMutated={onBetMutated}
         />
 
         <DashboardPendingMarkets
           pendingMarkets={pendingMarkets}
+          selectedDate={selectedDate}
           isLoading={isMarketsLoading}
         />
       </div>

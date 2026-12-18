@@ -247,6 +247,7 @@ export async function getTransactionStatsForAdmin(
       totalVolume: sql<number>`COALESCE(SUM(${transactionsTable.amount}), 0)`,
       totalDeposit: sql<number>`COALESCE(SUM(${transactionsTable.amount}) FILTER (WHERE ${transactionsTable.status} = 'success' AND ${transactionsTable.kind} = 'deposit'), 0)`,
       totalWithdrawal: sql<number>`COALESCE(SUM(${transactionsTable.amount}) FILTER (WHERE ${transactionsTable.status} = 'success' AND ${transactionsTable.kind} = 'withdrawal'), 0)`,
+      pendingWithdrawal: sql<number>`COALESCE(SUM(${transactionsTable.amount}) FILTER (WHERE ${transactionsTable.status} = 'pending' AND ${transactionsTable.kind} = 'withdrawal'), 0)`,
       betsInflow: sql<number>`COALESCE(SUM(${transactionsTable.amount}) FILTER (WHERE ${transactionsTable.status} = 'success' AND ${transactionsTable.kind} = 'bet'), 0)`,
       betsPayout: sql<number>`COALESCE(SUM(${transactionsTable.amount}) FILTER (WHERE ${transactionsTable.status} = 'success' AND ${transactionsTable.kind} = 'bet_win'), 0)`,
       bonusGiven: sql<number>`COALESCE(SUM(${transactionsTable.amount}) FILTER (WHERE ${transactionsTable.status} = 'success' AND ${transactionsTable.kind} = 'bonus'), 0)`,
@@ -259,6 +260,7 @@ export async function getTransactionStatsForAdmin(
 
   const totalDeposit = Number(row?.totalDeposit ?? 0);
   const totalWithdrawal = Number(row?.totalWithdrawal ?? 0);
+  const pendingWithdrawal = Number(row?.pendingWithdrawal ?? 0);
   const betsInflow = Number(row?.betsInflow ?? 0);
   const betsPayout = Number(row?.betsPayout ?? 0);
 
@@ -270,6 +272,7 @@ export async function getTransactionStatsForAdmin(
     totalVolume: Number(row?.totalVolume ?? 0),
     totalDeposit,
     totalWithdrawal,
+    pendingWithdrawal,
     netMargin: totalDeposit - totalWithdrawal,
     betsInflow,
     betsPayout,

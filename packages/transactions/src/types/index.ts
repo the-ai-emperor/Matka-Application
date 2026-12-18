@@ -63,6 +63,7 @@ export interface TransactionStats {
   totalVolume: number;
   totalDeposit: number;
   totalWithdrawal: number;
+  pendingWithdrawal: number;
   netMargin: number;
   betsInflow: number;
   betsPayout: number;
