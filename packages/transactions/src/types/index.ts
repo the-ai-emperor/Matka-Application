@@ -1,4 +1,5 @@
 import type { UserType, WalletStatus } from "@repo/auth/types";
+import type { WithdrawalTimeWindow } from "@repo/settings/withdrawal-time";
 import {
   paymentStatusValues,
   type PaymentStatus,
@@ -92,6 +93,7 @@ export interface PayoutMethod {
 export interface UserFundsSettings {
   maintenanceMode: boolean;
   withdrawalEnabled: boolean;
+  withdrawalTimeWindow: WithdrawalTimeWindow;
   automaticDepositEnabled: boolean;
   manualDepositEnabled: boolean;
   minDepositRupees: number;

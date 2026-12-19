@@ -19,7 +19,7 @@ export interface SettingsCategoryMeta {
 export const SETTINGS_CATEGORIES: readonly SettingsCategoryMeta[] = [
   {
     key: "finance",
-    title: "Finance & Limits",
+    title: "Finance",
     description:
       "Deposit and withdrawal limits, gateway toggles, and UPI configuration.",
     icon: <IconCoins className="size-5 text-emerald-500" />,
@@ -28,7 +28,7 @@ export const SETTINGS_CATEGORIES: readonly SettingsCategoryMeta[] = [
   },
   {
     key: "betting",
-    title: "Betting Settings",
+    title: "Bettings",
     description: "Minimum stakes and default prefilled bet amounts.",
     icon: <IconDice5 className="size-5 text-amber-500" />,
     iconContainerClass: "border-amber-500/30 bg-amber-500/10 text-amber-500",
@@ -43,7 +43,7 @@ export const SETTINGS_CATEGORIES: readonly SettingsCategoryMeta[] = [
   },
   {
     key: "general",
-    title: "General & App Control",
+    title: "General Control",
     description:
       "Analytics data scope, maintenance mode, and global announcement banner.",
     icon: <IconSettings className="size-5 text-blue-500" />,

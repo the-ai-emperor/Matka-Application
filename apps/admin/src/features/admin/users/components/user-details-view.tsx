@@ -16,6 +16,7 @@ import {
 } from "@tabler/icons-react";
 import { useAction } from "next-safe-action/hooks";
 import type { AdminAuthUser } from "@repo/auth/types";
+import type { BetStats } from "@repo/markets/types";
 import { Button } from "@repo/ui/components/ui/button";
 import {
   Card,
@@ -25,6 +26,7 @@ import {
   CardTitle,
 } from "@repo/ui/components/ui/card";
 import { cn } from "@repo/ui/lib/utils";
+import { listAdminBetsAction } from "@/features/admin/bids/actions/admin-bids.actions";
 import { adjustUserWalletFundsAction } from "@/features/admin/transactions/actions/admin-transactions.actions";
 import { AdminWalletFundsModal } from "@/features/admin/transactions/components/transaction-modals";
 import { TransactionsView } from "@/features/admin/transactions/components/transactions-view";
@@ -61,6 +63,7 @@ export function UserDetailsView({ userId }: { userId: string }) {
   const router = useRouter();
   const [activeTab, setActiveTab] = React.useState<UserTabKey>("overview");
   const [user, setUser] = React.useState<AdminAuthUser | null>(null);
+  const [betStats, setBetStats] = React.useState<BetStats | null>(null);
   const [errorMsg, setErrorMsg] = React.useState<string | null>(null);
 
   const [isEditOpen, setIsEditOpen] = React.useState(false);
@@ -76,6 +79,8 @@ export function UserDetailsView({ userId }: { userId: string }) {
   const [paymentsRefreshSignal, setPaymentsRefreshSignal] = React.useState(0);
 
   const { executeAsync, isExecuting } = useAction(getUserDetailsAction);
+  const { executeAsync: executeBetsStats, isExecuting: isBetStatsLoading } =
+    useAction(listAdminBetsAction);
   const { executeAsync: executeAdjustFunds, isExecuting: isAdjustingFunds } =
     useAction(adjustUserWalletFundsAction);
   const { executeAsync: executeUpdateType, isExecuting: isUpdatingUserType } =
@@ -100,7 +105,10 @@ export function UserDetailsView({ userId }: { userId: string }) {
 
   const loadUser = React.useCallback(async () => {
     setErrorMsg(null);
-    const res = await executeAsync({ id: userId });
+    const [res, betsRes] = await Promise.all([
+      executeAsync({ id: userId }),
+      executeBetsStats({ authId: userId, page: 1, limit: 1 }),
+    ]);
     if (res?.serverError?.message) {
       setErrorMsg(res.serverError.message);
       return;
@@ -108,7 +116,10 @@ export function UserDetailsView({ userId }: { userId: string }) {
     if (res?.data) {
       setUser(res.data);
     }
-  }, [executeAsync, userId]);
+    if (betsRes?.data?.stats) {
+      setBetStats(betsRes.data.stats);
+    }
+  }, [executeAsync, executeBetsStats, userId]);
 
   React.useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -174,9 +185,11 @@ export function UserDetailsView({ userId }: { userId: string }) {
           <h1
             className={cn(
               "truncate font-heading text-base font-bold tracking-tight sm:text-xl",
-              user.isActive
-                ? "text-emerald-600 dark:text-emerald-400"
-                : "text-rose-600 dark:text-rose-400",
+              !user.isActive
+                ? "text-rose-600 dark:text-rose-400"
+                : !user.isVerified
+                  ? "text-amber-600 dark:text-amber-400"
+                  : "text-emerald-600 dark:text-emerald-400",
             )}
           >
             {user.name}
@@ -259,7 +272,13 @@ export function UserDetailsView({ userId }: { userId: string }) {
         ) : null}
       </div>
 
-      {activeTab === "overview" ? <UserOverviewTab user={user} /> : null}
+      {activeTab === "overview" ? (
+        <UserOverviewTab
+          user={user}
+          betStats={betStats}
+          isBetStatsLoading={isBetStatsLoading}
+        />
+      ) : null}
 
       {activeTab === "profile" ? (
         <UserProfileTab

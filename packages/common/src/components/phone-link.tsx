@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { IconBrandWhatsapp, IconCheck } from "@tabler/icons-react";
+import { IconBrandWhatsapp } from "@tabler/icons-react";
 import { cn } from "@repo/ui/lib/utils";
 
 function cleanPhone(raw?: string | null): string {
@@ -14,6 +14,14 @@ function formatIndianPhone(raw?: string | null): string {
     return `+91 ${digits.slice(0, 5)} ${digits.slice(5)}`;
   }
   return raw?.trim() || "—";
+}
+
+function buildTelHref(raw: string, clean10: string, hasValid10: boolean): string {
+  if (hasValid10) {
+    return `tel:+91${clean10}`;
+  }
+  const dialable = raw.replace(/[^\d+]/g, "");
+  return `tel:${dialable || raw}`;
 }
 
 export interface PhoneLinkProps {
@@ -29,17 +37,6 @@ export function PhoneLink({
   textClassName,
   iconClassName,
 }: PhoneLinkProps) {
-  const [copied, setCopied] = React.useState(false);
-  const timerRef = React.useRef<number | null>(null);
-
-  React.useEffect(() => {
-    return () => {
-      if (timerRef.current !== null) {
-        window.clearTimeout(timerRef.current);
-      }
-    };
-  }, []);
-
   const raw = phone?.trim() ?? "";
   if (!raw) {
     return (
@@ -54,19 +51,7 @@ export function PhoneLink({
   const clean10 = cleanPhone(raw);
   const hasValid10 = /^[0-9]{10}$/.test(clean10);
   const display = formatIndianPhone(raw);
-
-  const handleCopy = (e: React.MouseEvent<HTMLButtonElement>) => {
-    e.stopPropagation();
-    const valueToCopy = hasValid10 ? clean10 : raw;
-    if (typeof navigator !== "undefined" && navigator.clipboard) {
-      void navigator.clipboard.writeText(valueToCopy);
-      setCopied(true);
-      if (timerRef.current !== null) {
-        window.clearTimeout(timerRef.current);
-      }
-      timerRef.current = window.setTimeout(() => setCopied(false), 1500);
-    }
-  };
+  const telHref = buildTelHref(raw, clean10, hasValid10);
 
   return (
     <span
@@ -88,18 +73,18 @@ export function PhoneLink({
           <IconBrandWhatsapp className={cn("size-3.5", iconClassName)} />
         </a>
       )}
-      <button
-        type="button"
-        onClick={handleCopy}
-        title={copied ? "Copied!" : "Click to copy phone number"}
+      <a
+        href={telHref}
+        onClick={(e) => e.stopPropagation()}
+        title="Click to call"
+        aria-label={`Call ${display}`}
         className={cn(
           "inline-flex min-w-0 cursor-pointer items-center gap-1 truncate text-left font-mono text-foreground transition-colors hover:text-primary",
           textClassName,
         )}
       >
         <span className="truncate">{display}</span>
-        {copied && <IconCheck className="size-3 shrink-0 text-emerald-500" />}
-      </button>
+      </a>
     </span>
   );
 }

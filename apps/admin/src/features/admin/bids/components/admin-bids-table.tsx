@@ -438,8 +438,7 @@ export function AdminBidsTable({
     <AdvanceDataTable
       table={table}
       isLoading={isLoading}
-      emptyTitle="No bets found"
-      emptyDescription="No bets match your current filter parameters or date selection."
+      emptyTitle="No Bids found"
       topPagination={topPagination}
       tableControls={<TableViewOptions table={table} />}
     />

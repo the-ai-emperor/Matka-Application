@@ -11,6 +11,10 @@ import {
   IconLoader2,
   IconRotate2,
 } from "@tabler/icons-react";
+import {
+  normalizeWithdrawalTimeWindow,
+  type WithdrawalTimeWindow,
+} from "@repo/settings/withdrawal-time";
 import { DEFAULT_ANNOUNCEMENT_BANNER } from "@repo/settings/registry";
 import type {
   AnnouncementBannerData,
@@ -61,8 +65,28 @@ export function AdminSettingRow({
   const [isBannerModalOpen, setIsBannerModalOpen] = React.useState(false);
   const [isInfoOpen, setIsInfoOpen] = React.useState(false);
 
+  const isWithdrawalTimeWindow = item.slug === "withdrawal_time_window";
+
   const val = draft ?? item.value;
-  const isDirty = draft !== null && String(draft) !== String(item.value);
+  const isDirty = React.useMemo(() => {
+    if (draft === null) return false;
+    if (isWithdrawalTimeWindow) {
+      return (
+        JSON.stringify(normalizeWithdrawalTimeWindow(draft)) !==
+        JSON.stringify(normalizeWithdrawalTimeWindow(item.value))
+      );
+    }
+    return String(draft) !== String(item.value);
+  }, [draft, isWithdrawalTimeWindow, item.value]);
+
+  const timeWindowValue: WithdrawalTimeWindow | null = React.useMemo(() => {
+    if (!isWithdrawalTimeWindow) return null;
+    return normalizeWithdrawalTimeWindow(val);
+  }, [isWithdrawalTimeWindow, val]);
+
+  const isTimeWindowInvalid = Boolean(
+    timeWindowValue && timeWindowValue.startTime === timeWindowValue.endTime,
+  );
 
   const parsedJson = React.useMemo(() => {
     if (item.valueType !== "json") return null;
@@ -76,9 +100,15 @@ export function AdminSettingRow({
   }, [item.valueType, val]);
 
   const handleSave = async () => {
-    if (!isDirty || isSaving) return;
+    if (!isDirty || isSaving || isTimeWindowInvalid) return;
     const valueToSave =
-      item.valueType === "number" ? (draft === "" ? 0 : Number(val)) : val;
+      item.valueType === "number"
+        ? draft === ""
+          ? 0
+          : Number(val)
+        : isWithdrawalTimeWindow && timeWindowValue
+          ? (timeWindowValue as unknown as Record<string, unknown>)
+          : val;
     await onSave(item.slug, valueToSave);
     setDraft(null);
   };
@@ -140,6 +170,43 @@ export function AdminSettingRow({
             <IconAdjustments className="size-3.5" />
             <span>Open Schedule</span>
           </Link>
+        ) : isWithdrawalTimeWindow && timeWindowValue ? (
+          <div className="space-y-1">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <Input
+                type="time"
+                aria-label="Withdrawal start time"
+                value={timeWindowValue.startTime}
+                onChange={(e) => {
+                  if (!e.target.value) return;
+                  setDraft({
+                    ...timeWindowValue,
+                    startTime: e.target.value,
+                  } as unknown as Record<string, unknown>);
+                }}
+                className="h-8 w-[124px] bg-card font-mono text-xs"
+              />
+              <span className="text-xs text-muted-foreground">to</span>
+              <Input
+                type="time"
+                aria-label="Withdrawal end time"
+                value={timeWindowValue.endTime}
+                onChange={(e) => {
+                  if (!e.target.value) return;
+                  setDraft({
+                    ...timeWindowValue,
+                    endTime: e.target.value,
+                  } as unknown as Record<string, unknown>);
+                }}
+                className="h-8 w-[124px] bg-card font-mono text-xs"
+              />
+            </div>
+            {isTimeWindowInvalid ? (
+              <p className="text-[11px] font-medium text-destructive">
+                Start time and end time cannot be the same.
+              </p>
+            ) : null}
+          </div>
         ) : item.valueType === "json" ? (
           <div className="flex items-center gap-2">
             <Button
@@ -257,15 +324,15 @@ export function AdminSettingRow({
           </Button>
         ) : null}
 
-        {item.valueType !== "json" ? (
+        {item.valueType !== "json" || isWithdrawalTimeWindow ? (
           <Button
             type="button"
             size="xs"
             onClick={handleSave}
-            disabled={!isDirty || isSaving}
+            disabled={!isDirty || isSaving || isTimeWindowInvalid}
             className={cn(
               "h-7 cursor-pointer gap-1.5 px-3 text-xs font-medium transition-all",
-              isDirty
+              isDirty && !isTimeWindowInvalid
                 ? "bg-primary text-primary-foreground hover:bg-primary/90"
                 : "cursor-not-allowed border border-border/30 bg-muted text-muted-foreground/40",
             )}

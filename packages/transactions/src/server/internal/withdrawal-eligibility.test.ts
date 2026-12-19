@@ -5,10 +5,15 @@ import { assertWithdrawalEligibility } from "./withdrawal-eligibility";
 const validInput = {
   withdrawalEnabled: true,
   isWithdrawalEnabled: true,
+  withdrawalTimeWindow: {
+    startTime: "09:00",
+    endTime: "21:00",
+  },
   walletBalance: 1500,
   minWithdrawalRupees: 1000,
   depositTotal: 500,
   betTotal: 100,
+  now: new Date("2026-12-19T12:00:00.000+05:30"),
 };
 
 test("assertWithdrawalEligibility allows withdrawal when all checks pass", () => {
@@ -67,5 +72,30 @@ test("assertWithdrawalEligibility enforces minimum balance, deposit, and bet con
         betTotal: 0,
       }),
     /place at least one bet/i,
+  );
+});
+
+test("assertWithdrawalEligibility enforces withdrawal time window", () => {
+  const windowCfg = {
+    startTime: "09:00",
+    endTime: "21:00",
+  };
+
+  assert.doesNotThrow(() =>
+    assertWithdrawalEligibility({
+      ...validInput,
+      withdrawalTimeWindow: windowCfg,
+      now: new Date("2026-12-19T12:00:00.000+05:30"),
+    }),
+  );
+
+  assert.throws(
+    () =>
+      assertWithdrawalEligibility({
+        ...validInput,
+        withdrawalTimeWindow: windowCfg,
+        now: new Date("2026-12-19T08:30:00.000+05:30"),
+      }),
+    /only allowed between/i,
   );
 });

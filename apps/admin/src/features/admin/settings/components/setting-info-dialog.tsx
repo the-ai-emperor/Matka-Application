@@ -1,6 +1,10 @@
 "use client";
 
 import type { ResolvedSettingItem } from "@repo/settings/types";
+import {
+  formatWithdrawalTimeWindowLabel,
+  normalizeWithdrawalTimeWindow,
+} from "@repo/settings/withdrawal-time";
 import { Button } from "@repo/ui/components/ui/button";
 import {
   Dialog,
@@ -47,6 +51,17 @@ export function SettingInfoDialog({
       return (
         <div className="rounded-lg border border-border/50 bg-muted/40 p-3 font-mono text-base font-bold text-foreground">
           {Number(item.value).toLocaleString()}
+        </div>
+      );
+    }
+
+    if (item.slug === "withdrawal_time_window") {
+      const label = formatWithdrawalTimeWindowLabel(
+        normalizeWithdrawalTimeWindow(item.value),
+      );
+      return (
+        <div className="rounded-lg border border-border/50 bg-muted/40 p-3 font-mono text-sm font-bold text-foreground">
+          {label}
         </div>
       );
     }

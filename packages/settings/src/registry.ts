@@ -1,4 +1,5 @@
 import { createEmptyLiveUsersSchedule } from "./live-users";
+import { DEFAULT_WITHDRAWAL_TIME_WINDOW } from "./withdrawal-time";
 import type {
   AnnouncementBannerData,
   SettingCategory,
@@ -63,6 +64,17 @@ export const PRECONFIGURED_SETTINGS: readonly PreconfiguredSettingDefinition[] =
         "Turn this OFF to pause all player withdrawals site-wide while keeping deposits and betting active.",
       defaultValue: true,
       valueType: "boolean",
+      category: "finance",
+      isPublic: true,
+    },
+    {
+      slug: "withdrawal_time_window",
+      label: "Withdrawal Time Window",
+      description: "Daily time period when players can request withdrawals.",
+      useCase:
+        "Set the start and end time during which players can raise withdrawal requests.",
+      defaultValue: JSON.stringify(DEFAULT_WITHDRAWAL_TIME_WINDOW),
+      valueType: "json",
       category: "finance",
       isPublic: true,
     },

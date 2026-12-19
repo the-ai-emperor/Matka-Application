@@ -342,10 +342,7 @@ export function AdminBidsView({
                 <IconReceipt2 className="size-5" />
               </div>
               <p className="text-sm font-semibold text-foreground">
-                No Bets Found
-              </p>
-              <p className="mx-auto max-w-sm text-xs text-muted-foreground">
-                No bets match your current filter parameters or date selection.
+                No Bids Found
               </p>
             </div>
           ) : (

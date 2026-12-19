@@ -1,19 +1,27 @@
 import "server-only";
 import { Err } from "@repo/core/errors";
+import {
+  formatWithdrawalTimeWindowLabel,
+  isWithinWithdrawalTimeWindow,
+  type WithdrawalTimeWindow,
+} from "@repo/settings/withdrawal-time";
 import { formatRupees } from "../../utils";
 
 export interface WithdrawalEligibilityInput {
   readonly withdrawalEnabled: boolean;
   readonly isWithdrawalEnabled: boolean;
+  readonly withdrawalTimeWindow: WithdrawalTimeWindow;
   readonly walletBalance: number;
   readonly minWithdrawalRupees: number;
   readonly depositTotal: number;
   readonly betTotal: number;
+  readonly now?: Date | number;
 }
 
 /**
  * Enforces site-wide withdrawal availability, per-user wallet withdrawal
- * permission, minimum balance, prior deposit, and prior bet requirements.
+ * permission, minimum balance, prior deposit, prior bet, and daily IST
+ * withdrawal time window requirements.
  */
 export function assertWithdrawalEligibility(
   input: WithdrawalEligibilityInput,
@@ -43,6 +51,12 @@ export function assertWithdrawalEligibility(
   if (input.betTotal <= 0) {
     throw Err.validation(
       "Please place at least one bet before requesting a withdrawal.",
+    );
+  }
+
+  if (!isWithinWithdrawalTimeWindow(input.withdrawalTimeWindow, input.now)) {
+    throw Err.validation(
+      `Withdrawals are only allowed between ${formatWithdrawalTimeWindowLabel(input.withdrawalTimeWindow)}.`,
     );
   }
 }

@@ -6,6 +6,10 @@ import {
   listMarketsForAdmin,
 } from "@repo/markets/server";
 import {
+  computeResultStatus,
+  isMarketHolidayOnDate,
+} from "@repo/markets/utils";
+import {
   getTransactionStatsForAdmin,
   listTransactionsForAdmin,
 } from "@repo/transactions/server";
@@ -16,6 +20,12 @@ export interface FetchAdminDashboardParams {
   dateFrom?: string;
   dateTo?: string;
 }
+
+const toSec = (time?: string): number => {
+  if (!time) return 0;
+  const [h, m, s] = time.split(":");
+  return (Number(h) || 0) * 3600 + (Number(m) || 0) * 60 + (Number(s) || 0);
+};
 
 export async function fetchAdminDashboardData(
   actor: AdminActor,
@@ -66,20 +76,31 @@ export async function fetchAdminDashboardData(
 
   const pendingMarkets: PendingMarketItem[] = marketsData.markets
     .filter((m) => m.isActive && !m.isDeleted)
+    .filter(
+      (m) =>
+        !isMarketHolidayOnDate(m, selectedDate, marketsData.holidays).isHoliday,
+    )
     .map((market) => {
       const result = resultByMarket.get(market.id) ?? null;
-      const isFullDeclared = Boolean(
-        result?.fullResultAt || result?.closePanna,
-      );
-      const isHalfDeclared = Boolean(result?.halfResultAt || result?.openPanna);
+      const status = computeResultStatus(result);
+      const isFullDeclared =
+        status === "full" || Boolean(result?.closePanna);
+      const isHalfDeclared =
+        status === "half" || Boolean(!isFullDeclared && result?.openPanna);
       return { market, result, isHalfDeclared, isFullDeclared };
     })
     .filter((item) => !item.isFullDeclared)
-    .sort((a, b) =>
-      a.market.name.localeCompare(b.market.name, undefined, {
+    .sort((a, b) => {
+      const openDiff =
+        toSec(a.market.openingTime) - toSec(b.market.openingTime);
+      if (openDiff !== 0) return openDiff;
+      const closeDiff =
+        toSec(a.market.closingTime) - toSec(b.market.closingTime);
+      if (closeDiff !== 0) return closeDiff;
+      return a.market.name.localeCompare(b.market.name, undefined, {
         sensitivity: "base",
-      }),
-    );
+      });
+    });
 
   return {
     txStats,

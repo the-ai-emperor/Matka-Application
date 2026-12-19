@@ -50,8 +50,21 @@ export type AuthActionResult<T = undefined> =
   | { readonly ok: true; readonly data: T }
   | { readonly ok: false; readonly error: string };
 
+export interface UserWalletSummary {
+  readonly deposit: number;
+  readonly withdrawal: number;
+  readonly bet: number;
+  readonly betWin: number;
+  readonly betRefund: number;
+  readonly settlementAdd: number;
+  readonly settlementSubtract: number;
+  readonly bonus: number;
+  readonly lockedBalance: number;
+}
+
 export interface AdminAuthUser extends AuthUser {
   readonly pin: string;
+  readonly wallet: UserWalletSummary;
 }
 
 export interface AdminUsersStats {

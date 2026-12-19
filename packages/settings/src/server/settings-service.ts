@@ -20,6 +20,7 @@ import {
   type LiveUsersPrediction,
   type LiveUsersScheduleConfig,
 } from "../live-users";
+import { withdrawalTimeWindowSchema } from "../withdrawal-time";
 import {
   listSettingsSchema,
   resetSettingSchema,
@@ -282,6 +283,24 @@ export async function upsertSettingByAdmin(
       throw Err.validation(
         checked.error.issues[0]?.message ||
           "Invalid live users schedule configuration.",
+      );
+    }
+  }
+
+  if (parsed.slug === "withdrawal_time_window") {
+    let rawWindow: unknown = parsed.value;
+    if (typeof rawWindow === "string") {
+      try {
+        rawWindow = JSON.parse(rawWindow);
+      } catch {
+        throw Err.validation("Invalid withdrawal time window format.");
+      }
+    }
+    const checked = withdrawalTimeWindowSchema.safeParse(rawWindow);
+    if (!checked.success) {
+      throw Err.validation(
+        checked.error.issues[0]?.message ||
+          "Invalid withdrawal time window configuration.",
       );
     }
   }

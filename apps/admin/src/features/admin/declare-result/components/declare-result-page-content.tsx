@@ -202,7 +202,17 @@ export function DeclareResultPageContent({
       };
     });
 
+    const getSortRank = (item: AvailableMarketOption): number => {
+      if (item.isFullDeclared) return 2;
+      if (item.isHoliday) return 1;
+      return 0;
+    };
+
     list.sort((a, b) => {
+      const rankDiff = getSortRank(a) - getSortRank(b);
+      if (rankDiff !== 0) {
+        return rankDiff;
+      }
       const diff = toSec(a.market.openingTime) - toSec(b.market.openingTime);
       return diff !== 0
         ? diff

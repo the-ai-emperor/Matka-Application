@@ -8,7 +8,8 @@
     "./schemas": "./src/schemas/index.ts",
     "./types": "./src/types/index.ts",
     "./registry": "./src/registry.ts",
-    "./live-users": "./src/live-users.ts"
+    "./live-users": "./src/live-users.ts",
+    "./withdrawal-time": "./src/withdrawal-time.ts"
   },
   "scripts": {
     "lint": "eslint . --max-warnings 0",

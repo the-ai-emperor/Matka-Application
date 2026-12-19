@@ -5,13 +5,13 @@ import {
   IconArrowUpRight,
   IconCoins,
   IconDice5,
-  IconPhone,
   IconReceipt2,
   IconTrendingUp,
   IconTrophy,
 } from "@tabler/icons-react";
 import type { AdminAuthUser } from "@repo/auth/types";
 import { PhoneLink } from "@repo/common/components/phone-link";
+import type { BetStats } from "@repo/markets/types";
 import { formatRupees } from "@repo/transactions/utils";
 import { Badge } from "@repo/ui/components/ui/badge";
 import {
@@ -20,8 +20,26 @@ import {
   CardHeader,
   CardTitle,
 } from "@repo/ui/components/ui/card";
+import { cn } from "@repo/ui/lib/utils";
 
-export function UserOverviewTab({ user }: { user: AdminAuthUser }) {
+export interface UserOverviewTabProps {
+  user: AdminAuthUser;
+  betStats?: BetStats | null;
+  isBetStatsLoading?: boolean;
+}
+
+export function UserOverviewTab({
+  user,
+  betStats = null,
+  isBetStatsLoading = false,
+}: UserOverviewTabProps) {
+  const w = user.wallet;
+  const totalWithdrawal = w.withdrawal;
+  const totalIncome =
+    w.deposit + w.betWin + w.betRefund + w.settlementAdd + w.bonus;
+  const totalWinnings = w.betWin;
+  const totalOutgo = w.withdrawal + w.bet + w.settlementSubtract;
+
   const financeCards = [
     {
       label: "Total Balance",
@@ -31,63 +49,86 @@ export function UserOverviewTab({ user }: { user: AdminAuthUser }) {
       bg: "bg-primary/10 border-primary/25",
     },
     {
-      label: "Withdrawable",
-      value: "-",
+      label: "Total Withdrawal",
+      value: formatRupees(totalWithdrawal),
       icon: IconArrowUpRight,
       color: "text-emerald-500 dark:text-emerald-400",
       bg: "bg-emerald-500/10 border-emerald-500/25",
     },
     {
       label: "Total Income",
-      value: "-",
+      value: formatRupees(totalIncome),
       icon: IconArrowDownLeft,
       color: "text-sky-500 dark:text-sky-400",
       bg: "bg-sky-500/10 border-sky-500/25",
     },
     {
       label: "Total Winnings",
-      value: "-",
+      value: formatRupees(totalWinnings),
       icon: IconTrophy,
       color: "text-amber-500 dark:text-amber-400",
       bg: "bg-amber-500/10 border-amber-500/25",
     },
     {
       label: "Total Outgo",
-      value: "-",
+      value: formatRupees(totalOutgo),
       icon: IconReceipt2,
       color: "text-rose-500 dark:text-rose-400",
       bg: "bg-rose-500/10 border-rose-500/25",
     },
   ];
 
+  const totalBids = betStats?.totalCount ?? 0;
+  const totalStaked = betStats?.totalStake ?? 0;
+  const totalWon = betStats?.totalWin ?? 0;
+  const netPnl = totalWon - totalStaked;
+  const formattedNetPnl = `${netPnl < 0 ? "-" : netPnl > 0 ? "+" : ""}${formatRupees(Math.abs(netPnl))}`;
+  const isLoadingBids = isBetStatsLoading && !betStats;
+
   const betCards = [
     {
       label: "Total Bids",
-      value: "-",
+      value: isLoadingBids ? "..." : totalBids.toLocaleString("en-IN"),
+      valueClass: "text-foreground",
       icon: IconDice5,
       color: "text-primary",
       bg: "bg-primary/10 border-primary/25",
     },
     {
       label: "Total Staked",
-      value: "-",
+      value: isLoadingBids ? "..." : formatRupees(totalStaked),
+      valueClass: "text-foreground",
       icon: IconCoins,
       color: "text-amber-500 dark:text-amber-400",
       bg: "bg-amber-500/10 border-amber-500/25",
     },
     {
       label: "Total Won",
-      value: "-",
+      value: isLoadingBids ? "..." : formatRupees(totalWon),
+      valueClass: "text-foreground",
       icon: IconTrophy,
       color: "text-emerald-500 dark:text-emerald-400",
       bg: "bg-emerald-500/10 border-emerald-500/25",
     },
     {
       label: "Net P&L",
-      value: "-",
+      value: isLoadingBids ? "..." : formattedNetPnl,
+      valueClass: isLoadingBids
+        ? "text-foreground"
+        : netPnl < 0
+          ? "text-rose-500 dark:text-rose-400"
+          : netPnl > 0
+            ? "text-emerald-500 dark:text-emerald-400"
+            : "text-foreground",
       icon: IconTrendingUp,
-      color: "text-sky-500 dark:text-sky-400",
-      bg: "bg-sky-500/10 border-sky-500/25",
+      color:
+        netPnl < 0
+          ? "text-rose-500 dark:text-rose-400"
+          : "text-emerald-500 dark:text-emerald-400",
+      bg:
+        netPnl < 0
+          ? "bg-rose-500/10 border-rose-500/25"
+          : "bg-emerald-500/10 border-emerald-500/25",
     },
   ];
 
@@ -206,7 +247,12 @@ export function UserOverviewTab({ user }: { user: AdminAuthUser }) {
                     <Icon className={`size-4 ${c.color}`} />
                   </div>
                 </div>
-                <p className="mt-1.5 font-mono text-sm font-bold text-foreground sm:text-base">
+                <p
+                  className={cn(
+                    "mt-1.5 font-mono text-sm font-bold sm:text-base",
+                    c.valueClass,
+                  )}
+                >
                   {c.value}
                 </p>
               </Card>

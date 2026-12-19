@@ -1,5 +1,10 @@
 "use client";
 
+import {
+  formatWithdrawalTimeWindowLabel,
+  isWithinWithdrawalTimeWindow,
+  type WithdrawalTimeWindow,
+} from "@repo/settings/withdrawal-time";
 import type { PayoutMethod, UserFundsSettings } from "@repo/transactions/types";
 import {
   buildWhatsAppHref,
@@ -292,6 +297,8 @@ function WithdrawalEligibilityView({
   minWithdrawalRupees,
   hasDeposited,
   hasPlayedBet,
+  withdrawalTimeWindow,
+  isTimeWindowOpen,
   whatsappHref,
   onClose,
 }: {
@@ -299,9 +306,13 @@ function WithdrawalEligibilityView({
   minWithdrawalRupees: number;
   hasDeposited: boolean;
   hasPlayedBet: boolean;
+  withdrawalTimeWindow: WithdrawalTimeWindow;
+  isTimeWindowOpen: boolean;
   whatsappHref: string;
   onClose: () => void;
 }) {
+  const timeWindowLabel = `Request between ${formatWithdrawalTimeWindowLabel(withdrawalTimeWindow)}`;
+
   const conditions = [
     {
       id: "min-balance",
@@ -317,6 +328,11 @@ function WithdrawalEligibilityView({
       id: "bet",
       met: hasPlayedBet,
       label: "Play at least 1 bet (win or loss)",
+    },
+    {
+      id: "time-window",
+      met: isTimeWindowOpen,
+      label: timeWindowLabel,
     },
   ];
 
@@ -387,6 +403,7 @@ function WithdrawalModalBody({
     maxDailyWithdrawalRupees,
     maintenanceMode,
     withdrawalEnabled,
+    withdrawalTimeWindow,
     whatsappLink,
     whatsappNumber,
   } = settings;
@@ -410,8 +427,12 @@ function WithdrawalModalBody({
     : !isWithdrawalEnabled
       ? "Withdrawals are currently disabled for your account."
       : null;
+  const isTimeWindowOpen = isWithinWithdrawalTimeWindow(withdrawalTimeWindow);
   const isEligibilityMet =
-    currentBalance >= minWithdrawalRupees && hasDeposited && hasPlayedBet;
+    currentBalance >= minWithdrawalRupees &&
+    hasDeposited &&
+    hasPlayedBet &&
+    isTimeWindowOpen;
   const selectedMethod =
     payoutMethods.find((m) => m.id === selectedMethodId) ?? null;
 
@@ -426,6 +447,12 @@ function WithdrawalModalBody({
     if (maintenanceMode) {
       setError(
         "This action is temporarily restricted during scheduled maintenance.",
+      );
+      return;
+    }
+    if (!isWithinWithdrawalTimeWindow(withdrawalTimeWindow)) {
+      setError(
+        `Withdrawals are only allowed between ${formatWithdrawalTimeWindowLabel(withdrawalTimeWindow)}.`,
       );
       return;
     }
@@ -497,6 +524,8 @@ function WithdrawalModalBody({
           minWithdrawalRupees={minWithdrawalRupees}
           hasDeposited={hasDeposited}
           hasPlayedBet={hasPlayedBet}
+          withdrawalTimeWindow={withdrawalTimeWindow}
+          isTimeWindowOpen={isTimeWindowOpen}
           whatsappHref={whatsappHref}
           onClose={onClose}
         />
@@ -634,13 +663,17 @@ export function WithdrawalModal({
   onSuccess,
 }: WithdrawalModalProps) {
   const isBlocked = !settings.withdrawalEnabled || !isWithdrawalEnabled;
+  const isTimeWindowOpen = isOpen
+    ? isWithinWithdrawalTimeWindow(settings.withdrawalTimeWindow)
+    : true;
   const isEligibilityUnmet =
     isAccountActive &&
     !settings.maintenanceMode &&
     !isBlocked &&
     ((walletBalance ?? 0) < settings.minWithdrawalRupees ||
       !hasDeposited ||
-      !hasPlayedBet);
+      !hasPlayedBet ||
+      !isTimeWindowOpen);
 
   return (
     <Dialog

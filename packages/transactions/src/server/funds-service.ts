@@ -24,6 +24,7 @@ import {
 import { transactionsTable } from "@repo/database/schema/transactions/transactions/transactions.table";
 import { db, mapDbError, withTransaction } from "@repo/database/server";
 import { getPublicSettings } from "@repo/settings/server";
+import { normalizeWithdrawalTimeWindow } from "@repo/settings/withdrawal-time";
 import {
   lockAndVerifyWalletForDelta,
   walletBreakdownSelect,
@@ -90,6 +91,9 @@ export async function getUserFundsSettings(
   return {
     maintenanceMode: Boolean(bySlug.get("maintenance_mode")),
     withdrawalEnabled: bySlug.get("withdrawal_enabled") !== false,
+    withdrawalTimeWindow: normalizeWithdrawalTimeWindow(
+      bySlug.get("withdrawal_time_window"),
+    ),
     automaticDepositEnabled: bySlug.get("automatic_deposit_enabled") !== false,
     manualDepositEnabled: bySlug.get("manual_deposit_enabled") !== false,
     minDepositRupees: num("min_deposit_rupees", 500),
@@ -496,6 +500,7 @@ export async function requestManualWithdrawal(
       assertWithdrawalEligibility({
         withdrawalEnabled: settings.withdrawalEnabled,
         isWithdrawalEnabled: lockedWallet?.isWithdrawalEnabled ?? true,
+        withdrawalTimeWindow: settings.withdrawalTimeWindow,
         walletBalance: currentBalance,
         minWithdrawalRupees: settings.minWithdrawalRupees,
         depositTotal: Number(lockedWallet?.deposit ?? 0),
