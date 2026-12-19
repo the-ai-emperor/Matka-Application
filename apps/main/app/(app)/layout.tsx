@@ -3,6 +3,7 @@ import { AuthGuard } from "@repo/auth/components/auth-guard";
 import { listActiveBonusesForUsers } from "@repo/bonuses/server";
 import { AppShell } from "@/features/app/components/app-shell";
 import { getAppBettingSettings } from "@/lib/app-settings.server";
+import { getCurrentAuth } from "@/lib/auth.server";
 
 export const dynamic = "force-dynamic";
 
@@ -11,8 +12,9 @@ export default async function AppProtectedLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const session = await getCurrentAuth();
   const [settings, activeBonuses] = await Promise.all([
-    getAppBettingSettings(),
+    getAppBettingSettings(session?.user.id),
     listActiveBonusesForUsers().catch(() => []),
   ]);
 

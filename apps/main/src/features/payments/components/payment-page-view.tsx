@@ -179,16 +179,63 @@ export function PaymentPageView({
       return;
     }
 
-    const timer = window.setInterval(() => {
-      if (order.expiresAt && new Date(order.expiresAt) < new Date()) {
-        void pollStatus();
-        return;
+    let cancelled = false;
+    let timeoutId: number | null = null;
+    let expiredCheckDone = false;
+    const startedAt = Date.now();
+    const expiresAtMs = order.expiresAt
+      ? new Date(order.expiresAt).getTime()
+      : null;
+
+    const getNextDelayMs = (): number => {
+      const elapsed = Date.now() - startedAt;
+      if (elapsed < 30_000) return POLL_INTERVAL_MS;
+      if (elapsed < 120_000) return 5000;
+      return 8000;
+    };
+
+    const scheduleNext = () => {
+      if (cancelled || expiredCheckDone) return;
+      if (document.visibilityState === "hidden") return;
+      timeoutId = window.setTimeout(() => {
+        void runPoll();
+      }, getNextDelayMs());
+    };
+
+    const runPoll = async () => {
+      if (cancelled || expiredCheckDone) return;
+      const isExpired =
+        expiresAtMs !== null &&
+        Number.isFinite(expiresAtMs) &&
+        Date.now() >= expiresAtMs;
+      if (isExpired) {
+        expiredCheckDone = true;
       }
-      void pollStatus();
-    }, POLL_INTERVAL_MS);
+      await pollStatus();
+      scheduleNext();
+    };
+
+    const handleVisibilityChange = () => {
+      if (cancelled || expiredCheckDone) return;
+      if (document.visibilityState === "hidden") {
+        if (timeoutId !== null) {
+          window.clearTimeout(timeoutId);
+          timeoutId = null;
+        }
+      } else if (timeoutId === null) {
+        void runPoll();
+      }
+    };
+
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    scheduleNext();
 
     return () => {
-      window.clearInterval(timer);
+      cancelled = true;
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      if (timeoutId !== null) {
+        window.clearTimeout(timeoutId);
+      }
     };
   }, [order?.expiresAt, order?.paymentId, paymentStatus, pollStatus]);
 

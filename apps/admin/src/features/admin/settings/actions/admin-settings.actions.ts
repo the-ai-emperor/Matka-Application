@@ -25,7 +25,10 @@ export const upsertSettingAction = adminAction
       ctx.user,
       parsedInput,
     );
-    revalidatePath("/", "layout");
+    revalidatePath("/settings", "layout");
+    if (parsedInput.slug === "admin_user_data_scope") {
+      revalidatePath("/");
+    }
     return updated;
   });
 
@@ -37,7 +40,10 @@ export const resetSettingAction = adminAction
       ctx.user,
       parsedInput,
     );
-    revalidatePath("/", "layout");
+    revalidatePath("/settings", "layout");
+    if (parsedInput.slug === "admin_user_data_scope") {
+      revalidatePath("/");
+    }
     return reset;
   });
 

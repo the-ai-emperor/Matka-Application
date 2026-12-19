@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import { siteConfig } from "@repo/config";
 import { getUserMarketsData } from "@repo/markets/server";
 import { getUserReferralSummary } from "@repo/referrals/server";
-import { getUserFundsSettings } from "@repo/transactions/server";
 import { HomeMarketsFeed } from "@/features/market/components/home-markets-feed";
-import { getAppBettingSettings } from "@/lib/app-settings.server";
+import {
+  getAppBettingSettings,
+  getCachedUserFundsSettings,
+} from "@/lib/app-settings.server";
 import { getCurrentAuth } from "@/lib/auth.server";
 
 export const dynamic = "force-dynamic";
@@ -20,7 +22,7 @@ export default async function HomePage() {
     await Promise.all([
       getUserMarketsData(),
       getAppBettingSettings(session?.user.id),
-      getUserFundsSettings(session?.user.id),
+      getCachedUserFundsSettings(session?.user.id),
       session ? getUserReferralSummary(session.user.id) : Promise.resolve(null),
     ]);
 

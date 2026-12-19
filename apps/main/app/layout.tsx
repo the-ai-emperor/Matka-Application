@@ -6,6 +6,7 @@ import { siteConfig } from "@repo/config";
 import logo from "@repo/config/logo.png";
 import { cn } from "@repo/ui/lib/utils";
 import { getSessionAction } from "@/features/auth/actions/auth.actions";
+import { getCurrentAuth } from "@/lib/auth.server";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
@@ -26,7 +27,9 @@ export const metadata: Metadata = {
   icons: [logo.src],
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const initialSession = await getCurrentAuth();
+
   return (
     <html
       lang="en"
@@ -42,7 +45,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="flex min-h-full flex-col">
         <ReferralListener />
-        <AuthBootstrap onGetSession={getSessionAction}>
+        <AuthBootstrap
+          initialSession={initialSession}
+          onGetSession={getSessionAction}
+        >
           {children}
         </AuthBootstrap>
       </body>

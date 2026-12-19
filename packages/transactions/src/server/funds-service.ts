@@ -23,6 +23,7 @@ import {
 } from "@repo/database/schema/transactions/payout_methods/payout_methods.table";
 import { transactionsTable } from "@repo/database/schema/transactions/transactions/transactions.table";
 import { db, mapDbError, withTransaction } from "@repo/database/server";
+import type { ResolvedSettingItem } from "@repo/settings/types";
 import { getPublicSettings } from "@repo/settings/server";
 import { normalizeWithdrawalTimeWindow } from "@repo/settings/withdrawal-time";
 import {
@@ -72,10 +73,9 @@ function mapPayoutMethodRow(row: PayoutMethodRow): PayoutMethod {
   };
 }
 
-export async function getUserFundsSettings(
-  authId?: string,
-): Promise<UserFundsSettings> {
-  const settings = await getPublicSettings(authId);
+export function mapPublicSettingsToUserFundsSettings(
+  settings: readonly ResolvedSettingItem[],
+): UserFundsSettings {
   const bySlug = new Map(settings.map((item) => [item.slug, item.value]));
 
   const num = (slug: string, fallback: number): number => {
@@ -106,6 +106,13 @@ export async function getUserFundsSettings(
     whatsappNumber: str("whatsapp_number").trim(),
     whatsappLink: str("whatsapp_link").trim(),
   };
+}
+
+export async function getUserFundsSettings(
+  authId?: string,
+): Promise<UserFundsSettings> {
+  const settings = await getPublicSettings(authId);
+  return mapPublicSettingsToUserFundsSettings(settings);
 }
 
 export async function getUserAccountActive(authId: string): Promise<boolean> {

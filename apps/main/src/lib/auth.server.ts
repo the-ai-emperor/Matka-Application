@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { cookies, headers } from "next/headers";
 import { AUTH_CONFIG } from "@repo/auth/schemas";
 import { getSessionFromToken } from "@repo/auth/server";
@@ -38,8 +39,8 @@ export async function clearAuthCookie(): Promise<void> {
   store.delete(AUTH_CONFIG.cookieName);
 }
 
-export async function getCurrentAuth(): Promise<AuthSession | null> {
+export const getCurrentAuth = cache(async (): Promise<AuthSession | null> => {
   const token = await getAuthCookie();
   if (!token) return null;
   return getSessionFromToken(token);
-}
+});

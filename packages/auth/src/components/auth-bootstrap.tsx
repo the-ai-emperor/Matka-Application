@@ -15,6 +15,7 @@ export interface AuthBootstrapProps {
   onGetSession: (input?: {
     token?: string;
   }) => Promise<SafeActionOutcome<SessionHydrationData> | undefined>;
+  initialSession?: AuthSession | null;
   children: React.ReactNode;
 }
 
@@ -31,7 +32,11 @@ function readFallbackTokenFromStorage(): string | null {
   }
 }
 
-export function AuthBootstrap({ onGetSession, children }: AuthBootstrapProps) {
+export function AuthBootstrap({
+  onGetSession,
+  initialSession,
+  children,
+}: AuthBootstrapProps) {
   const router = useRouter();
   const onGetSessionRef = React.useRef(onGetSession);
 
@@ -57,11 +62,31 @@ export function AuthBootstrap({ onGetSession, children }: AuthBootstrapProps) {
     }
 
     async function hydrateSession() {
+      // Fast path: SSR already validated the cookie session, no extra DB call needed.
+      if (initialSession) {
+        await waitForStoreHydration();
+        if (cancelled) return;
+        const currentToken = useAuthStore.getState().token;
+        if (!currentToken || currentToken === initialSession.token) {
+          useAuthStore.getState().setSession(initialSession);
+        } else {
+          useAuthStore.getState().markInitialized();
+        }
+        return;
+      }
+
       await waitForStoreHydration();
       if (cancelled) return;
 
       const storedToken =
         useAuthStore.getState().token ?? readFallbackTokenFromStorage();
+
+      // Fast path: SSR confirmed no cookie session and client has no fallback token.
+      if (initialSession === null && !storedToken) {
+        useAuthStore.getState().clearSession();
+        return;
+      }
+
       try {
         const res = await onGetSessionRef.current(
           storedToken ? { token: storedToken } : undefined,
@@ -101,7 +126,7 @@ export function AuthBootstrap({ onGetSession, children }: AuthBootstrapProps) {
     return () => {
       cancelled = true;
     };
-  }, [router]);
+  }, [initialSession, router]);
 
   return <>{children}</>;
 }

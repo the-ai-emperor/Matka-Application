@@ -89,7 +89,10 @@ export async function getUserMarketsData(): Promise<UserMarketsData> {
       .from(marketsTable)
       .where(eq(marketsTable.is_deleted, false))
       .orderBy(asc(marketsTable.opening_time), asc(marketsTable.created_at)),
-    db.select().from(marketHolidaysTable),
+    db
+      .select()
+      .from(marketHolidaysTable)
+      .where(eq(marketHolidaysTable.date, todayIst)),
     db
       .select()
       .from(gameRatesTable)

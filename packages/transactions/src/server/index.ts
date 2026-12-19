@@ -14,6 +14,7 @@ export {
   getUserAccountActive,
   getUserWalletAccount,
   getUserFundsSettings,
+  mapPublicSettingsToUserFundsSettings,
   listUserTransactions,
   listUserPayoutMethods,
   createUserPayoutMethod,

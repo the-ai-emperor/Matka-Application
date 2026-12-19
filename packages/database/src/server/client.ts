@@ -11,36 +11,57 @@ export type DbTransaction = Parameters<
 
 const dbEnvSchema = z.object({
   DB_URL: z.string().trim().min(1, "DB_URL environment variable is required"),
+  DB_POOL_MAX: z.coerce.number().int().min(1).max(100).optional(),
 });
 
 const globalForDb = globalThis as typeof globalThis & {
   __royalKalyanDbPool?: Pool;
   __royalKalyanDb?: Database;
+  __royalKalyanDbUrl?: string;
 };
 
-function createPool(): Pool {
-  const { DB_URL } = dbEnvSchema.parse({
+function readDbConfig(): { DB_URL: string; max: number } {
+  const parsed = dbEnvSchema.parse({
     DB_URL: process.env.DB_URL,
+    DB_POOL_MAX: process.env.DB_POOL_MAX,
   });
 
+  return {
+    DB_URL: parsed.DB_URL,
+    max: parsed.DB_POOL_MAX ?? 10,
+  };
+}
+
+function createPool(connectionString: string, max: number): Pool {
   return new Pool({
-    connectionString: DB_URL,
-    max: 10,
+    connectionString,
+    max,
+    idleTimeoutMillis: 30_000,
+    connectionTimeoutMillis: 10_000,
+    allowExitOnIdle: true,
   });
 }
 
 export function getDb(): Database {
-  if (globalForDb.__royalKalyanDb) {
+  const { DB_URL, max } = readDbConfig();
+
+  if (globalForDb.__royalKalyanDb && globalForDb.__royalKalyanDbUrl === DB_URL) {
     return globalForDb.__royalKalyanDb;
   }
 
-  const pool = globalForDb.__royalKalyanDbPool ?? createPool();
+  // Close the previous pool if DB_URL changed (e.g. rotated binding/env).
+  if (globalForDb.__royalKalyanDbPool && globalForDb.__royalKalyanDbUrl !== DB_URL) {
+    void globalForDb.__royalKalyanDbPool.end().catch(() => {});
+    globalForDb.__royalKalyanDbPool = undefined;
+    globalForDb.__royalKalyanDb = undefined;
+  }
+
+  const pool = globalForDb.__royalKalyanDbPool ?? createPool(DB_URL, max);
   const instance = drizzle({ client: pool, relations });
 
-  if (process.env.NODE_ENV !== "production") {
-    globalForDb.__royalKalyanDbPool = pool;
-    globalForDb.__royalKalyanDb = instance;
-  }
+  globalForDb.__royalKalyanDbPool = pool;
+  globalForDb.__royalKalyanDb = instance;
+  globalForDb.__royalKalyanDbUrl = DB_URL;
 
   return instance;
 }
