@@ -32,6 +32,7 @@ export function toAdminAuthUser(
     ...toAuthUser(row, wallet),
     pin: row.pin,
     wallet: {
+      id: wallet?.id ?? null,
       deposit: Number(wallet?.deposit ?? 0),
       withdrawal: Number(wallet?.withdrawal ?? 0),
       bet: Number(wallet?.bet ?? 0),
@@ -41,6 +42,8 @@ export function toAdminAuthUser(
       settlementSubtract: Number(wallet?.settlement_subtract ?? 0),
       bonus: Number(wallet?.bonus ?? 0),
       lockedBalance: Number(wallet?.locked_balance ?? 0),
+      createdAt: wallet?.created_at.toISOString() ?? null,
+      updatedAt: wallet?.updated_at.toISOString() ?? null,
     },
   };
 }

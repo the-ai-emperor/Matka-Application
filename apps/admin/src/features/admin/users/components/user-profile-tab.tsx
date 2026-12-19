@@ -2,7 +2,6 @@
 
 import type { AdminAuthUser } from "@repo/auth/types";
 import { PhoneLink } from "@repo/common/components/phone-link";
-import { formatRupees } from "@repo/transactions/utils";
 import { Badge } from "@repo/ui/components/ui/badge";
 import { Button } from "@repo/ui/components/ui/button";
 import {
@@ -12,7 +11,6 @@ import {
   CardTitle,
 } from "@repo/ui/components/ui/card";
 import {
-  IconArrowUpRight,
   IconCalendar,
   IconCheck,
   IconClock,
@@ -20,8 +18,6 @@ import {
   IconEdit,
   IconKey,
   IconLoader2,
-  IconLock,
-  IconLockOpen,
   IconRefresh,
   IconShieldCheck,
   IconTrash,
@@ -66,8 +62,6 @@ export function UserProfileTab({
   onOpenEdit,
   onOpenPin,
   onOpenStatus,
-  onOpenWalletStatus,
-  onOpenWithdrawalAccess,
   onOpenDelete,
   onToggleUserType,
   isUpdatingUserType = false,
@@ -76,15 +70,11 @@ export function UserProfileTab({
   onOpenEdit: () => void;
   onOpenPin: () => void;
   onOpenStatus: () => void;
-  onOpenWalletStatus: () => void;
-  onOpenWithdrawalAccess: () => void;
   onOpenDelete: () => void;
   onToggleUserType?: () => void;
   isUpdatingUserType?: boolean;
 }) {
   const [copied, setCopied] = React.useState(false);
-  const isWalletFrozen = user.walletStatus !== "active";
-  const isWithdrawalEnabled = user.isWithdrawalEnabled;
 
   const handleCopyId = () => {
     void navigator.clipboard.writeText(user.id);
@@ -219,53 +209,6 @@ export function UserProfileTab({
                 </div>
               </div>
             </div>
-
-            <div className="grid grid-cols-1 gap-3 border-t border-border/40 pt-3 sm:grid-cols-2">
-              <div>
-                <span className="block text-[11px] font-semibold text-muted-foreground uppercase">
-                  Wallet Balance
-                </span>
-                <p className="mt-1 font-mono text-sm font-bold text-foreground">
-                  {formatRupees(user.balance)}
-                </p>
-              </div>
-
-              <div>
-                <span className="block text-[11px] font-semibold text-muted-foreground uppercase">
-                  Wallet Status
-                </span>
-                <div className="mt-1">
-                  <Badge
-                    variant="outline"
-                    className={
-                      isWalletFrozen
-                        ? "border-rose-500/30 bg-rose-500/10 text-[10px] text-rose-500"
-                        : "border-emerald-500/30 bg-emerald-500/10 text-[10px] text-emerald-500"
-                    }
-                  >
-                    {isWalletFrozen ? "Frozen" : "Active"}
-                  </Badge>
-                </div>
-              </div>
-
-              <div>
-                <span className="block text-[11px] font-semibold text-muted-foreground uppercase">
-                  Withdrawals
-                </span>
-                <div className="mt-1">
-                  <Badge
-                    variant="outline"
-                    className={
-                      isWithdrawalEnabled
-                        ? "border-emerald-500/30 bg-emerald-500/10 text-[10px] text-emerald-500"
-                        : "border-rose-500/30 bg-rose-500/10 text-[10px] text-rose-500"
-                    }
-                  >
-                    {isWithdrawalEnabled ? "Enabled" : "Disabled"}
-                  </Badge>
-                </div>
-              </div>
-            </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2 border-t border-border/40 pt-3">
@@ -327,46 +270,6 @@ export function UserProfileTab({
                 </span>
               </Button>
             ) : null}
-
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={onOpenWalletStatus}
-              className={
-                isWalletFrozen
-                  ? "h-8 gap-1.5 border border-emerald-500/40 text-xs font-semibold text-emerald-500 hover:bg-emerald-500/10 hover:text-emerald-500"
-                  : "h-8 gap-1.5 border border-rose-500/40 text-xs font-semibold text-rose-500 hover:bg-rose-500/10 hover:text-rose-500"
-              }
-            >
-              {isWalletFrozen ? (
-                <IconLockOpen className="size-3.5" />
-              ) : (
-                <IconLock className="size-3.5" />
-              )}
-              <span>
-                {isWalletFrozen ? "Unfreeze Wallet" : "Freeze Wallet"}
-              </span>
-            </Button>
-
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={onOpenWithdrawalAccess}
-              className={
-                isWithdrawalEnabled
-                  ? "h-8 gap-1.5 border border-rose-500/40 text-xs font-semibold text-rose-500 hover:bg-rose-500/10 hover:text-rose-500"
-                  : "h-8 gap-1.5 border border-emerald-500/40 text-xs font-semibold text-emerald-500 hover:bg-emerald-500/10 hover:text-emerald-500"
-              }
-            >
-              <IconArrowUpRight className="size-3.5" />
-              <span>
-                {isWithdrawalEnabled
-                  ? "Disable Withdrawals"
-                  : "Enable Withdrawals"}
-              </span>
-            </Button>
           </div>
         </CardContent>
       </Card>

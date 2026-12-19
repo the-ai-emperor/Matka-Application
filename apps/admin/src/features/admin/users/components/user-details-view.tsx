@@ -13,6 +13,7 @@ import {
   IconPlus,
   IconRefresh,
   IconUser,
+  IconWallet,
 } from "@tabler/icons-react";
 import { useAction } from "next-safe-action/hooks";
 import type { AdminAuthUser } from "@repo/auth/types";
@@ -45,8 +46,9 @@ import {
 } from "./user-detail-modals";
 import { UserOverviewTab } from "./user-overview-tab";
 import { UserProfileTab } from "./user-profile-tab";
+import { UserWalletTab } from "./user-wallet-tab";
 
-type UserTabKey = "overview" | "profile" | "bids" | "payments";
+type UserTabKey = "overview" | "profile" | "wallet" | "bids" | "payments";
 
 const TABS: {
   key: UserTabKey;
@@ -55,6 +57,7 @@ const TABS: {
 }[] = [
   { key: "overview", label: "Overview", icon: IconInfoCircle },
   { key: "profile", label: "Profile", icon: IconUser },
+  { key: "wallet", label: "Wallet", icon: IconWallet },
   { key: "bids", label: "Bids", icon: IconDice5 },
   { key: "payments", label: "Payments", icon: IconCoins },
 ];
@@ -286,11 +289,19 @@ export function UserDetailsView({ userId }: { userId: string }) {
           onOpenEdit={() => setIsEditOpen(true)}
           onOpenPin={() => setIsPinOpen(true)}
           onOpenStatus={() => setIsStatusOpen(true)}
-          onOpenWalletStatus={() => setIsWalletOpen(true)}
-          onOpenWithdrawalAccess={() => setIsWithdrawalAccessOpen(true)}
           onOpenDelete={() => setIsDeleteOpen(true)}
           onToggleUserType={() => void handleToggleUserType()}
           isUpdatingUserType={isUpdatingUserType}
+        />
+      ) : null}
+
+      {activeTab === "wallet" ? (
+        <UserWalletTab
+          user={user}
+          onOpenWalletStatus={() => setIsWalletOpen(true)}
+          onOpenWithdrawalAccess={() => setIsWithdrawalAccessOpen(true)}
+          onOpenAddFunds={() => setWalletFundsModalType("add")}
+          onOpenDeductFunds={() => setWalletFundsModalType("deduct")}
         />
       ) : null}
 
