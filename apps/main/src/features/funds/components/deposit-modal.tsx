@@ -202,9 +202,7 @@ function DepositModalBody({
       return;
     }
     if (!upiId) {
-      setValidationError(
-        "Manual UPI deposit is unavailable. Set Manual Deposit UPI ID in Admin Settings.",
-      );
+      setValidationError("Manual UPI deposit is unavailable.");
       return;
     }
     setStep("qr");

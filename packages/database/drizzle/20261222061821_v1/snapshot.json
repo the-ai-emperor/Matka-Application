@@ -1,0 +1,6654 @@
+{
+  "type": "base",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "74ea2a47-9333-4e0d-9c9b-9cbeb53cf66f",
+  "prevIds": [
+    "00000000-0000-0000-0000-000000000000"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "bonus_kind"
+      ],
+      "writes": [
+        "s|enum|public.bonus_kind",
+        "n|enum|public.bonus_kind",
+        "e|enum|public.bonus_kind",
+        "n|type|public.bonus_kind"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "game_type"
+      ],
+      "writes": [
+        "s|enum|public.game_type",
+        "n|enum|public.game_type",
+        "e|enum|public.game_type",
+        "n|type|public.game_type"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "otp_purpose"
+      ],
+      "writes": [
+        "s|enum|public.otp_purpose",
+        "n|enum|public.otp_purpose",
+        "e|enum|public.otp_purpose",
+        "n|type|public.otp_purpose"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "payment_status"
+      ],
+      "writes": [
+        "s|enum|public.payment_status",
+        "n|enum|public.payment_status",
+        "e|enum|public.payment_status",
+        "n|type|public.payment_status"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "payout_method_type"
+      ],
+      "writes": [
+        "s|enum|public.payout_method_type",
+        "n|enum|public.payout_method_type",
+        "e|enum|public.payout_method_type",
+        "n|type|public.payout_method_type"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "referral_status"
+      ],
+      "writes": [
+        "s|enum|public.referral_status",
+        "n|enum|public.referral_status",
+        "e|enum|public.referral_status",
+        "n|type|public.referral_status"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "transaction_kind"
+      ],
+      "writes": [
+        "s|enum|public.transaction_kind",
+        "n|enum|public.transaction_kind",
+        "e|enum|public.transaction_kind",
+        "n|type|public.transaction_kind"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "transaction_status"
+      ],
+      "writes": [
+        "s|enum|public.transaction_status",
+        "n|enum|public.transaction_status",
+        "e|enum|public.transaction_status",
+        "n|type|public.transaction_status"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "user_type"
+      ],
+      "writes": [
+        "s|enum|public.user_type",
+        "n|enum|public.user_type",
+        "e|enum|public.user_type",
+        "n|type|public.user_type"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "wallet_status"
+      ],
+      "writes": [
+        "s|enum|public.wallet_status",
+        "n|enum|public.wallet_status",
+        "e|enum|public.wallet_status",
+        "n|type|public.wallet_status"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "winning_status"
+      ],
+      "writes": [
+        "s|enum|public.winning_status",
+        "n|enum|public.winning_status",
+        "e|enum|public.winning_status",
+        "n|type|public.winning_status"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "auth_otps"
+      ],
+      "writes": [
+        "s|tbl|public.auth_otps",
+        "n|tbl|public.auth_otps",
+        "e|tbl|public.auth_otps",
+        "n|rel|public.auth_otps",
+        "n|type|public.auth_otps",
+        "n|rel|public.auth_otps_pkey"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.otp_purpose"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "auth"
+      ],
+      "writes": [
+        "s|tbl|public.auth",
+        "n|tbl|public.auth",
+        "e|tbl|public.auth",
+        "n|rel|public.auth",
+        "n|type|public.auth",
+        "n|rel|public.auth_pkey",
+        "n|rel|public.auth_phone_uq"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.user_type"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "wallet"
+      ],
+      "writes": [
+        "s|tbl|public.wallet",
+        "n|tbl|public.wallet",
+        "e|tbl|public.wallet",
+        "n|rel|public.wallet",
+        "n|type|public.wallet",
+        "n|rel|public.wallet_pkey",
+        "n|rel|public.wallet_auth_id_uq"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.wallet_status"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "bonus_claims"
+      ],
+      "writes": [
+        "s|tbl|public.bonus_claims",
+        "n|tbl|public.bonus_claims",
+        "e|tbl|public.bonus_claims",
+        "n|rel|public.bonus_claims",
+        "n|type|public.bonus_claims",
+        "n|rel|public.bonus_claims_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "bonuses"
+      ],
+      "writes": [
+        "s|tbl|public.bonuses",
+        "n|tbl|public.bonuses",
+        "e|tbl|public.bonuses",
+        "n|rel|public.bonuses",
+        "n|type|public.bonuses",
+        "n|rel|public.bonuses_pkey"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.bonus_kind"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "game_rates"
+      ],
+      "writes": [
+        "s|tbl|public.game_rates",
+        "n|tbl|public.game_rates",
+        "e|tbl|public.game_rates",
+        "n|rel|public.game_rates",
+        "n|type|public.game_rates",
+        "n|rel|public.game_rates_pkey"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.game_type"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "market_bets"
+      ],
+      "writes": [
+        "s|tbl|public.market_bets",
+        "n|tbl|public.market_bets",
+        "e|tbl|public.market_bets",
+        "n|rel|public.market_bets",
+        "n|type|public.market_bets",
+        "n|rel|public.market_bets_pkey"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.game_type",
+        "n|enum|public.winning_status"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "market_holidays"
+      ],
+      "writes": [
+        "s|tbl|public.market_holidays",
+        "n|tbl|public.market_holidays",
+        "e|tbl|public.market_holidays",
+        "n|rel|public.market_holidays",
+        "n|type|public.market_holidays",
+        "n|rel|public.market_holidays_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "market_results"
+      ],
+      "writes": [
+        "s|tbl|public.market_results",
+        "n|tbl|public.market_results",
+        "e|tbl|public.market_results",
+        "n|rel|public.market_results",
+        "n|type|public.market_results",
+        "n|rel|public.market_results_pkey",
+        "n|rel|public.market_results_market_id_result_date_uq"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "markets"
+      ],
+      "writes": [
+        "s|tbl|public.markets",
+        "n|tbl|public.markets",
+        "e|tbl|public.markets",
+        "n|rel|public.markets",
+        "n|type|public.markets",
+        "n|rel|public.markets_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "referrals"
+      ],
+      "writes": [
+        "s|tbl|public.referrals",
+        "n|tbl|public.referrals",
+        "e|tbl|public.referrals",
+        "n|rel|public.referrals",
+        "n|type|public.referrals",
+        "n|rel|public.referrals_pkey",
+        "n|rel|public.referrals_referred_auth_id_uq"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.referral_status"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "user_referral_codes"
+      ],
+      "writes": [
+        "s|tbl|public.user_referral_codes",
+        "n|tbl|public.user_referral_codes",
+        "e|tbl|public.user_referral_codes",
+        "n|rel|public.user_referral_codes",
+        "n|type|public.user_referral_codes",
+        "n|rel|public.user_referral_codes_pkey",
+        "n|rel|public.user_referral_codes_code_uq"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "app_settings"
+      ],
+      "writes": [
+        "s|tbl|public.app_settings",
+        "n|tbl|public.app_settings",
+        "e|tbl|public.app_settings",
+        "n|rel|public.app_settings",
+        "n|type|public.app_settings",
+        "n|rel|public.app_settings_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "payments"
+      ],
+      "writes": [
+        "s|tbl|public.payments",
+        "n|tbl|public.payments",
+        "e|tbl|public.payments",
+        "n|rel|public.payments",
+        "n|type|public.payments",
+        "n|rel|public.payments_pkey"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.payment_status"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "payout_methods"
+      ],
+      "writes": [
+        "s|tbl|public.payout_methods",
+        "n|tbl|public.payout_methods",
+        "e|tbl|public.payout_methods",
+        "n|rel|public.payout_methods",
+        "n|type|public.payout_methods",
+        "n|rel|public.payout_methods_pkey"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.payout_method_type"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "transactions"
+      ],
+      "writes": [
+        "s|tbl|public.transactions",
+        "n|tbl|public.transactions",
+        "e|tbl|public.transactions",
+        "n|rel|public.transactions",
+        "n|type|public.transactions",
+        "n|rel|public.transactions_pkey"
+      ],
+      "reads": [
+        "n|sch|public",
+        "n|enum|public.transaction_kind",
+        "n|enum|public.transaction_status"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "auth_otps",
+        "auth_otps_phone_purpose_idx"
+      ],
+      "writes": [
+        "s|idx|public.auth_otps_phone_purpose_idx",
+        "n|idx|public.auth_otps_phone_purpose_idx",
+        "e|idx|public.auth_otps_phone_purpose_idx",
+        "n|rel|public.auth_otps_phone_purpose_idx"
+      ],
+      "reads": [
+        "n|tbl|public.auth_otps",
+        "n|sch|public",
+        "n|col|public.auth_otps.phone",
+        "n|col|public.auth_otps.purpose"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "auth_otps",
+        "auth_otps_expires_at_idx"
+      ],
+      "writes": [
+        "s|idx|public.auth_otps_expires_at_idx",
+        "n|idx|public.auth_otps_expires_at_idx",
+        "e|idx|public.auth_otps_expires_at_idx",
+        "n|rel|public.auth_otps_expires_at_idx"
+      ],
+      "reads": [
+        "n|tbl|public.auth_otps",
+        "n|sch|public",
+        "n|col|public.auth_otps.expires_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "auth",
+        "auth_is_active_idx"
+      ],
+      "writes": [
+        "s|idx|public.auth_is_active_idx",
+        "n|idx|public.auth_is_active_idx",
+        "e|idx|public.auth_is_active_idx",
+        "n|rel|public.auth_is_active_idx"
+      ],
+      "reads": [
+        "n|tbl|public.auth",
+        "n|sch|public",
+        "n|col|public.auth.is_active"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "auth",
+        "auth_user_type_idx"
+      ],
+      "writes": [
+        "s|idx|public.auth_user_type_idx",
+        "n|idx|public.auth_user_type_idx",
+        "e|idx|public.auth_user_type_idx",
+        "n|rel|public.auth_user_type_idx"
+      ],
+      "reads": [
+        "n|tbl|public.auth",
+        "n|sch|public",
+        "n|col|public.auth.user_type"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "wallet",
+        "wallet_auth_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.wallet_auth_id_idx",
+        "n|idx|public.wallet_auth_id_idx",
+        "e|idx|public.wallet_auth_id_idx",
+        "n|rel|public.wallet_auth_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.wallet",
+        "n|sch|public",
+        "n|col|public.wallet.auth_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "wallet",
+        "wallet_status_idx"
+      ],
+      "writes": [
+        "s|idx|public.wallet_status_idx",
+        "n|idx|public.wallet_status_idx",
+        "e|idx|public.wallet_status_idx",
+        "n|rel|public.wallet_status_idx"
+      ],
+      "reads": [
+        "n|tbl|public.wallet",
+        "n|sch|public",
+        "n|col|public.wallet.status"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "bonus_claims",
+        "bonus_claims_auth_bonus_idx"
+      ],
+      "writes": [
+        "s|idx|public.bonus_claims_auth_bonus_idx",
+        "n|idx|public.bonus_claims_auth_bonus_idx",
+        "e|idx|public.bonus_claims_auth_bonus_idx",
+        "n|rel|public.bonus_claims_auth_bonus_idx"
+      ],
+      "reads": [
+        "n|tbl|public.bonus_claims",
+        "n|sch|public",
+        "n|col|public.bonus_claims.auth_id",
+        "n|col|public.bonus_claims.bonus_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "bonus_claims",
+        "bonus_claims_bonus_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.bonus_claims_bonus_id_idx",
+        "n|idx|public.bonus_claims_bonus_id_idx",
+        "e|idx|public.bonus_claims_bonus_id_idx",
+        "n|rel|public.bonus_claims_bonus_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.bonus_claims",
+        "n|sch|public",
+        "n|col|public.bonus_claims.bonus_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "bonus_claims",
+        "bonus_claims_transaction_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.bonus_claims_transaction_id_idx",
+        "n|idx|public.bonus_claims_transaction_id_idx",
+        "e|idx|public.bonus_claims_transaction_id_idx",
+        "n|rel|public.bonus_claims_transaction_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.bonus_claims",
+        "n|sch|public",
+        "n|col|public.bonus_claims.transaction_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "bonus_claims",
+        "bonus_claims_created_at_idx"
+      ],
+      "writes": [
+        "s|idx|public.bonus_claims_created_at_idx",
+        "n|idx|public.bonus_claims_created_at_idx",
+        "e|idx|public.bonus_claims_created_at_idx",
+        "n|rel|public.bonus_claims_created_at_idx"
+      ],
+      "reads": [
+        "n|tbl|public.bonus_claims",
+        "n|sch|public",
+        "n|col|public.bonus_claims.created_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "bonus_claims",
+        "bonus_claims_bonus_auth_ref_uq"
+      ],
+      "writes": [
+        "s|idx|public.bonus_claims_bonus_auth_ref_uq",
+        "n|idx|public.bonus_claims_bonus_auth_ref_uq",
+        "e|idx|public.bonus_claims_bonus_auth_ref_uq",
+        "n|rel|public.bonus_claims_bonus_auth_ref_uq"
+      ],
+      "reads": [
+        "n|tbl|public.bonus_claims",
+        "n|sch|public",
+        "n|col|public.bonus_claims.bonus_id",
+        "n|col|public.bonus_claims.auth_id",
+        "n|col|public.bonus_claims.ref_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "bonuses",
+        "bonuses_is_deleted_idx"
+      ],
+      "writes": [
+        "s|idx|public.bonuses_is_deleted_idx",
+        "n|idx|public.bonuses_is_deleted_idx",
+        "e|idx|public.bonuses_is_deleted_idx",
+        "n|rel|public.bonuses_is_deleted_idx"
+      ],
+      "reads": [
+        "n|tbl|public.bonuses",
+        "n|sch|public",
+        "n|col|public.bonuses.is_deleted"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "bonuses",
+        "bonuses_active_window_idx"
+      ],
+      "writes": [
+        "s|idx|public.bonuses_active_window_idx",
+        "n|idx|public.bonuses_active_window_idx",
+        "e|idx|public.bonuses_active_window_idx",
+        "n|rel|public.bonuses_active_window_idx"
+      ],
+      "reads": [
+        "n|tbl|public.bonuses",
+        "n|sch|public",
+        "n|col|public.bonuses.is_active",
+        "n|col|public.bonuses.valid_from",
+        "n|col|public.bonuses.valid_till"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "bonuses",
+        "bonuses_kind_idx"
+      ],
+      "writes": [
+        "s|idx|public.bonuses_kind_idx",
+        "n|idx|public.bonuses_kind_idx",
+        "e|idx|public.bonuses_kind_idx",
+        "n|rel|public.bonuses_kind_idx"
+      ],
+      "reads": [
+        "n|tbl|public.bonuses",
+        "n|sch|public",
+        "n|col|public.bonuses.kind"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "bonuses",
+        "bonuses_market_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.bonuses_market_id_idx",
+        "n|idx|public.bonuses_market_id_idx",
+        "e|idx|public.bonuses_market_id_idx",
+        "n|rel|public.bonuses_market_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.bonuses",
+        "n|sch|public",
+        "n|col|public.bonuses.market_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "bonuses",
+        "bonuses_created_at_idx"
+      ],
+      "writes": [
+        "s|idx|public.bonuses_created_at_idx",
+        "n|idx|public.bonuses_created_at_idx",
+        "e|idx|public.bonuses_created_at_idx",
+        "n|rel|public.bonuses_created_at_idx"
+      ],
+      "reads": [
+        "n|tbl|public.bonuses",
+        "n|sch|public",
+        "n|col|public.bonuses.created_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "game_rates",
+        "game_rates_is_deleted_idx"
+      ],
+      "writes": [
+        "s|idx|public.game_rates_is_deleted_idx",
+        "n|idx|public.game_rates_is_deleted_idx",
+        "e|idx|public.game_rates_is_deleted_idx",
+        "n|rel|public.game_rates_is_deleted_idx"
+      ],
+      "reads": [
+        "n|tbl|public.game_rates",
+        "n|sch|public",
+        "n|col|public.game_rates.is_deleted"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "game_rates",
+        "game_rates_market_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.game_rates_market_id_idx",
+        "n|idx|public.game_rates_market_id_idx",
+        "e|idx|public.game_rates_market_id_idx",
+        "n|rel|public.game_rates_market_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.game_rates",
+        "n|sch|public",
+        "n|col|public.game_rates.market_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "game_rates",
+        "game_rates_default_uq"
+      ],
+      "writes": [
+        "s|idx|public.game_rates_default_uq",
+        "n|idx|public.game_rates_default_uq",
+        "e|idx|public.game_rates_default_uq",
+        "n|rel|public.game_rates_default_uq"
+      ],
+      "reads": [
+        "n|tbl|public.game_rates",
+        "n|sch|public",
+        "n|col|public.game_rates.game_type"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "game_rates",
+        "game_rates_market_uq"
+      ],
+      "writes": [
+        "s|idx|public.game_rates_market_uq",
+        "n|idx|public.game_rates_market_uq",
+        "e|idx|public.game_rates_market_uq",
+        "n|rel|public.game_rates_market_uq"
+      ],
+      "reads": [
+        "n|tbl|public.game_rates",
+        "n|sch|public",
+        "n|col|public.game_rates.game_type",
+        "n|col|public.game_rates.market_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "market_bets",
+        "market_bets_auth_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.market_bets_auth_id_idx",
+        "n|idx|public.market_bets_auth_id_idx",
+        "e|idx|public.market_bets_auth_id_idx",
+        "n|rel|public.market_bets_auth_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.market_bets",
+        "n|sch|public",
+        "n|col|public.market_bets.auth_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "market_bets",
+        "market_bets_market_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.market_bets_market_id_idx",
+        "n|idx|public.market_bets_market_id_idx",
+        "e|idx|public.market_bets_market_id_idx",
+        "n|rel|public.market_bets_market_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.market_bets",
+        "n|sch|public",
+        "n|col|public.market_bets.market_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "market_bets",
+        "market_bets_result_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.market_bets_result_id_idx",
+        "n|idx|public.market_bets_result_id_idx",
+        "e|idx|public.market_bets_result_id_idx",
+        "n|rel|public.market_bets_result_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.market_bets",
+        "n|sch|public",
+        "n|col|public.market_bets.result_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "market_bets",
+        "market_bets_auth_updated_at_idx"
+      ],
+      "writes": [
+        "s|idx|public.market_bets_auth_updated_at_idx",
+        "n|idx|public.market_bets_auth_updated_at_idx",
+        "e|idx|public.market_bets_auth_updated_at_idx",
+        "n|rel|public.market_bets_auth_updated_at_idx"
+      ],
+      "reads": [
+        "n|tbl|public.market_bets",
+        "n|sch|public",
+        "n|col|public.market_bets.auth_id",
+        "n|col|public.market_bets.updated_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "market_bets",
+        "market_bets_created_at_primary_opt_idx"
+      ],
+      "writes": [
+        "s|idx|public.market_bets_created_at_primary_opt_idx",
+        "n|idx|public.market_bets_created_at_primary_opt_idx",
+        "e|idx|public.market_bets_created_at_primary_opt_idx",
+        "n|rel|public.market_bets_created_at_primary_opt_idx"
+      ],
+      "reads": [
+        "n|tbl|public.market_bets",
+        "n|sch|public",
+        "n|col|public.market_bets.created_at",
+        "n|col|public.market_bets.primary_option"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "market_bets",
+        "market_bets_market_bet_date_idx"
+      ],
+      "writes": [
+        "s|idx|public.market_bets_market_bet_date_idx",
+        "n|idx|public.market_bets_market_bet_date_idx",
+        "e|idx|public.market_bets_market_bet_date_idx",
+        "n|rel|public.market_bets_market_bet_date_idx"
+      ],
+      "reads": [
+        "n|tbl|public.market_bets",
+        "n|sch|public",
+        "n|col|public.market_bets.market_id",
+        "n|col|public.market_bets.bet_date"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "market_bets",
+        "market_bets_bet_date_game_type_idx"
+      ],
+      "writes": [
+        "s|idx|public.market_bets_bet_date_game_type_idx",
+        "n|idx|public.market_bets_bet_date_game_type_idx",
+        "e|idx|public.market_bets_bet_date_game_type_idx",
+        "n|rel|public.market_bets_bet_date_game_type_idx"
+      ],
+      "reads": [
+        "n|tbl|public.market_bets",
+        "n|sch|public",
+        "n|col|public.market_bets.bet_date",
+        "n|col|public.market_bets.game_type"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "market_bets",
+        "market_bets_win_status_idx"
+      ],
+      "writes": [
+        "s|idx|public.market_bets_win_status_idx",
+        "n|idx|public.market_bets_win_status_idx",
+        "e|idx|public.market_bets_win_status_idx",
+        "n|rel|public.market_bets_win_status_idx"
+      ],
+      "reads": [
+        "n|tbl|public.market_bets",
+        "n|sch|public",
+        "n|col|public.market_bets.win_status"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "market_holidays",
+        "market_holidays_market_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.market_holidays_market_id_idx",
+        "n|idx|public.market_holidays_market_id_idx",
+        "e|idx|public.market_holidays_market_id_idx",
+        "n|rel|public.market_holidays_market_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.market_holidays",
+        "n|sch|public",
+        "n|col|public.market_holidays.market_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "market_results",
+        "market_results_market_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.market_results_market_id_idx",
+        "n|idx|public.market_results_market_id_idx",
+        "e|idx|public.market_results_market_id_idx",
+        "n|rel|public.market_results_market_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.market_results",
+        "n|sch|public",
+        "n|col|public.market_results.market_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "market_results",
+        "market_results_result_date_idx"
+      ],
+      "writes": [
+        "s|idx|public.market_results_result_date_idx",
+        "n|idx|public.market_results_result_date_idx",
+        "e|idx|public.market_results_result_date_idx",
+        "n|rel|public.market_results_result_date_idx"
+      ],
+      "reads": [
+        "n|tbl|public.market_results",
+        "n|sch|public",
+        "n|col|public.market_results.result_date"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "markets",
+        "markets_is_deleted_idx"
+      ],
+      "writes": [
+        "s|idx|public.markets_is_deleted_idx",
+        "n|idx|public.markets_is_deleted_idx",
+        "e|idx|public.markets_is_deleted_idx",
+        "n|rel|public.markets_is_deleted_idx"
+      ],
+      "reads": [
+        "n|tbl|public.markets",
+        "n|sch|public",
+        "n|col|public.markets.is_deleted"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "referrals",
+        "referrals_referrer_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.referrals_referrer_id_idx",
+        "n|idx|public.referrals_referrer_id_idx",
+        "e|idx|public.referrals_referrer_id_idx",
+        "n|rel|public.referrals_referrer_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.referrals",
+        "n|sch|public",
+        "n|col|public.referrals.referrer_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "referrals",
+        "referrals_referred_auth_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.referrals_referred_auth_id_idx",
+        "n|idx|public.referrals_referred_auth_id_idx",
+        "e|idx|public.referrals_referred_auth_id_idx",
+        "n|rel|public.referrals_referred_auth_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.referrals",
+        "n|sch|public",
+        "n|col|public.referrals.referred_auth_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "referrals",
+        "referrals_status_idx"
+      ],
+      "writes": [
+        "s|idx|public.referrals_status_idx",
+        "n|idx|public.referrals_status_idx",
+        "e|idx|public.referrals_status_idx",
+        "n|rel|public.referrals_status_idx"
+      ],
+      "reads": [
+        "n|tbl|public.referrals",
+        "n|sch|public",
+        "n|col|public.referrals.status"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "referrals",
+        "referrals_created_at_idx"
+      ],
+      "writes": [
+        "s|idx|public.referrals_created_at_idx",
+        "n|idx|public.referrals_created_at_idx",
+        "e|idx|public.referrals_created_at_idx",
+        "n|rel|public.referrals_created_at_idx"
+      ],
+      "reads": [
+        "n|tbl|public.referrals",
+        "n|sch|public",
+        "n|col|public.referrals.created_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "user_referral_codes",
+        "user_referral_codes_code_idx"
+      ],
+      "writes": [
+        "s|idx|public.user_referral_codes_code_idx",
+        "n|idx|public.user_referral_codes_code_idx",
+        "e|idx|public.user_referral_codes_code_idx",
+        "n|rel|public.user_referral_codes_code_idx"
+      ],
+      "reads": [
+        "n|tbl|public.user_referral_codes",
+        "n|sch|public",
+        "n|col|public.user_referral_codes.code"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "app_settings",
+        "app_settings_auth_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.app_settings_auth_id_idx",
+        "n|idx|public.app_settings_auth_id_idx",
+        "e|idx|public.app_settings_auth_id_idx",
+        "n|rel|public.app_settings_auth_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.app_settings",
+        "n|sch|public",
+        "n|col|public.app_settings.auth_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "app_settings",
+        "app_settings_category_idx"
+      ],
+      "writes": [
+        "s|idx|public.app_settings_category_idx",
+        "n|idx|public.app_settings_category_idx",
+        "e|idx|public.app_settings_category_idx",
+        "n|rel|public.app_settings_category_idx"
+      ],
+      "reads": [
+        "n|tbl|public.app_settings",
+        "n|sch|public",
+        "n|col|public.app_settings.category"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "app_settings",
+        "app_settings_is_public_idx"
+      ],
+      "writes": [
+        "s|idx|public.app_settings_is_public_idx",
+        "n|idx|public.app_settings_is_public_idx",
+        "e|idx|public.app_settings_is_public_idx",
+        "n|rel|public.app_settings_is_public_idx"
+      ],
+      "reads": [
+        "n|tbl|public.app_settings",
+        "n|sch|public",
+        "n|col|public.app_settings.is_public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "app_settings",
+        "app_settings_is_bookmarked_idx"
+      ],
+      "writes": [
+        "s|idx|public.app_settings_is_bookmarked_idx",
+        "n|idx|public.app_settings_is_bookmarked_idx",
+        "e|idx|public.app_settings_is_bookmarked_idx",
+        "n|rel|public.app_settings_is_bookmarked_idx"
+      ],
+      "reads": [
+        "n|tbl|public.app_settings",
+        "n|sch|public",
+        "n|col|public.app_settings.is_bookmarked"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "app_settings",
+        "app_settings_created_at_idx"
+      ],
+      "writes": [
+        "s|idx|public.app_settings_created_at_idx",
+        "n|idx|public.app_settings_created_at_idx",
+        "e|idx|public.app_settings_created_at_idx",
+        "n|rel|public.app_settings_created_at_idx"
+      ],
+      "reads": [
+        "n|tbl|public.app_settings",
+        "n|sch|public",
+        "n|col|public.app_settings.created_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "app_settings",
+        "app_settings_global_slug_uq"
+      ],
+      "writes": [
+        "s|idx|public.app_settings_global_slug_uq",
+        "n|idx|public.app_settings_global_slug_uq",
+        "e|idx|public.app_settings_global_slug_uq",
+        "n|rel|public.app_settings_global_slug_uq"
+      ],
+      "reads": [
+        "n|tbl|public.app_settings",
+        "n|sch|public",
+        "n|col|public.app_settings.setting_slug"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "app_settings",
+        "app_settings_auth_slug_uq"
+      ],
+      "writes": [
+        "s|idx|public.app_settings_auth_slug_uq",
+        "n|idx|public.app_settings_auth_slug_uq",
+        "e|idx|public.app_settings_auth_slug_uq",
+        "n|rel|public.app_settings_auth_slug_uq"
+      ],
+      "reads": [
+        "n|tbl|public.app_settings",
+        "n|sch|public",
+        "n|col|public.app_settings.setting_slug",
+        "n|col|public.app_settings.auth_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "payments",
+        "payments_auth_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.payments_auth_id_idx",
+        "n|idx|public.payments_auth_id_idx",
+        "e|idx|public.payments_auth_id_idx",
+        "n|rel|public.payments_auth_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.payments",
+        "n|sch|public",
+        "n|col|public.payments.auth_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "payments",
+        "payments_transaction_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.payments_transaction_id_idx",
+        "n|idx|public.payments_transaction_id_idx",
+        "e|idx|public.payments_transaction_id_idx",
+        "n|rel|public.payments_transaction_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.payments",
+        "n|sch|public",
+        "n|col|public.payments.transaction_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "payments",
+        "payments_gateway_order_id_uidx"
+      ],
+      "writes": [
+        "s|idx|public.payments_gateway_order_id_uidx",
+        "n|idx|public.payments_gateway_order_id_uidx",
+        "e|idx|public.payments_gateway_order_id_uidx",
+        "n|rel|public.payments_gateway_order_id_uidx"
+      ],
+      "reads": [
+        "n|tbl|public.payments",
+        "n|sch|public",
+        "n|col|public.payments.gateway_order_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "payments",
+        "payments_link_token_idx"
+      ],
+      "writes": [
+        "s|idx|public.payments_link_token_idx",
+        "n|idx|public.payments_link_token_idx",
+        "e|idx|public.payments_link_token_idx",
+        "n|rel|public.payments_link_token_idx"
+      ],
+      "reads": [
+        "n|tbl|public.payments",
+        "n|sch|public",
+        "n|col|public.payments.link_token"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "payments",
+        "payments_status_idx"
+      ],
+      "writes": [
+        "s|idx|public.payments_status_idx",
+        "n|idx|public.payments_status_idx",
+        "e|idx|public.payments_status_idx",
+        "n|rel|public.payments_status_idx"
+      ],
+      "reads": [
+        "n|tbl|public.payments",
+        "n|sch|public",
+        "n|col|public.payments.status"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "payments",
+        "payments_created_at_idx"
+      ],
+      "writes": [
+        "s|idx|public.payments_created_at_idx",
+        "n|idx|public.payments_created_at_idx",
+        "e|idx|public.payments_created_at_idx",
+        "n|rel|public.payments_created_at_idx"
+      ],
+      "reads": [
+        "n|tbl|public.payments",
+        "n|sch|public",
+        "n|col|public.payments.created_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "payments",
+        "payments_expires_at_idx"
+      ],
+      "writes": [
+        "s|idx|public.payments_expires_at_idx",
+        "n|idx|public.payments_expires_at_idx",
+        "e|idx|public.payments_expires_at_idx",
+        "n|rel|public.payments_expires_at_idx"
+      ],
+      "reads": [
+        "n|tbl|public.payments",
+        "n|sch|public",
+        "n|col|public.payments.expires_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "payout_methods",
+        "payout_methods_auth_default_created_idx"
+      ],
+      "writes": [
+        "s|idx|public.payout_methods_auth_default_created_idx",
+        "n|idx|public.payout_methods_auth_default_created_idx",
+        "e|idx|public.payout_methods_auth_default_created_idx",
+        "n|rel|public.payout_methods_auth_default_created_idx"
+      ],
+      "reads": [
+        "n|tbl|public.payout_methods",
+        "n|sch|public",
+        "n|col|public.payout_methods.auth_id",
+        "n|col|public.payout_methods.is_default",
+        "n|col|public.payout_methods.created_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "transactions",
+        "transactions_auth_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.transactions_auth_id_idx",
+        "n|idx|public.transactions_auth_id_idx",
+        "e|idx|public.transactions_auth_id_idx",
+        "n|rel|public.transactions_auth_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.transactions",
+        "n|sch|public",
+        "n|col|public.transactions.auth_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "transactions",
+        "transactions_ref_id_kind_idx"
+      ],
+      "writes": [
+        "s|idx|public.transactions_ref_id_kind_idx",
+        "n|idx|public.transactions_ref_id_kind_idx",
+        "e|idx|public.transactions_ref_id_kind_idx",
+        "n|rel|public.transactions_ref_id_kind_idx"
+      ],
+      "reads": [
+        "n|tbl|public.transactions",
+        "n|sch|public",
+        "n|col|public.transactions.ref_id",
+        "n|col|public.transactions.kind"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "transactions",
+        "transactions_auth_status_kind_idx"
+      ],
+      "writes": [
+        "s|idx|public.transactions_auth_status_kind_idx",
+        "n|idx|public.transactions_auth_status_kind_idx",
+        "e|idx|public.transactions_auth_status_kind_idx",
+        "n|rel|public.transactions_auth_status_kind_idx"
+      ],
+      "reads": [
+        "n|tbl|public.transactions",
+        "n|sch|public",
+        "n|col|public.transactions.auth_id",
+        "n|col|public.transactions.status",
+        "n|col|public.transactions.kind"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "transactions",
+        "transactions_auth_created_at_idx"
+      ],
+      "writes": [
+        "s|idx|public.transactions_auth_created_at_idx",
+        "n|idx|public.transactions_auth_created_at_idx",
+        "e|idx|public.transactions_auth_created_at_idx",
+        "n|rel|public.transactions_auth_created_at_idx"
+      ],
+      "reads": [
+        "n|tbl|public.transactions",
+        "n|sch|public",
+        "n|col|public.transactions.auth_id",
+        "n|col|public.transactions.created_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "transactions",
+        "transactions_created_at_idx"
+      ],
+      "writes": [
+        "s|idx|public.transactions_created_at_idx",
+        "n|idx|public.transactions_created_at_idx",
+        "e|idx|public.transactions_created_at_idx",
+        "n|rel|public.transactions_created_at_idx"
+      ],
+      "reads": [
+        "n|tbl|public.transactions",
+        "n|sch|public",
+        "n|col|public.transactions.created_at"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "wallet"
+      ],
+      "writes": [
+        "s|fk|public.wallet.wallet_auth_id_auth_id_fkey",
+        "n|fk|public.wallet.wallet_auth_id_auth_id_fkey",
+        "e|fk|public.wallet.wallet_auth_id_auth_id_fkey",
+        "n|con|public.wallet.wallet_auth_id_auth_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.wallet",
+        "n|sch|public",
+        "n|tbl|public.auth",
+        "n|sch|public",
+        "n|col|public.wallet.auth_id",
+        "n|col|public.auth.id",
+        "e|uniqueness|public.auth.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "bonus_claims"
+      ],
+      "writes": [
+        "s|fk|public.bonus_claims.bonus_claims_bonus_id_bonuses_id_fkey",
+        "n|fk|public.bonus_claims.bonus_claims_bonus_id_bonuses_id_fkey",
+        "e|fk|public.bonus_claims.bonus_claims_bonus_id_bonuses_id_fkey",
+        "n|con|public.bonus_claims.bonus_claims_bonus_id_bonuses_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.bonus_claims",
+        "n|sch|public",
+        "n|tbl|public.bonuses",
+        "n|sch|public",
+        "n|col|public.bonus_claims.bonus_id",
+        "n|col|public.bonuses.id",
+        "e|uniqueness|public.bonuses.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "bonus_claims"
+      ],
+      "writes": [
+        "s|fk|public.bonus_claims.bonus_claims_auth_id_auth_id_fkey",
+        "n|fk|public.bonus_claims.bonus_claims_auth_id_auth_id_fkey",
+        "e|fk|public.bonus_claims.bonus_claims_auth_id_auth_id_fkey",
+        "n|con|public.bonus_claims.bonus_claims_auth_id_auth_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.bonus_claims",
+        "n|sch|public",
+        "n|tbl|public.auth",
+        "n|sch|public",
+        "n|col|public.bonus_claims.auth_id",
+        "n|col|public.auth.id",
+        "e|uniqueness|public.auth.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "bonus_claims"
+      ],
+      "writes": [
+        "s|fk|public.bonus_claims.bonus_claims_transaction_id_transactions_id_fkey",
+        "n|fk|public.bonus_claims.bonus_claims_transaction_id_transactions_id_fkey",
+        "e|fk|public.bonus_claims.bonus_claims_transaction_id_transactions_id_fkey",
+        "n|con|public.bonus_claims.bonus_claims_transaction_id_transactions_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.bonus_claims",
+        "n|sch|public",
+        "n|tbl|public.transactions",
+        "n|sch|public",
+        "n|col|public.bonus_claims.transaction_id",
+        "n|col|public.transactions.id",
+        "e|uniqueness|public.transactions.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "bonuses"
+      ],
+      "writes": [
+        "s|fk|public.bonuses.bonuses_market_id_markets_id_fkey",
+        "n|fk|public.bonuses.bonuses_market_id_markets_id_fkey",
+        "e|fk|public.bonuses.bonuses_market_id_markets_id_fkey",
+        "n|con|public.bonuses.bonuses_market_id_markets_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.bonuses",
+        "n|sch|public",
+        "n|tbl|public.markets",
+        "n|sch|public",
+        "n|col|public.bonuses.market_id",
+        "n|col|public.markets.id",
+        "e|uniqueness|public.markets.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "game_rates"
+      ],
+      "writes": [
+        "s|fk|public.game_rates.game_rates_market_id_markets_id_fkey",
+        "n|fk|public.game_rates.game_rates_market_id_markets_id_fkey",
+        "e|fk|public.game_rates.game_rates_market_id_markets_id_fkey",
+        "n|con|public.game_rates.game_rates_market_id_markets_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.game_rates",
+        "n|sch|public",
+        "n|tbl|public.markets",
+        "n|sch|public",
+        "n|col|public.game_rates.market_id",
+        "n|col|public.markets.id",
+        "e|uniqueness|public.markets.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "market_bets"
+      ],
+      "writes": [
+        "s|fk|public.market_bets.market_bets_auth_id_auth_id_fkey",
+        "n|fk|public.market_bets.market_bets_auth_id_auth_id_fkey",
+        "e|fk|public.market_bets.market_bets_auth_id_auth_id_fkey",
+        "n|con|public.market_bets.market_bets_auth_id_auth_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.market_bets",
+        "n|sch|public",
+        "n|tbl|public.auth",
+        "n|sch|public",
+        "n|col|public.market_bets.auth_id",
+        "n|col|public.auth.id",
+        "e|uniqueness|public.auth.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "market_bets"
+      ],
+      "writes": [
+        "s|fk|public.market_bets.market_bets_market_id_markets_id_fkey",
+        "n|fk|public.market_bets.market_bets_market_id_markets_id_fkey",
+        "e|fk|public.market_bets.market_bets_market_id_markets_id_fkey",
+        "n|con|public.market_bets.market_bets_market_id_markets_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.market_bets",
+        "n|sch|public",
+        "n|tbl|public.markets",
+        "n|sch|public",
+        "n|col|public.market_bets.market_id",
+        "n|col|public.markets.id",
+        "e|uniqueness|public.markets.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "market_bets"
+      ],
+      "writes": [
+        "s|fk|public.market_bets.market_bets_result_id_market_results_id_fkey",
+        "n|fk|public.market_bets.market_bets_result_id_market_results_id_fkey",
+        "e|fk|public.market_bets.market_bets_result_id_market_results_id_fkey",
+        "n|con|public.market_bets.market_bets_result_id_market_results_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.market_bets",
+        "n|sch|public",
+        "n|tbl|public.market_results",
+        "n|sch|public",
+        "n|col|public.market_bets.result_id",
+        "n|col|public.market_results.id",
+        "e|uniqueness|public.market_results.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "market_holidays"
+      ],
+      "writes": [
+        "s|fk|public.market_holidays.market_holidays_market_id_markets_id_fkey",
+        "n|fk|public.market_holidays.market_holidays_market_id_markets_id_fkey",
+        "e|fk|public.market_holidays.market_holidays_market_id_markets_id_fkey",
+        "n|con|public.market_holidays.market_holidays_market_id_markets_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.market_holidays",
+        "n|sch|public",
+        "n|tbl|public.markets",
+        "n|sch|public",
+        "n|col|public.market_holidays.market_id",
+        "n|col|public.markets.id",
+        "e|uniqueness|public.markets.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "market_results"
+      ],
+      "writes": [
+        "s|fk|public.market_results.market_results_market_id_markets_id_fkey",
+        "n|fk|public.market_results.market_results_market_id_markets_id_fkey",
+        "e|fk|public.market_results.market_results_market_id_markets_id_fkey",
+        "n|con|public.market_results.market_results_market_id_markets_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.market_results",
+        "n|sch|public",
+        "n|tbl|public.markets",
+        "n|sch|public",
+        "n|col|public.market_results.market_id",
+        "n|col|public.markets.id",
+        "e|uniqueness|public.markets.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "referrals"
+      ],
+      "writes": [
+        "s|fk|public.referrals.referrals_referrer_id_auth_id_fkey",
+        "n|fk|public.referrals.referrals_referrer_id_auth_id_fkey",
+        "e|fk|public.referrals.referrals_referrer_id_auth_id_fkey",
+        "n|con|public.referrals.referrals_referrer_id_auth_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.referrals",
+        "n|sch|public",
+        "n|tbl|public.auth",
+        "n|sch|public",
+        "n|col|public.referrals.referrer_id",
+        "n|col|public.auth.id",
+        "e|uniqueness|public.auth.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "referrals"
+      ],
+      "writes": [
+        "s|fk|public.referrals.referrals_referred_auth_id_auth_id_fkey",
+        "n|fk|public.referrals.referrals_referred_auth_id_auth_id_fkey",
+        "e|fk|public.referrals.referrals_referred_auth_id_auth_id_fkey",
+        "n|con|public.referrals.referrals_referred_auth_id_auth_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.referrals",
+        "n|sch|public",
+        "n|tbl|public.auth",
+        "n|sch|public",
+        "n|col|public.referrals.referred_auth_id",
+        "n|col|public.auth.id",
+        "e|uniqueness|public.auth.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "user_referral_codes"
+      ],
+      "writes": [
+        "s|fk|public.user_referral_codes.user_referral_codes_auth_id_auth_id_fkey",
+        "n|fk|public.user_referral_codes.user_referral_codes_auth_id_auth_id_fkey",
+        "e|fk|public.user_referral_codes.user_referral_codes_auth_id_auth_id_fkey",
+        "n|con|public.user_referral_codes.user_referral_codes_auth_id_auth_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.user_referral_codes",
+        "n|sch|public",
+        "n|tbl|public.auth",
+        "n|sch|public",
+        "n|col|public.user_referral_codes.auth_id",
+        "n|col|public.auth.id",
+        "e|uniqueness|public.auth.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "app_settings"
+      ],
+      "writes": [
+        "s|fk|public.app_settings.app_settings_auth_id_auth_id_fkey",
+        "n|fk|public.app_settings.app_settings_auth_id_auth_id_fkey",
+        "e|fk|public.app_settings.app_settings_auth_id_auth_id_fkey",
+        "n|con|public.app_settings.app_settings_auth_id_auth_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.app_settings",
+        "n|sch|public",
+        "n|tbl|public.auth",
+        "n|sch|public",
+        "n|col|public.app_settings.auth_id",
+        "n|col|public.auth.id",
+        "e|uniqueness|public.auth.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "payments"
+      ],
+      "writes": [
+        "s|fk|public.payments.payments_auth_id_auth_id_fkey",
+        "n|fk|public.payments.payments_auth_id_auth_id_fkey",
+        "e|fk|public.payments.payments_auth_id_auth_id_fkey",
+        "n|con|public.payments.payments_auth_id_auth_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.payments",
+        "n|sch|public",
+        "n|tbl|public.auth",
+        "n|sch|public",
+        "n|col|public.payments.auth_id",
+        "n|col|public.auth.id",
+        "e|uniqueness|public.auth.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "payments"
+      ],
+      "writes": [
+        "s|fk|public.payments.payments_transaction_id_transactions_id_fkey",
+        "n|fk|public.payments.payments_transaction_id_transactions_id_fkey",
+        "e|fk|public.payments.payments_transaction_id_transactions_id_fkey",
+        "n|con|public.payments.payments_transaction_id_transactions_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.payments",
+        "n|sch|public",
+        "n|tbl|public.transactions",
+        "n|sch|public",
+        "n|col|public.payments.transaction_id",
+        "n|col|public.transactions.id",
+        "e|uniqueness|public.transactions.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "payout_methods"
+      ],
+      "writes": [
+        "s|fk|public.payout_methods.payout_methods_auth_id_auth_id_fkey",
+        "n|fk|public.payout_methods.payout_methods_auth_id_auth_id_fkey",
+        "e|fk|public.payout_methods.payout_methods_auth_id_auth_id_fkey",
+        "n|con|public.payout_methods.payout_methods_auth_id_auth_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.payout_methods",
+        "n|sch|public",
+        "n|tbl|public.auth",
+        "n|sch|public",
+        "n|col|public.payout_methods.auth_id",
+        "n|col|public.auth.id",
+        "e|uniqueness|public.auth.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "transactions"
+      ],
+      "writes": [
+        "s|fk|public.transactions.transactions_auth_id_auth_id_fkey",
+        "n|fk|public.transactions.transactions_auth_id_auth_id_fkey",
+        "e|fk|public.transactions.transactions_auth_id_auth_id_fkey",
+        "n|con|public.transactions.transactions_auth_id_auth_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.transactions",
+        "n|sch|public",
+        "n|tbl|public.auth",
+        "n|sch|public",
+        "n|col|public.transactions.auth_id",
+        "n|col|public.auth.id",
+        "e|uniqueness|public.auth.id"
+      ]
+    }
+  ],
+  "ddl": [
+    {
+      "schema": "public",
+      "name": "auth_otps",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "auth",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "wallet",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "bonus_claims",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "bonuses",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "game_rates",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "market_bets",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "market_holidays",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "market_results",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "markets",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "referrals",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "user_referral_codes",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "app_settings",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "payments",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "payout_methods",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "transactions",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "bonus_kind",
+      "values": [
+        "welcome",
+        "referral",
+        "referred",
+        "first_bet",
+        "first_deposit",
+        "min_bet_amount",
+        "min_deposit_amount"
+      ],
+      "entityType": "enums"
+    },
+    {
+      "schema": "public",
+      "name": "game_type",
+      "values": [
+        "single_ank",
+        "jodi",
+        "single_panna",
+        "double_panna",
+        "triple_panna",
+        "half_sangam",
+        "full_sangam"
+      ],
+      "entityType": "enums"
+    },
+    {
+      "schema": "public",
+      "name": "otp_purpose",
+      "values": [
+        "user_verification",
+        "password_reset"
+      ],
+      "entityType": "enums"
+    },
+    {
+      "schema": "public",
+      "name": "payment_status",
+      "values": [
+        "pending",
+        "captured",
+        "failed",
+        "expired"
+      ],
+      "entityType": "enums"
+    },
+    {
+      "schema": "public",
+      "name": "payout_method_type",
+      "values": [
+        "upi",
+        "bank",
+        "phone"
+      ],
+      "entityType": "enums"
+    },
+    {
+      "schema": "public",
+      "name": "referral_status",
+      "values": [
+        "registered",
+        "active",
+        "success"
+      ],
+      "entityType": "enums"
+    },
+    {
+      "schema": "public",
+      "name": "transaction_kind",
+      "values": [
+        "deposit",
+        "withdrawal",
+        "bet",
+        "bet_win",
+        "bet_refund",
+        "settlement_add",
+        "settlement_subtract",
+        "bonus"
+      ],
+      "entityType": "enums"
+    },
+    {
+      "schema": "public",
+      "name": "transaction_status",
+      "values": [
+        "pending",
+        "success",
+        "failed"
+      ],
+      "entityType": "enums"
+    },
+    {
+      "schema": "public",
+      "name": "user_type",
+      "values": [
+        "user",
+        "demo"
+      ],
+      "entityType": "enums"
+    },
+    {
+      "schema": "public",
+      "name": "wallet_status",
+      "values": [
+        "active",
+        "inactive",
+        "frozen"
+      ],
+      "entityType": "enums"
+    },
+    {
+      "schema": "public",
+      "name": "winning_status",
+      "values": [
+        "pending",
+        "win",
+        "lost",
+        "refunded",
+        "cancelled"
+      ],
+      "entityType": "enums"
+    },
+    {
+      "schema": "public",
+      "table": "auth_otps",
+      "name": "id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "gen_random_uuid()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "auth_otps",
+      "name": "phone",
+      "type": "varchar(10)",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "auth_otps",
+      "name": "purpose",
+      "type": "otp_purpose",
+      "typeSchema": "public",
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "auth_otps",
+      "name": "code_hash",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "auth_otps",
+      "name": "expires_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now() + interval '15 minutes'",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "auth_otps",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "auth",
+      "name": "id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "gen_random_uuid()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "auth",
+      "name": "name",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "auth",
+      "name": "phone",
+      "type": "varchar(10)",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "auth",
+      "name": "pin",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "auth",
+      "name": "user_type",
+      "type": "user_type",
+      "typeSchema": "public",
+      "notNull": true,
+      "dimensions": 0,
+      "default": "'user'",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "auth",
+      "name": "is_active",
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "true",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "auth",
+      "name": "is_verified",
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "false",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "auth",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "auth",
+      "name": "updated_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "wallet",
+      "name": "id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "gen_random_uuid()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "wallet",
+      "name": "auth_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "wallet",
+      "name": "status",
+      "type": "wallet_status",
+      "typeSchema": "public",
+      "notNull": true,
+      "dimensions": 0,
+      "default": "'active'",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "wallet",
+      "name": "is_withdrawal_enabled",
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "true",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "wallet",
+      "name": "deposit",
+      "type": "bigint",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "0",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "wallet",
+      "name": "withdrawal",
+      "type": "bigint",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "0",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "wallet",
+      "name": "bet",
+      "type": "bigint",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "0",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "wallet",
+      "name": "bet_win",
+      "type": "bigint",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "0",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "wallet",
+      "name": "bet_refund",
+      "type": "bigint",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "0",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "wallet",
+      "name": "settlement_add",
+      "type": "bigint",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "0",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "wallet",
+      "name": "settlement_subtract",
+      "type": "bigint",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "0",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "wallet",
+      "name": "bonus",
+      "type": "bigint",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "0",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "wallet",
+      "name": "locked_balance",
+      "type": "bigint",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "0",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "wallet",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "wallet",
+      "name": "updated_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "bonus_claims",
+      "name": "id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "gen_random_uuid()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "bonus_claims",
+      "name": "bonus_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "bonus_claims",
+      "name": "auth_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "bonus_claims",
+      "name": "transaction_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "bonus_claims",
+      "name": "amount",
+      "type": "bigint",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "bonus_claims",
+      "name": "ref_id",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "''",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "bonus_claims",
+      "name": "metadata",
+      "type": "jsonb",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "'{}'",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "bonus_claims",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "bonuses",
+      "name": "id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "gen_random_uuid()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "bonuses",
+      "name": "kind",
+      "type": "bonus_kind",
+      "typeSchema": "public",
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "bonuses",
+      "name": "name",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "bonuses",
+      "name": "about",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "''",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "bonuses",
+      "name": "valid_from",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "bonuses",
+      "name": "valid_till",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "bonuses",
+      "name": "is_active",
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "true",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "bonuses",
+      "name": "is_deleted",
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "false",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "bonuses",
+      "name": "bonus_amount",
+      "type": "bigint",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "0",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "bonuses",
+      "name": "min_trigger_amount",
+      "type": "bigint",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "0",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "bonuses",
+      "name": "show_at",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 1,
+      "default": "'{}'",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "bonuses",
+      "name": "claim_limit",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "bonuses",
+      "name": "market_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "bonuses",
+      "name": "metadata",
+      "type": "jsonb",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "'{}'",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "bonuses",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "bonuses",
+      "name": "updated_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "game_rates",
+      "name": "id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "gen_random_uuid()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "game_rates",
+      "name": "market_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "game_rates",
+      "name": "game_type",
+      "type": "game_type",
+      "typeSchema": "public",
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "game_rates",
+      "name": "base_value",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "1",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "game_rates",
+      "name": "rate_value",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "game_rates",
+      "name": "is_featured",
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "false",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "game_rates",
+      "name": "is_active",
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "true",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "game_rates",
+      "name": "is_deleted",
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "false",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "game_rates",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "game_rates",
+      "name": "updated_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "market_bets",
+      "name": "id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "gen_random_uuid()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "market_bets",
+      "name": "auth_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "market_bets",
+      "name": "market_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "market_bets",
+      "name": "game_type",
+      "type": "game_type",
+      "typeSchema": "public",
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "market_bets",
+      "name": "session",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "market_bets",
+      "name": "primary_option",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "market_bets",
+      "name": "secondary_option",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "market_bets",
+      "name": "amount",
+      "type": "bigint",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "market_bets",
+      "name": "rate_multiplier",
+      "type": "double precision",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "market_bets",
+      "name": "potential_payout",
+      "type": "bigint",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "market_bets",
+      "name": "win_status",
+      "type": "winning_status",
+      "typeSchema": "public",
+      "notNull": true,
+      "dimensions": 0,
+      "default": "'pending'",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "market_bets",
+      "name": "win_amount",
+      "type": "bigint",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "0",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "market_bets",
+      "name": "bet_date",
+      "type": "date",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "(timezone('Asia/Kolkata', now()))",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "market_bets",
+      "name": "result_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "market_bets",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "market_bets",
+      "name": "updated_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "market_holidays",
+      "name": "id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "gen_random_uuid()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "market_holidays",
+      "name": "market_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "market_holidays",
+      "name": "date",
+      "type": "date",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "market_holidays",
+      "name": "reason",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "market_holidays",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "market_holidays",
+      "name": "updated_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "market_results",
+      "name": "id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "gen_random_uuid()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "market_results",
+      "name": "market_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "market_results",
+      "name": "result_date",
+      "type": "date",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "(timezone('Asia/Kolkata', now()))",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "market_results",
+      "name": "open_panna",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "market_results",
+      "name": "close_panna",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "market_results",
+      "name": "open_digit",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "market_results",
+      "name": "close_digit",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "market_results",
+      "name": "jodi",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "market_results",
+      "name": "half_result_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "market_results",
+      "name": "full_result_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "market_results",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "market_results",
+      "name": "updated_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "markets",
+      "name": "id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "gen_random_uuid()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "markets",
+      "name": "name",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "markets",
+      "name": "opening_time",
+      "type": "time",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "markets",
+      "name": "closing_time",
+      "type": "time",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "markets",
+      "name": "is_active",
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "true",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "markets",
+      "name": "is_holiday",
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "false",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "markets",
+      "name": "weekly_holidays",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 1,
+      "default": "'{}'",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "markets",
+      "name": "is_deleted",
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "false",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "markets",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "markets",
+      "name": "updated_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "referrals",
+      "name": "id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "gen_random_uuid()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "referrals",
+      "name": "referrer_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "referrals",
+      "name": "referred_auth_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "referrals",
+      "name": "referral_code",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "referrals",
+      "name": "status",
+      "type": "referral_status",
+      "typeSchema": "public",
+      "notNull": true,
+      "dimensions": 0,
+      "default": "'registered'",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "referrals",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "referrals",
+      "name": "updated_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "user_referral_codes",
+      "name": "auth_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "user_referral_codes",
+      "name": "code",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "user_referral_codes",
+      "name": "total_referrals",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "0",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "user_referral_codes",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "user_referral_codes",
+      "name": "updated_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "app_settings",
+      "name": "id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "gen_random_uuid()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "app_settings",
+      "name": "setting_slug",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "app_settings",
+      "name": "label",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "app_settings",
+      "name": "description",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "''",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "app_settings",
+      "name": "value",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "app_settings",
+      "name": "value_type",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "'string'",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "app_settings",
+      "name": "category",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "'general'",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "app_settings",
+      "name": "is_public",
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "true",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "app_settings",
+      "name": "is_bookmarked",
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "false",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "app_settings",
+      "name": "auth_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "app_settings",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "app_settings",
+      "name": "updated_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "payments",
+      "name": "id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "gen_random_uuid()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "payments",
+      "name": "auth_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "payments",
+      "name": "transaction_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "payments",
+      "name": "gateway_order_id",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "payments",
+      "name": "link_token",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "payments",
+      "name": "payment_url",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "payments",
+      "name": "provider",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "payments",
+      "name": "merchant_account_id",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "payments",
+      "name": "account_label",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "payments",
+      "name": "template",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "payments",
+      "name": "amount",
+      "type": "bigint",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "payments",
+      "name": "currency",
+      "type": "varchar(3)",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "'INR'",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "payments",
+      "name": "status",
+      "type": "payment_status",
+      "typeSchema": "public",
+      "notNull": true,
+      "dimensions": 0,
+      "default": "'pending'",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "payments",
+      "name": "mxpay_status",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "payments",
+      "name": "utr",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "payments",
+      "name": "gateway_txn_id",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "payments",
+      "name": "paid_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "payments",
+      "name": "customer_mobile",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "payments",
+      "name": "remark",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "payments",
+      "name": "error_code",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "payments",
+      "name": "error_description",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "payments",
+      "name": "expires_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "payments",
+      "name": "captured_via",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "payments",
+      "name": "metadata",
+      "type": "jsonb",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "'{}'",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "payments",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "payments",
+      "name": "updated_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "payout_methods",
+      "name": "id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "gen_random_uuid()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "payout_methods",
+      "name": "auth_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "payout_methods",
+      "name": "type",
+      "type": "payout_method_type",
+      "typeSchema": "public",
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "payout_methods",
+      "name": "title",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "payout_methods",
+      "name": "upi_id",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "payout_methods",
+      "name": "bank_name",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "payout_methods",
+      "name": "account_number",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "payout_methods",
+      "name": "ifsc_code",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "payout_methods",
+      "name": "account_holder_name",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "payout_methods",
+      "name": "phone_number",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "payout_methods",
+      "name": "is_default",
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "false",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "payout_methods",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "payout_methods",
+      "name": "updated_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "transactions",
+      "name": "id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "gen_random_uuid()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "transactions",
+      "name": "auth_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "transactions",
+      "name": "amount",
+      "type": "bigint",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "transactions",
+      "name": "kind",
+      "type": "transaction_kind",
+      "typeSchema": "public",
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "transactions",
+      "name": "status",
+      "type": "transaction_status",
+      "typeSchema": "public",
+      "notNull": true,
+      "dimensions": 0,
+      "default": "'pending'",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "transactions",
+      "name": "note",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "transactions",
+      "name": "system_note",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "transactions",
+      "name": "ref_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "transactions",
+      "name": "is_automatic",
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "false",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "transactions",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "transactions",
+      "name": "updated_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "auth_otps",
+      "name": "auth_otps_phone_purpose_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "phone",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "purpose",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "auth_otps",
+      "name": "auth_otps_expires_at_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "expires_at",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "auth",
+      "name": "auth_is_active_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "is_active",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "auth",
+      "name": "auth_user_type_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "user_type",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "wallet",
+      "name": "wallet_auth_id_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "auth_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "wallet",
+      "name": "wallet_status_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "status",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "bonus_claims",
+      "name": "bonus_claims_auth_bonus_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "auth_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "bonus_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "bonus_claims",
+      "name": "bonus_claims_bonus_id_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "bonus_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "bonus_claims",
+      "name": "bonus_claims_transaction_id_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "transaction_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "bonus_claims",
+      "name": "bonus_claims_created_at_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "created_at",
+          "isExpression": false,
+          "asc": false,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "bonus_claims",
+      "name": "bonus_claims_bonus_auth_ref_uq",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "bonus_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "auth_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "ref_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": true,
+      "where": "\"ref_id\" <> ''",
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "bonuses",
+      "name": "bonuses_is_deleted_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "is_deleted",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "bonuses",
+      "name": "bonuses_active_window_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "is_active",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "valid_from",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "valid_till",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "bonuses",
+      "name": "bonuses_kind_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "kind",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "bonuses",
+      "name": "bonuses_market_id_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "market_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "bonuses",
+      "name": "bonuses_created_at_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "created_at",
+          "isExpression": false,
+          "asc": false,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "game_rates",
+      "name": "game_rates_is_deleted_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "is_deleted",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "game_rates",
+      "name": "game_rates_market_id_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "market_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "game_rates",
+      "name": "game_rates_default_uq",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "game_type",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": true,
+      "where": "\"market_id\" IS NULL AND \"is_deleted\" = false",
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "game_rates",
+      "name": "game_rates_market_uq",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "game_type",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "market_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": true,
+      "where": "\"market_id\" IS NOT NULL AND \"is_deleted\" = false",
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "market_bets",
+      "name": "market_bets_auth_id_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "auth_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "market_bets",
+      "name": "market_bets_market_id_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "market_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "market_bets",
+      "name": "market_bets_result_id_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "result_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "market_bets",
+      "name": "market_bets_auth_updated_at_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "auth_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "updated_at",
+          "isExpression": false,
+          "asc": false,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "market_bets",
+      "name": "market_bets_created_at_primary_opt_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "created_at",
+          "isExpression": false,
+          "asc": false,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "primary_option",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "market_bets",
+      "name": "market_bets_market_bet_date_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "market_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "bet_date",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "market_bets",
+      "name": "market_bets_bet_date_game_type_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "bet_date",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "game_type",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "market_bets",
+      "name": "market_bets_win_status_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "win_status",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "market_holidays",
+      "name": "market_holidays_market_id_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "market_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "market_results",
+      "name": "market_results_market_id_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "market_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "market_results",
+      "name": "market_results_result_date_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "result_date",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "markets",
+      "name": "markets_is_deleted_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "is_deleted",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "referrals",
+      "name": "referrals_referrer_id_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "referrer_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "referrals",
+      "name": "referrals_referred_auth_id_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "referred_auth_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "referrals",
+      "name": "referrals_status_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "status",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "referrals",
+      "name": "referrals_created_at_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "created_at",
+          "isExpression": false,
+          "asc": false,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "user_referral_codes",
+      "name": "user_referral_codes_code_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "code",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "app_settings",
+      "name": "app_settings_auth_id_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "auth_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "app_settings",
+      "name": "app_settings_category_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "category",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "app_settings",
+      "name": "app_settings_is_public_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "is_public",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "app_settings",
+      "name": "app_settings_is_bookmarked_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "is_bookmarked",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "app_settings",
+      "name": "app_settings_created_at_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "created_at",
+          "isExpression": false,
+          "asc": false,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "app_settings",
+      "name": "app_settings_global_slug_uq",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "setting_slug",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": true,
+      "where": "\"auth_id\" IS NULL",
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "app_settings",
+      "name": "app_settings_auth_slug_uq",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "setting_slug",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "auth_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": true,
+      "where": "\"auth_id\" IS NOT NULL",
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "payments",
+      "name": "payments_auth_id_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "auth_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "payments",
+      "name": "payments_transaction_id_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "transaction_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "payments",
+      "name": "payments_gateway_order_id_uidx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "gateway_order_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": true,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "payments",
+      "name": "payments_link_token_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "link_token",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "payments",
+      "name": "payments_status_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "status",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "payments",
+      "name": "payments_created_at_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "created_at",
+          "isExpression": false,
+          "asc": false,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "payments",
+      "name": "payments_expires_at_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "expires_at",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "payout_methods",
+      "name": "payout_methods_auth_default_created_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "auth_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "is_default",
+          "isExpression": false,
+          "asc": false,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "created_at",
+          "isExpression": false,
+          "asc": false,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "transactions",
+      "name": "transactions_auth_id_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "auth_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "transactions",
+      "name": "transactions_ref_id_kind_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "ref_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "kind",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "transactions",
+      "name": "transactions_auth_status_kind_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "auth_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "status",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "kind",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "transactions",
+      "name": "transactions_auth_created_at_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "auth_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "created_at",
+          "isExpression": false,
+          "asc": false,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "transactions",
+      "name": "transactions_created_at_idx",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "created_at",
+          "isExpression": false,
+          "asc": false,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "wallet",
+      "name": "wallet_auth_id_auth_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "auth_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "auth",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "bonus_claims",
+      "name": "bonus_claims_bonus_id_bonuses_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "bonus_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "bonuses",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "bonus_claims",
+      "name": "bonus_claims_auth_id_auth_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "auth_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "auth",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "bonus_claims",
+      "name": "bonus_claims_transaction_id_transactions_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "transaction_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "transactions",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "SET NULL",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "bonuses",
+      "name": "bonuses_market_id_markets_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "market_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "markets",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "SET NULL",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "game_rates",
+      "name": "game_rates_market_id_markets_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "market_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "markets",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "market_bets",
+      "name": "market_bets_auth_id_auth_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "auth_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "auth",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "market_bets",
+      "name": "market_bets_market_id_markets_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "market_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "markets",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "RESTRICT",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "market_bets",
+      "name": "market_bets_result_id_market_results_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "result_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "market_results",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "SET NULL",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "market_holidays",
+      "name": "market_holidays_market_id_markets_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "market_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "markets",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "market_results",
+      "name": "market_results_market_id_markets_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "market_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "markets",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "referrals",
+      "name": "referrals_referrer_id_auth_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "referrer_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "auth",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "referrals",
+      "name": "referrals_referred_auth_id_auth_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "referred_auth_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "auth",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "user_referral_codes",
+      "name": "user_referral_codes_auth_id_auth_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "auth_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "auth",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "app_settings",
+      "name": "app_settings_auth_id_auth_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "auth_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "auth",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "payments",
+      "name": "payments_auth_id_auth_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "auth_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "auth",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "payments",
+      "name": "payments_transaction_id_transactions_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "transaction_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "transactions",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "SET NULL",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "payout_methods",
+      "name": "payout_methods_auth_id_auth_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "auth_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "auth",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "transactions",
+      "name": "transactions_auth_id_auth_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "auth_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "auth",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "auth_otps",
+      "name": "auth_otps_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "auth",
+      "name": "auth_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "wallet",
+      "name": "wallet_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "bonus_claims",
+      "name": "bonus_claims_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "bonuses",
+      "name": "bonuses_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "game_rates",
+      "name": "game_rates_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "market_bets",
+      "name": "market_bets_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "market_holidays",
+      "name": "market_holidays_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "market_results",
+      "name": "market_results_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "markets",
+      "name": "markets_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "referrals",
+      "name": "referrals_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "user_referral_codes",
+      "name": "user_referral_codes_pkey",
+      "columns": [
+        "auth_id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "app_settings",
+      "name": "app_settings_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "payments",
+      "name": "payments_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "payout_methods",
+      "name": "payout_methods_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "transactions",
+      "name": "transactions_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "auth",
+      "name": "auth_phone_uq",
+      "nameExplicit": true,
+      "columns": [
+        "phone"
+      ],
+      "nullsNotDistinct": false,
+      "entityType": "uniques"
+    },
+    {
+      "schema": "public",
+      "table": "wallet",
+      "name": "wallet_auth_id_uq",
+      "nameExplicit": true,
+      "columns": [
+        "auth_id"
+      ],
+      "nullsNotDistinct": false,
+      "entityType": "uniques"
+    },
+    {
+      "schema": "public",
+      "table": "market_results",
+      "name": "market_results_market_id_result_date_uq",
+      "nameExplicit": true,
+      "columns": [
+        "market_id",
+        "result_date"
+      ],
+      "nullsNotDistinct": false,
+      "entityType": "uniques"
+    },
+    {
+      "schema": "public",
+      "table": "referrals",
+      "name": "referrals_referred_auth_id_uq",
+      "nameExplicit": true,
+      "columns": [
+        "referred_auth_id"
+      ],
+      "nullsNotDistinct": false,
+      "entityType": "uniques"
+    },
+    {
+      "schema": "public",
+      "table": "user_referral_codes",
+      "name": "user_referral_codes_code_uq",
+      "nameExplicit": true,
+      "columns": [
+        "code"
+      ],
+      "nullsNotDistinct": false,
+      "entityType": "uniques"
+    },
+    {
+      "schema": "public",
+      "table": "auth_otps",
+      "name": "auth_otps_phone_ck",
+      "value": "\"phone\" ~ '^[0-9]{10}$'",
+      "entityType": "checks"
+    },
+    {
+      "schema": "public",
+      "table": "auth",
+      "name": "auth_phone_ck",
+      "value": "\"phone\" ~ '^[0-9]{10}$'",
+      "entityType": "checks"
+    },
+    {
+      "schema": "public",
+      "table": "wallet",
+      "name": "wallet_deposit_non_negative_ck",
+      "value": "\"deposit\" >= 0",
+      "entityType": "checks"
+    },
+    {
+      "schema": "public",
+      "table": "wallet",
+      "name": "wallet_withdrawal_non_negative_ck",
+      "value": "\"withdrawal\" >= 0",
+      "entityType": "checks"
+    },
+    {
+      "schema": "public",
+      "table": "wallet",
+      "name": "wallet_bet_non_negative_ck",
+      "value": "\"bet\" >= 0",
+      "entityType": "checks"
+    },
+    {
+      "schema": "public",
+      "table": "wallet",
+      "name": "wallet_bet_win_non_negative_ck",
+      "value": "\"bet_win\" >= 0",
+      "entityType": "checks"
+    },
+    {
+      "schema": "public",
+      "table": "wallet",
+      "name": "wallet_bet_refund_non_negative_ck",
+      "value": "\"bet_refund\" >= 0",
+      "entityType": "checks"
+    },
+    {
+      "schema": "public",
+      "table": "wallet",
+      "name": "wallet_settlement_add_non_negative_ck",
+      "value": "\"settlement_add\" >= 0",
+      "entityType": "checks"
+    },
+    {
+      "schema": "public",
+      "table": "wallet",
+      "name": "wallet_settlement_subtract_non_negative_ck",
+      "value": "\"settlement_subtract\" >= 0",
+      "entityType": "checks"
+    },
+    {
+      "schema": "public",
+      "table": "wallet",
+      "name": "wallet_bonus_non_negative_ck",
+      "value": "\"bonus\" >= 0",
+      "entityType": "checks"
+    },
+    {
+      "schema": "public",
+      "table": "wallet",
+      "name": "wallet_locked_balance_non_negative_ck",
+      "value": "\"locked_balance\" >= 0",
+      "entityType": "checks"
+    },
+    {
+      "schema": "public",
+      "table": "bonus_claims",
+      "name": "bonus_claims_amount_positive_ck",
+      "value": "\"amount\" > 0",
+      "entityType": "checks"
+    },
+    {
+      "schema": "public",
+      "table": "bonuses",
+      "name": "bonuses_bonus_amount_non_neg_ck",
+      "value": "\"bonus_amount\" >= 0",
+      "entityType": "checks"
+    },
+    {
+      "schema": "public",
+      "table": "bonuses",
+      "name": "bonuses_min_trigger_non_neg_ck",
+      "value": "\"min_trigger_amount\" >= 0",
+      "entityType": "checks"
+    },
+    {
+      "schema": "public",
+      "table": "bonuses",
+      "name": "bonuses_claim_limit_positive_ck",
+      "value": "\"claim_limit\" IS NULL OR \"claim_limit\" >= 1",
+      "entityType": "checks"
+    },
+    {
+      "schema": "public",
+      "table": "market_bets",
+      "name": "market_bets_amount_positive_ck",
+      "value": "\"amount\" > 0",
+      "entityType": "checks"
+    },
+    {
+      "schema": "public",
+      "table": "market_bets",
+      "name": "market_bets_win_amount_non_negative_ck",
+      "value": "\"win_amount\" >= 0",
+      "entityType": "checks"
+    },
+    {
+      "schema": "public",
+      "table": "market_bets",
+      "name": "market_bets_session_ck",
+      "value": "\"session\" IS NULL OR \"session\" IN ('open', 'close')",
+      "entityType": "checks"
+    },
+    {
+      "schema": "public",
+      "table": "referrals",
+      "name": "referrals_no_self_referral_ck",
+      "value": "\"referrer_id\" <> \"referred_auth_id\"",
+      "entityType": "checks"
+    },
+    {
+      "schema": "public",
+      "table": "payments",
+      "name": "payments_amount_positive_ck",
+      "value": "\"amount\" > 0",
+      "entityType": "checks"
+    },
+    {
+      "schema": "public",
+      "table": "transactions",
+      "name": "transactions_amount_positive_ck",
+      "value": "\"amount\" > 0",
+      "entityType": "checks"
+    }
+  ]
+}
