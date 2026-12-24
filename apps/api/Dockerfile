@@ -53,8 +53,11 @@ COPY apps/api ./apps/api
 COPY packages ./packages
 COPY toolings ./toolings
 
-# Produce single standalone ESM bundle: apps/api/dist/index.mjs (+ .map)
-RUN pnpm --filter api build
+# Type-check with tsc, then bundle apps/api + workspace packages into dist/index.mjs (+ .map)
+# Reuses esbuild installed via tsx so no extra packages or build scripts are required.
+RUN pnpm --filter api build && \
+    cd /app/apps/api && \
+    node --input-type=module -e 'import { createRequire } from "node:module"; import path from "node:path"; const req = createRequire(path.join(process.cwd(), "package.json")); const esbuild = createRequire(req.resolve("tsx/package.json"))("esbuild"); await esbuild.build({ entryPoints: ["src/index.ts"], outfile: "dist/index.mjs", bundle: true, platform: "node", format: "esm", target: "node24", conditions: ["react-server"], tsconfig: "tsconfig.json", external: ["pg-native"], sourcemap: true, logLevel: "info", banner: { js: "import { createRequire as __createRequire } from \"node:module\"; const require = __createRequire(import.meta.url);" } });'
 
 # ------------------------------------------------------------------------------
 # Stage 2: Minimal Deno runtime (no node_modules, no pnpm, no tsx)
@@ -68,7 +71,16 @@ LABEL org.opencontainers.image.title="royal-kalyan-api" \
 WORKDIR /app
 
 # ------------------------------------------------------------------------------
-# Environment variables (pass real secrets at runtime via Coolify / -e / --env-file)
+# Runtime environment variables
+# Non-secret defaults are set below via ENV.
+# Pass secrets at runtime via Coolify / docker run -e / --env-file (never in ENV):
+#   - DB_URL               (REQUIRED) PostgreSQL connection string
+#   - JWT_SECRET           (REQUIRED) min 32 characters
+#   - ADMIN_PASSWORD       (REQUIRED) admin login password
+#   - BLACKSMS_API_KEY     (OTP) BlackSMS API key
+#   - MXPAY_API_KEY        (Payments) MXPay API key (legacy alias: MXPAY_API)
+#   - MXPAY_SECRET         (Payments) MXPay secret
+#   - FIREBASE_PRIVATE_KEY (FCM, optional) service account private key ("\n" escaped)
 # ------------------------------------------------------------------------------
 # Core runtime
 # SITE_URL: public base URL for the app/API (optional)
@@ -78,35 +90,23 @@ ENV NODE_ENV="production" \
     SITE_URL="" \
     API_CORS_ORIGINS=""
 
-# Database (PostgreSQL)
-# DB_URL: REQUIRED (load-env skips .env files when NODE_ENV=production & DB_URL is set)
-# DB_POOL_MAX: max PG pool connections (integer 1-100; default 10)
-ENV DB_URL="" \
-    DB_POOL_MAX="10"
+# Database (PostgreSQL) — DB_POOL_MAX: max pool connections (1-100; default 10)
+ENV DB_POOL_MAX="10"
 
-# Auth — ALL REQUIRED (JWT_SECRET must be at least 32 characters)
-ENV JWT_SECRET="" \
-    ADMIN_USERNAME="" \
-    ADMIN_PASSWORD=""
+# Auth — ADMIN_USERNAME is REQUIRED
+ENV ADMIN_USERNAME=""
 
 # OTP via BlackSMS (https://blacksms.in/sms) — required for OTP endpoints
-ENV BLACKSMS_API_KEY="" \
-    BLACKSMS_SENDER_ID="" \
+ENV BLACKSMS_SENDER_ID="" \
     BLACKSMS_ROUTE=""
 
-# Payments via MXPay
-# MXPAY_API_KEY (or legacy MXPAY_API): required for payment endpoints
-# MXPAY_FALLBACK_URL: optional fallback URL
-ENV MXPAY_API_KEY="" \
-    MXPAY_SECRET="" \
-    MXPAY_BASE_URL="https://mxpay.vip" \
+# Payments via MXPay — MXPAY_FALLBACK_URL is optional
+ENV MXPAY_BASE_URL="https://mxpay.vip" \
     MXPAY_FALLBACK_URL=""
 
-# Firebase Cloud Messaging (Server) — optional; enables push notifications when all 3 are set
-# FIREBASE_PRIVATE_KEY supports escaped "\n" newlines
+# Firebase Cloud Messaging (Server) — optional; enables push notifications with FIREBASE_PRIVATE_KEY
 ENV FIREBASE_PROJECT_ID="" \
-    FIREBASE_CLIENT_EMAIL="" \
-    FIREBASE_PRIVATE_KEY=""
+    FIREBASE_CLIENT_EMAIL=""
 
 # Copy only the bundled executable server artifact and sourcemap
 COPY --from=builder --chown=deno:deno /app/apps/api/dist/index.mjs ./dist/index.mjs
