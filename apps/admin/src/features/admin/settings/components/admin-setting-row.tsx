@@ -47,6 +47,7 @@ export interface AdminSettingRowProps {
   onSave: (slug: string, value: SettingParsedValue) => Promise<void>;
   onReset: (slug: string) => Promise<void>;
   onToggleBookmark?: (slug: string, isBookmarked: boolean) => Promise<void>;
+  extraAction?: React.ReactNode;
   isSaving: boolean;
   isResetting: boolean;
   isBookmarking?: boolean;
@@ -57,6 +58,7 @@ export function AdminSettingRow({
   onSave,
   onReset,
   onToggleBookmark,
+  extraAction,
   isSaving,
   isResetting,
   isBookmarking = false,
@@ -121,14 +123,31 @@ export function AdminSettingRow({
 
   return (
     <div className="flex flex-col justify-between gap-3 p-3 transition-colors hover:bg-muted/15 sm:px-4 md:flex-row md:items-center">
-      {/* 1. Setting Name & Subtle Modified Indicator */}
+      {/* 1. Reset Icon (Changed Indicator) & Setting Name */}
       <div className="flex min-w-0 items-center gap-2 md:w-5/12 lg:w-4/12">
         {item.isOverridden ? (
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-xs"
+            onClick={handleReset}
+            disabled={isResetting}
+            title="Reset to default"
+            aria-label="Reset to default"
+            className="size-6 shrink-0 cursor-pointer text-emerald-500 hover:bg-rose-500/10 hover:text-rose-400"
+          >
+            {isResetting ? (
+              <IconLoader2 className="size-3.5 animate-spin" />
+            ) : (
+              <IconRotate2 className="size-3.5" />
+            )}
+          </Button>
+        ) : (
           <span
-            className="size-1.5 shrink-0 rounded-full bg-emerald-500"
-            title="Modified setting"
+            className="size-6 shrink-0"
+            aria-hidden="true"
           />
-        ) : null}
+        )}
         <span className="truncate text-xs font-medium text-foreground">
           {item.label}
         </span>
@@ -137,21 +156,14 @@ export function AdminSettingRow({
       {/* 2. Configuration Control */}
       <div className="min-w-0 flex-1 md:px-2">
         {item.valueType === "boolean" ? (
-          <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2.5">
             <ToggleSwitch
               checked={Boolean(val)}
               onChange={(checked) => setDraft(checked)}
               activeColor="bg-emerald-500"
               ariaLabel={item.label}
             />
-            <span
-              className={cn(
-                "text-xs select-none",
-                val ? "font-medium text-emerald-500" : "text-muted-foreground",
-              )}
-            >
-              {val ? "Enabled" : "Disabled"}
-            </span>
+            {val ? extraAction : null}
           </div>
         ) : item.valueType === "number" ? (
           <Input
@@ -304,25 +316,6 @@ export function AdminSettingRow({
           <IconInfoCircle className="size-3.5 text-primary" />
           <span>Info</span>
         </Button>
-
-        {item.isOverridden ? (
-          <Button
-            type="button"
-            variant="ghost"
-            size="xs"
-            onClick={handleReset}
-            disabled={isResetting}
-            title="Reset to default"
-            className="h-7 cursor-pointer gap-1 px-2 text-xs text-muted-foreground hover:text-rose-400"
-          >
-            {isResetting ? (
-              <IconLoader2 className="size-3 animate-spin" />
-            ) : (
-              <IconRotate2 className="size-3" />
-            )}
-            <span className="hidden sm:inline">Reset</span>
-          </Button>
-        ) : null}
 
         {item.valueType !== "json" || isWithdrawalTimeWindow ? (
           <Button

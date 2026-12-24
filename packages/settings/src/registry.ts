@@ -356,12 +356,36 @@ export const PRECONFIGURED_SETTINGS: readonly PreconfiguredSettingDefinition[] =
     },
     // Notifications
     {
-      slug: "notifications_enabled",
-      label: "Notifications Enabled",
+      slug: "notify_send_market_results",
+      label: "Send Market Result Notifications",
       description:
-        "Globally enable or disable sending notifications across all apps.",
+        "Send market result push notifications when open or full results are declared.",
       useCase:
-        "Turn this OFF to pause all outbound notifications platform-wide.",
+        "Turn this OFF to stop broadcasting declared market results.",
+      defaultValue: true,
+      valueType: "boolean",
+      category: "notifications",
+      isPublic: true,
+    },
+    {
+      slug: "notify_send_bet_wins",
+      label: "Bet Win Notifications",
+      description:
+        "Send combined winning notifications to users when their bets win.",
+      useCase:
+        "Turn this OFF to stop sending individual bet win alerts.",
+      defaultValue: true,
+      valueType: "boolean",
+      category: "notifications",
+      isPublic: true,
+    },
+    {
+      slug: "notify_send_custom",
+      label: "Custom Notification",
+      description:
+        "Allow sending manual custom broadcast notifications from admin settings.",
+      useCase:
+        "When enabled, shows the Send Custom Notification button.",
       defaultValue: true,
       valueType: "boolean",
       category: "notifications",

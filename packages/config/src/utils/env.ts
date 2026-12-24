@@ -13,6 +13,13 @@ export const publicEnvSchema = z.object({
     .trim()
     .default("http://localhost:3002"),
   NEXT_PUBLIC_APK_URL: z.string().trim().default(""),
+  NEXT_PUBLIC_FIREBASE_API_KEY: z.string().trim().default(""),
+  NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: z.string().trim().default(""),
+  NEXT_PUBLIC_FIREBASE_PROJECT_ID: z.string().trim().default(""),
+  NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET: z.string().trim().default(""),
+  NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID: z.string().trim().default(""),
+  NEXT_PUBLIC_FIREBASE_APP_ID: z.string().trim().default(""),
+  NEXT_PUBLIC_FIREBASE_VAPID_KEY: z.string().trim().default(""),
 });
 
 export const envs = publicEnvSchema.parse({
@@ -24,6 +31,20 @@ export const envs = publicEnvSchema.parse({
   NEXT_PUBLIC_LANDING_SITE_URL:
     process.env.NEXT_PUBLIC_LANDING_SITE_URL || undefined,
   NEXT_PUBLIC_APK_URL: process.env.NEXT_PUBLIC_APK_URL || undefined,
+  NEXT_PUBLIC_FIREBASE_API_KEY:
+    process.env.NEXT_PUBLIC_FIREBASE_API_KEY || undefined,
+  NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN:
+    process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN || undefined,
+  NEXT_PUBLIC_FIREBASE_PROJECT_ID:
+    process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || undefined,
+  NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET:
+    process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET || undefined,
+  NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID:
+    process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID || undefined,
+  NEXT_PUBLIC_FIREBASE_APP_ID:
+    process.env.NEXT_PUBLIC_FIREBASE_APP_ID || undefined,
+  NEXT_PUBLIC_FIREBASE_VAPID_KEY:
+    process.env.NEXT_PUBLIC_FIREBASE_VAPID_KEY || undefined,
 });
 
 export type Envs = z.infer<typeof publicEnvSchema>;

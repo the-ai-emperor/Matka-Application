@@ -17,7 +17,8 @@
     "@repo/settings": "workspace:*",
     "@repo/transactions": "workspace:*",
     "@repo/ui": "workspace:*",
-    "@tabler/icons-react": "^3.31.0"
+    "@tabler/icons-react": "^3.31.0",
+    "firebase": "^13.5.1"
   },
   "devDependencies": {
     "@repo/eslint-config": "workspace:*",
@@ -37,4 +38,3 @@
     "react-dom": "^19"
   }
 }
-

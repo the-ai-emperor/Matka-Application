@@ -108,6 +108,8 @@ export function MobileProfileView() {
           Notifications
         </h3>
         <ProfileNotificationsCard
+          apiUrl={siteConfig.apps.apiUrl}
+          authToken={useAuthStore.getState().token}
           loadPreferences={fetchMobileNotificationPreferencesApi}
           savePreferences={updateMobileNotificationPreferencesApi}
         />

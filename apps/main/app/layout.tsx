@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono, Inter } from "next/font/google";
 import { MainAuthBootstrap } from "@/features/auth/components/main-auth-bootstrap";
 import { ReferralListener } from "@repo/auth/components/referral-listener";
-import { NotificationPermissionPrompt } from "@repo/common/components/notification-permission-prompt";
 import { siteConfig } from "@repo/config";
 import logo from "@repo/config/logo.png";
 import { cn } from "@repo/ui/lib/utils";
@@ -46,7 +45,6 @@ export default function RootLayout({
     >
       <body className="flex min-h-full flex-col">
         <ReferralListener />
-        <NotificationPermissionPrompt />
         <MainAuthBootstrap>{children}</MainAuthBootstrap>
       </body>
     </html>

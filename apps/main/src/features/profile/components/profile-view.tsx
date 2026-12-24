@@ -154,6 +154,8 @@ export function ProfileView({
           Notifications
         </h3>
         <ProfileNotificationsCard
+          apiUrl={siteConfig.apps.apiUrl}
+          authToken={useAuthStore.getState().token}
           loadPreferences={getNotificationPreferencesApi}
           savePreferences={updateNotificationPreferencesApi}
         />

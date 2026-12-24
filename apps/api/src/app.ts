@@ -10,6 +10,7 @@ import { authV1Routes } from "./routes/v1/auth";
 import { betsV1Routes } from "./routes/v1/bets";
 import { appBootstrapV1Routes, bonusesV1Routes } from "./routes/v1/bonuses";
 import { fundsV1Routes } from "./routes/v1/funds";
+import { notificationsV1Routes } from "./routes/v1/notifications";
 import { paymentsV1Routes } from "./routes/v1/payments";
 import { profileV1Routes } from "./routes/v1/profile";
 import { publicV1Routes } from "./routes/v1/public";
@@ -69,6 +70,7 @@ export function createApp(): Hono<AppEnv> {
   app.route("/api/v1/bonuses", bonusesV1Routes);
   app.route("/api/v1/bets", betsV1Routes);
   app.route("/api/v1/funds", fundsV1Routes);
+  app.route("/api/v1/notifications", notificationsV1Routes);
   app.route("/api/v1/payments", paymentsV1Routes);
 
   // Admin v1 APIs

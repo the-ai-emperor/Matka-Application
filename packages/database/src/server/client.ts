@@ -23,7 +23,7 @@ const globalForDb = globalThis as typeof globalThis & {
 function readDbConfig(): { DB_URL: string; max: number } {
   const parsed = dbEnvSchema.parse({
     DB_URL: process.env.DB_URL,
-    DB_POOL_MAX: process.env.DB_POOL_MAX,
+    DB_POOL_MAX: process.env.DB_POOL_MAX?.trim() || undefined,
   });
 
   return {

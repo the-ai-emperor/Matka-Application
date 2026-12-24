@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Inter } from "next/font/google";
-import { NotificationPermissionPrompt } from "@repo/common/components/notification-permission-prompt";
 import { siteConfig } from "@repo/config";
 import logo from "@repo/config/logo.png";
 import { cn } from "@repo/ui/lib/utils";
@@ -40,7 +39,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
     >
       <body className="flex min-h-full flex-col">
-        <NotificationPermissionPrompt />
         <MobileAuthProvider>{children}</MobileAuthProvider>
       </body>
     </html>

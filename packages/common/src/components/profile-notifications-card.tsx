@@ -4,6 +4,8 @@ import * as React from "react";
 import { IconChartBar, IconTrophy } from "@tabler/icons-react";
 import { Card, CardContent } from "@repo/ui/components/ui/card";
 import { cn } from "@repo/ui/lib/utils";
+import { syncAndroidBridgeNotificationPrefs } from "../lib/android-bridge";
+import { syncWebFcmPreferences } from "../lib/firebase-messaging";
 
 export interface NotificationPreferences {
   betWin: boolean;
@@ -76,6 +78,8 @@ function PrefToggle({
 }
 
 export interface ProfileNotificationsCardProps {
+  apiUrl?: string;
+  authToken?: string | null;
   loadPreferences?: () => Promise<NotificationPreferences | null>;
   savePreferences?: (
     prefs: NotificationPreferences,
@@ -83,6 +87,8 @@ export interface ProfileNotificationsCardProps {
 }
 
 export function ProfileNotificationsCard({
+  apiUrl,
+  authToken,
   loadPreferences,
   savePreferences,
 }: ProfileNotificationsCardProps) {
@@ -100,6 +106,7 @@ export function ProfileNotificationsCard({
         if (!active || !remote) return;
         setPrefs(remote);
         writeLocalPrefs(remote);
+        syncAndroidBridgeNotificationPrefs(remote);
       })
       .catch(() => {});
     return () => {
@@ -115,6 +122,10 @@ export function ProfileNotificationsCard({
     const next: NotificationPreferences = { ...prefs, [key]: value };
     setPrefs(next);
     writeLocalPrefs(next);
+    syncAndroidBridgeNotificationPrefs(next);
+    if (apiUrl) {
+      void syncWebFcmPreferences(apiUrl, next, authToken);
+    }
 
     if (!savePreferences) return;
     setSavingKey(key);
@@ -123,10 +134,18 @@ export function ProfileNotificationsCard({
       if (saved) {
         setPrefs(saved);
         writeLocalPrefs(saved);
+        syncAndroidBridgeNotificationPrefs(saved);
+        if (apiUrl) {
+          void syncWebFcmPreferences(apiUrl, saved, authToken);
+        }
       }
     } catch {
       setPrefs(previous);
       writeLocalPrefs(previous);
+      syncAndroidBridgeNotificationPrefs(previous);
+      if (apiUrl) {
+        void syncWebFcmPreferences(apiUrl, previous, authToken);
+      }
     } finally {
       setSavingKey(null);
     }

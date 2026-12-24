@@ -4,7 +4,9 @@ packages:
   - "toolings/*"
 
 allowBuilds:
+  '@firebase/util': true
   esbuild: true
+  protobufjs: true
   workerd: true
 
 catalog:

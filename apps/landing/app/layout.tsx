@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { DM_Sans, Geist_Mono } from "next/font/google";
-import { NotificationPermissionPrompt } from "@repo/common/components/notification-permission-prompt";
+import { LandingNotificationsClient } from "@/components/landing-notifications-client";
 import { cn } from "@repo/ui/lib/utils";
 import { landingSettings } from "@/config/settings";
 import { buildAbsoluteAssetUrl } from "@/lib/landing-api";
@@ -222,7 +222,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             __html: JSON.stringify(sitelinksSchema),
           }}
         />
-        <NotificationPermissionPrompt />
+        <LandingNotificationsClient />
         {children}
       </body>
     </html>

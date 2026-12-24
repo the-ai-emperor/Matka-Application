@@ -72,6 +72,10 @@ import {
 import * as transactionsService from "@repo/transactions/server";
 import { fetchAdminDashboardData } from "../../../lib/dashboard-data";
 import { ok, parseJsonBody } from "../../../lib/http";
+import {
+  dispatchCustomBroadcastNotification,
+  dispatchResultDeclaredNotifications,
+} from "../../../lib/notifications";
 import { invalidatePublicCache } from "../../../lib/public-cache";
 import type { AppEnv } from "../../../lib/types";
 import { requireAdmin } from "../../../middleware/auth";
@@ -315,7 +319,15 @@ protectedAdmin.post("/results/details", async (c) => {
 });
 protectedAdmin.post("/results/declare", async (c) => {
   const body = await parseJsonBody(c, declareMarketResultSchema);
-  return ok(c, await marketsService.declareMarketResult(c.get("admin")!, body));
+  const declared = await marketsService.declareMarketResult(
+    c.get("admin")!,
+    body,
+  );
+  void dispatchResultDeclaredNotifications({
+    result: declared.result,
+    declareType: body.declareType,
+  }).catch(() => {});
+  return ok(c, declared);
 });
 protectedAdmin.post("/results/delete", async (c) => {
   const body = await parseJsonBody(c, deleteMarketResultSchema);
@@ -562,6 +574,21 @@ protectedAdmin.post("/settings/toggle-bookmark", async (c) => {
     c,
     await settingsService.toggleSettingBookmarkByAdmin(c.get("admin")!, body),
   );
+});
+
+// Custom Notifications Broadcast
+const customNotificationSchema = z
+  .object({
+    title: z.string().trim().min(1, "Title is required").max(120),
+    body: z.string().trim().min(1, "Message is required").max(500),
+    link: z.string().trim().max(500).optional(),
+  })
+  .strict();
+
+protectedAdmin.post("/notifications/send", async (c) => {
+  const body = await parseJsonBody(c, customNotificationSchema);
+  const outcome = await dispatchCustomBroadcastNotification(body);
+  return ok(c, outcome);
 });
 
 adminV1Routes.route("/", protectedAdmin);

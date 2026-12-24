@@ -13,6 +13,7 @@ import { cn } from "@repo/ui/lib/utils";
 import { useSettingsManager } from "../hooks/use-settings-manager";
 import { AdminSettingRow } from "./admin-setting-row";
 import { LiveUsersScheduleCard } from "./live-users-schedule-card";
+import { SendCustomNotificationModal } from "./send-custom-notification-modal";
 import { SETTINGS_CATEGORY_MAP } from "./settings-categories";
 
 export interface AdminCategorySettingsViewProps {
@@ -37,7 +38,7 @@ export function AdminCategorySettingsView({
     handleToggleBookmark,
   } = useSettingsManager(initialSettings);
 
-  const [customNotice, setCustomNotice] = React.useState<string | null>(null);
+  const [isCustomNotifOpen, setIsCustomNotifOpen] = React.useState(false);
   const meta = SETTINGS_CATEGORY_MAP[category];
   const categoryItems = React.useMemo(
     () =>
@@ -131,6 +132,19 @@ export function AdminCategorySettingsView({
                 isSaving={savingSlug === item.slug}
                 isResetting={resettingSlug === item.slug}
                 isBookmarking={bookmarkingSlug === item.slug}
+                extraAction={
+                  item.slug === "notify_send_custom" && Boolean(item.value) ? (
+                    <Button
+                      type="button"
+                      size="xs"
+                      onClick={() => setIsCustomNotifOpen(true)}
+                      className="h-7 cursor-pointer gap-1 px-2.5 text-xs font-semibold"
+                    >
+                      <IconSend className="size-3" />
+                      <span>Send</span>
+                    </Button>
+                  ) : undefined
+                }
               />
             ))}
           </div>
@@ -138,33 +152,10 @@ export function AdminCategorySettingsView({
       </div>
 
       {category === "notifications" ? (
-        <div className="overflow-hidden rounded-xl border border-border/60 bg-card/70">
-          <div className="flex flex-wrap items-center justify-between gap-3 p-4">
-            <div className="min-w-0 space-y-0.5">
-              <p className="text-sm font-semibold text-foreground">
-                Send Custom Notification
-              </p>
-              {customNotice ? (
-                <p className="pt-1 text-xs font-medium text-amber-600 dark:text-amber-400">
-                  {customNotice}
-                </p>
-              ) : null}
-            </div>
-            <Button
-              type="button"
-              size="sm"
-              onClick={() =>
-                setCustomNotice(
-                  "Custom notification sending is not configured yet.",
-                )
-              }
-              className="h-9 shrink-0 gap-1.5 text-xs font-semibold"
-            >
-              <IconSend className="size-3.5" />
-              <span>Send Custom Notification</span>
-            </Button>
-          </div>
-        </div>
+        <SendCustomNotificationModal
+          open={isCustomNotifOpen}
+          onOpenChange={setIsCustomNotifOpen}
+        />
       ) : null}
 
       {category === "live_users" ? (
