@@ -1,0 +1,112 @@
+{
+  "extends": ["//"],
+  "tasks": {
+    "build": {
+      "dependsOn": [],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!local.properties",
+        "!.idea/**",
+        "!.gradle/**",
+        "!.kotlin/**"
+      ],
+      "outputs": ["app/build/outputs/apk/debug/**"],
+      "passThroughEnv": [
+        "JAVA_HOME",
+        "ANDROID_HOME",
+        "ANDROID_SDK_ROOT",
+        "GRADLE_USER_HOME"
+      ]
+    },
+    "build:release": {
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!local.properties",
+        "!.idea/**",
+        "!.gradle/**",
+        "!.kotlin/**"
+      ],
+      "outputs": ["app/build/outputs/apk/release/**"],
+      "passThroughEnv": [
+        "JAVA_HOME",
+        "ANDROID_HOME",
+        "ANDROID_SDK_ROOT",
+        "GRADLE_USER_HOME"
+      ]
+    },
+    "bundle": {
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!local.properties",
+        "!.idea/**",
+        "!.gradle/**",
+        "!.kotlin/**"
+      ],
+      "outputs": ["app/build/outputs/bundle/release/**"],
+      "passThroughEnv": [
+        "JAVA_HOME",
+        "ANDROID_HOME",
+        "ANDROID_SDK_ROOT",
+        "GRADLE_USER_HOME"
+      ]
+    },
+    "lint": {
+      "dependsOn": [],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!local.properties",
+        "!.idea/**",
+        "!.gradle/**",
+        "!.kotlin/**"
+      ],
+      "outputs": [
+        "app/build/reports/lint-results-*.html",
+        "app/build/reports/lint-results-*.xml"
+      ],
+      "passThroughEnv": [
+        "JAVA_HOME",
+        "ANDROID_HOME",
+        "ANDROID_SDK_ROOT",
+        "GRADLE_USER_HOME"
+      ]
+    },
+    "test": {
+      "dependsOn": [],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!local.properties",
+        "!.idea/**",
+        "!.gradle/**",
+        "!.kotlin/**"
+      ],
+      "outputs": ["app/build/reports/tests/**", "app/build/test-results/**"],
+      "passThroughEnv": [
+        "JAVA_HOME",
+        "ANDROID_HOME",
+        "ANDROID_SDK_ROOT",
+        "GRADLE_USER_HOME"
+      ]
+    },
+    "dev": {
+      "cache": false,
+      "persistent": true,
+      "passThroughEnv": [
+        "JAVA_HOME",
+        "ANDROID_HOME",
+        "ANDROID_SDK_ROOT",
+        "GRADLE_USER_HOME",
+        "ANDROID_SERIAL"
+      ]
+    },
+    "clean": {
+      "cache": false
+    },
+    "check-types": {
+      "extends": false
+    },
+    "deploy": {
+      "extends": false
+    }
+  }
+}
+

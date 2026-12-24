@@ -3,6 +3,7 @@
   "private": true,
   "scripts": {
     "build": "turbo run build",
+    "build:android": "turbo run build --filter=android_app",
     "dev": "turbo run dev",
     "admin": "turbo run dev --filter=admin",
     "api": "turbo run dev --filter=api",
