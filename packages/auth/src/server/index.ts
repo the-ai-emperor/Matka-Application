@@ -15,6 +15,7 @@ export {
   changeOwnPhone,
 } from "./auth-service";
 export {
+  getDashboardUsersSummaryForAdmin,
   listUsersForAdmin,
   createUserByAdmin,
   getUserByIdForAdmin,

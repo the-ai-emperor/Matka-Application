@@ -1,4 +1,5 @@
 import "server-only";
+import { getDashboardUsersSummaryForAdmin } from "@repo/auth/server";
 import type { AdminActor } from "@repo/auth/types";
 import {
   getResultsByDate,
@@ -36,6 +37,7 @@ export async function fetchAdminDashboardData(
   const selectedDate = dateTo || dateFrom || getTodayIstDateString();
 
   const [
+    userSummary,
     txStats,
     depositsResult,
     withdrawalsResult,
@@ -43,6 +45,7 @@ export async function fetchAdminDashboardData(
     marketsData,
     results,
   ] = await Promise.all([
+    getDashboardUsersSummaryForAdmin(actor),
     getTransactionStatsForAdmin(actor, { dateFrom, dateTo }),
     listTransactionsForAdmin(actor, {
       kind: "deposit",
@@ -103,6 +106,7 @@ export async function fetchAdminDashboardData(
     });
 
   return {
+    userSummary,
     txStats,
     betStats: betsResult.stats,
     recentDeposits: depositsResult.transactions,

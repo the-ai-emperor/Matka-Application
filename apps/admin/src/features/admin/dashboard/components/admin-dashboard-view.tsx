@@ -119,6 +119,8 @@ export function AdminDashboardView({
   return (
     <div className="space-y-6 pb-8">
       <DashboardTopBar
+        activeVerifiedUsers={dashboard?.userSummary.activeVerifiedUsers}
+        todaySignups={dashboard?.userSummary.todaySignups}
         dateRange={dateRange}
         onDateRangeChange={setDateRange}
         onRefresh={() => void loadDashboard()}

@@ -70,6 +70,11 @@ export interface AdminAuthUser extends AuthUser {
   readonly wallet: UserWalletSummary;
 }
 
+export interface AdminDashboardUsersSummary {
+  readonly activeVerifiedUsers: number;
+  readonly todaySignups: number;
+}
+
 export interface AdminUsersStats {
   readonly totalUsers: number;
   readonly inactiveUsers: number;

@@ -1,3 +1,4 @@
+import type { AdminDashboardUsersSummary } from "@repo/auth/types";
 import type {
   BetStats,
   Market,
@@ -14,6 +15,7 @@ export interface PendingMarketItem {
 }
 
 export interface AdminDashboardData {
+  userSummary: AdminDashboardUsersSummary;
   txStats: TransactionStats;
   betStats: BetStats;
   recentDeposits: Transaction[];

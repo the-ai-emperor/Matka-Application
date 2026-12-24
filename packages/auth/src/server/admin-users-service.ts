@@ -46,6 +46,7 @@ import {
 import type {
   AdminActor,
   AdminAuthUser,
+  AdminDashboardUsersSummary,
   AdminUsersListResult,
   AuthUser,
 } from "../types";
@@ -65,6 +66,39 @@ async function getWalletForAuth(authId: string): Promise<WalletRow | null> {
     .limit(1);
 
   return wallet ?? null;
+}
+
+export async function getDashboardUsersSummaryForAdmin(
+  caller: AdminActor,
+): Promise<AdminDashboardUsersSummary> {
+  assertAdmin(caller);
+
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Kolkata",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(new Date());
+  const y = parts.find((p) => p.type === "year")?.value ?? "2026";
+  const m = parts.find((p) => p.type === "month")?.value ?? "01";
+  const d = parts.find((p) => p.type === "day")?.value ?? "01";
+  const startOfTodayIst = new Date(`${y}-${m}-${d}T00:00:00.000+05:30`);
+
+  const scope = await getAdminUserDataScope();
+  const scopeWhere = buildAdminUserScopeCondition(authTable.user_type, scope);
+
+  const [row] = await db
+    .select({
+      activeVerifiedUsers: sql<number>`count(*) filter (where ${authTable.is_active} = true and ${authTable.is_verified} = true)::int`,
+      todaySignups: sql<number>`count(*) filter (where ${authTable.created_at} >= ${startOfTodayIst.toISOString()}::timestamptz)::int`,
+    })
+    .from(authTable)
+    .where(scopeWhere);
+
+  return {
+    activeVerifiedUsers: Number(row?.activeVerifiedUsers ?? 0),
+    todaySignups: Number(row?.todaySignups ?? 0),
+  };
 }
 
 export async function listUsersForAdmin(
