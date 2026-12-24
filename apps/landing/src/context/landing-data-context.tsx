@@ -152,11 +152,15 @@ export function LandingDataProvider({
       });
 
     const pollTimer = window.setInterval(() => {
-      loadMarkets();
+      if (document.visibilityState === "visible") {
+        loadMarkets();
+      }
     }, MARKETS_REFRESH_INTERVAL_MS);
 
     const clockTimer = window.setInterval(() => {
-      setNowMs(Date.now());
+      if (document.visibilityState === "visible") {
+        setNowMs(Date.now());
+      }
     }, CLOCK_TICK_MS);
 
     return () => {

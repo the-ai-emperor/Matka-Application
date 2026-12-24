@@ -1,11 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useApiAction as useAction } from "@/lib/api-client";
 import { IconLogout, IconMenu2 } from "@tabler/icons-react";
 import { siteConfig } from "@repo/config";
-import logo from "@repo/config/logo.png";
+import logo from "@repo/config/logo.webp";
 import { Button } from "@repo/ui/components/ui/button";
 import { useAdminAuthStore } from "@/lib/admin-auth-store";
 import { adminLogoutAction } from "@/features/admin/auth/actions/admin-auth.actions";
@@ -31,14 +31,12 @@ function getSectionTitle(pathname: string): string {
 
 export function AdminNavbar({ onMenuToggle }: { onMenuToggle: () => void }) {
   const pathname = usePathname();
-  const router = useRouter();
   const { executeAsync: execLogout, isExecuting } =
     useAction(adminLogoutAction);
 
   const handleSignOut = async () => {
     await execLogout();
     useAdminAuthStore.getState().clearSession();
-    router.refresh();
   };
 
   return (
@@ -62,6 +60,9 @@ export function AdminNavbar({ onMenuToggle }: { onMenuToggle: () => void }) {
             <img
               src={logo.src}
               alt={siteConfig.name}
+              width={40}
+              height={40}
+              decoding="async"
               className="size-full object-contain"
             />
           </div>

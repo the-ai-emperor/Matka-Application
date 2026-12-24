@@ -9,6 +9,7 @@
     "./env": "./src/utils/env.ts",
     "./server": "./src/server/index.ts",
     "./logo.png": "./src/assets/logo.png",
+    "./logo.webp": "./src/assets/logo.webp",
     "./assets/*": "./src/assets/*"
   },
   "scripts": {

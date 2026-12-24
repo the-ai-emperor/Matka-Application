@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { IconArrowLeft, IconRefresh, IconSend } from "@tabler/icons-react";
 import type {
@@ -12,9 +13,26 @@ import { Skeleton } from "@repo/ui/components/ui/skeleton";
 import { cn } from "@repo/ui/lib/utils";
 import { useSettingsManager } from "../hooks/use-settings-manager";
 import { AdminSettingRow } from "./admin-setting-row";
-import { LiveUsersScheduleCard } from "./live-users-schedule-card";
-import { SendCustomNotificationModal } from "./send-custom-notification-modal";
 import { SETTINGS_CATEGORY_MAP } from "./settings-categories";
+
+const SendCustomNotificationModal = dynamic(
+  () =>
+    import("./send-custom-notification-modal").then(
+      (mod) => mod.SendCustomNotificationModal,
+    ),
+  { ssr: false },
+);
+
+const LiveUsersScheduleCard = dynamic(
+  () =>
+    import("./live-users-schedule-card").then(
+      (mod) => mod.LiveUsersScheduleCard,
+    ),
+  {
+    ssr: false,
+    loading: () => <Skeleton className="h-56 w-full rounded-xl" />,
+  },
+);
 
 export interface AdminCategorySettingsViewProps {
   category: SettingCategory;
@@ -29,6 +47,7 @@ export function AdminCategorySettingsView({
     settings,
     isInitialLoading,
     isRefetching,
+    loadError,
     savingSlug,
     resettingSlug,
     bookmarkingSlug,
@@ -62,14 +81,7 @@ export function AdminCategorySettingsView({
     [settings],
   );
 
-  if (isInitialLoading && settings.length === 0) {
-    return (
-      <div className="space-y-4 p-1">
-        <Skeleton className="h-10 w-64 rounded-lg" />
-        <Skeleton className="h-64 w-full rounded-xl" />
-      </div>
-    );
-  }
+  const showRowsSkeleton = isInitialLoading && settings.length === 0;
 
   return (
     <div className="space-y-9 p-1">
@@ -104,7 +116,7 @@ export function AdminCategorySettingsView({
           type="button"
           variant="ghost"
           size="sm"
-          onClick={() => void loadSettings()}
+          onClick={() => void loadSettings(true)}
           disabled={isRefetching}
           className="h-8 shrink-0 cursor-pointer px-2 text-xs text-muted-foreground hover:text-foreground"
           title="Refresh settings"
@@ -116,9 +128,28 @@ export function AdminCategorySettingsView({
       </div>
 
       <div className="overflow-hidden rounded-xl border border-border/60 bg-card/70">
-        {categoryItems.length === 0 ? (
+        {showRowsSkeleton ? (
+          <div className="divide-y divide-border/40">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <div
+                key={i}
+                className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5"
+              >
+                <div className="min-w-0 flex-1 space-y-1.5">
+                  <Skeleton className="h-4 w-44 rounded" />
+                  <Skeleton className="h-3 w-72 max-w-full rounded" />
+                </div>
+                <Skeleton className="h-8 w-32 shrink-0 rounded-lg" />
+              </div>
+            ))}
+          </div>
+        ) : categoryItems.length === 0 ? (
           <div className="p-6 text-center text-xs text-muted-foreground">
-            No settings found in this category.
+            {loadError ? (
+              <span className="text-destructive">{loadError}</span>
+            ) : (
+              "No settings found in this category."
+            )}
           </div>
         ) : (
           <div className="divide-y divide-border/40">
@@ -151,14 +182,14 @@ export function AdminCategorySettingsView({
         )}
       </div>
 
-      {category === "notifications" ? (
+      {category === "notifications" && isCustomNotifOpen ? (
         <SendCustomNotificationModal
           open={isCustomNotifOpen}
           onOpenChange={setIsCustomNotifOpen}
         />
       ) : null}
 
-      {category === "live_users" ? (
+      {category === "live_users" && !showRowsSkeleton ? (
         <LiveUsersScheduleCard
           key={scheduleSetting?.rawValue ?? "default-live-users-schedule"}
           rawScheduleValue={scheduleSetting?.value}

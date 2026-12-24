@@ -60,7 +60,9 @@ export async function fetchAdminDashboardData(
 ): Promise<AdminDashboardData> {
   const dateFrom = params.dateFrom?.trim() || undefined;
   const dateTo = params.dateTo?.trim() || undefined;
-  const selectedDate = dateTo || dateFrom || getTodayIstDateString();
+  const todayIst = getTodayIstDateString();
+  const selectedDate = dateTo || dateFrom || todayIst;
+  const reuseTodayResults = selectedDate === todayIst;
 
   const [
     userSummary,
@@ -69,7 +71,7 @@ export async function fetchAdminDashboardData(
     withdrawalsResult,
     betsResult,
     marketsData,
-    results,
+    selectedDateResults,
   ] = await Promise.all([
     getDashboardUsersSummaryForAdmin(actor),
     getTransactionStatsForAdmin(actor, { dateFrom, dateTo }),
@@ -98,10 +100,14 @@ export async function fetchAdminDashboardData(
       limit: 15,
     }),
     listMarketsForAdmin(actor),
-    getResultsByDate(actor, selectedDate),
+    reuseTodayResults
+      ? Promise.resolve(null)
+      : getResultsByDate(actor, selectedDate),
   ]);
 
-  const resultByMarket = new Map(results.map((r) => [r.marketId, r]));
+  const resultByMarket = reuseTodayResults
+    ? new Map(Object.entries(marketsData.resultsMap ?? {}))
+    : new Map((selectedDateResults ?? []).map((r) => [r.marketId, r]));
 
   const pendingMarkets: PendingMarketItem[] = marketsData.markets
     .filter((m) => m.isActive && !m.isDeleted)

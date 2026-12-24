@@ -17,24 +17,21 @@ import { useSettingsManager } from "../hooks/use-settings-manager";
 import { AdminSettingRow } from "./admin-setting-row";
 import { SETTINGS_CATEGORIES } from "./settings-categories";
 
-function SettingsPageSkeleton() {
+function SettingRowsSkeleton({ count = 3 }: { count?: number }) {
   return (
-    <div className="w-full space-y-4 p-1">
-      <div className="flex items-center justify-between gap-3">
-        <Skeleton className="h-8 w-64 rounded-lg" />
-        <Skeleton className="h-8 w-8 rounded-lg" />
-      </div>
-
-      <div className="flex flex-wrap gap-2.5">
-        {Array.from({ length: 5 }).map((_, i) => (
-          <Skeleton
-            key={i}
-            className="h-12 w-44 rounded-xl"
-          />
-        ))}
-      </div>
-
-      <Skeleton className="h-40 w-full rounded-xl" />
+    <div className="divide-y divide-border/40">
+      {Array.from({ length: count }).map((_, i) => (
+        <div
+          key={i}
+          className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5"
+        >
+          <div className="min-w-0 flex-1 space-y-1.5">
+            <Skeleton className="h-4 w-40 rounded" />
+            <Skeleton className="h-3 w-64 max-w-full rounded" />
+          </div>
+          <Skeleton className="h-8 w-28 shrink-0 rounded-lg" />
+        </div>
+      ))}
     </div>
   );
 }
@@ -50,6 +47,7 @@ export function AdminSettingsView({
     settings,
     isInitialLoading,
     isRefetching,
+    loadError,
     savingSlug,
     resettingSlug,
     bookmarkingSlug,
@@ -77,9 +75,7 @@ export function AdminSettingsView({
     [settings],
   );
 
-  if (isInitialLoading && settings.length === 0) {
-    return <SettingsPageSkeleton />;
-  }
+  const showRowsSkeleton = isInitialLoading && settings.length === 0;
 
   return (
     <div className="space-y-4 p-1">
@@ -109,7 +105,7 @@ export function AdminSettingsView({
           type="button"
           variant="ghost"
           size="sm"
-          onClick={() => void loadSettings()}
+          onClick={() => void loadSettings(true)}
           disabled={isRefetching}
           className="h-8 shrink-0 cursor-pointer px-2 text-xs text-muted-foreground hover:text-foreground"
           title="Refresh settings"
@@ -122,9 +118,11 @@ export function AdminSettingsView({
 
       {query ? (
         <div className="overflow-hidden rounded-xl border border-border/60 bg-card/70">
-          {matchingSettings.length === 0 ? (
+          {showRowsSkeleton ? (
+            <SettingRowsSkeleton count={4} />
+          ) : matchingSettings.length === 0 ? (
             <div className="p-6 text-center text-xs text-muted-foreground">
-              No matching settings found.
+              {loadError ? loadError : "No matching settings found."}
             </div>
           ) : (
             <div className="divide-y divide-border/40">
@@ -176,9 +174,15 @@ export function AdminSettingsView({
             </div>
 
             <div className="overflow-hidden rounded-xl border border-border/60 bg-card/70">
-              {bookmarkedSettings.length === 0 ? (
+              {showRowsSkeleton ? (
+                <SettingRowsSkeleton count={3} />
+              ) : bookmarkedSettings.length === 0 ? (
                 <div className="p-5 text-center text-xs text-muted-foreground">
-                  No bookmarked settings yet.
+                  {loadError ? (
+                    <span className="text-destructive">{loadError}</span>
+                  ) : (
+                    "No bookmarked settings yet."
+                  )}
                 </div>
               ) : (
                 <div className="divide-y divide-border/40">

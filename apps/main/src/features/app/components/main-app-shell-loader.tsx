@@ -43,12 +43,14 @@ export function MainAppShellLoader({
   children: React.ReactNode;
 }) {
   const userId = useAuthStore((s) => s.user?.id);
+  const isInitialized = useAuthStore((s) => s.isInitialized);
   const [data, setData] = React.useState<BootstrapPayload>({
     settings: DEFAULT_SETTINGS,
     activeBonuses: [],
   });
 
   React.useEffect(() => {
+    if (!isInitialized) return;
     let active = true;
     const controller = new AbortController();
     void apiRequest<BootstrapPayload>("/api/v1/app/bootstrap", {
@@ -64,7 +66,7 @@ export function MainAppShellLoader({
       active = false;
       controller.abort();
     };
-  }, [userId]);
+  }, [isInitialized, userId]);
 
   return (
     <AuthGuard>

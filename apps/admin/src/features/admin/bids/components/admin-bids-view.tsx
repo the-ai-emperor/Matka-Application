@@ -163,10 +163,11 @@ export function AdminBidsView({
   );
 
   React.useEffect(() => {
+    if (activeTab !== "overview") return;
     if (lastOverviewKeyRef.current === overviewQueryKey) return;
     lastOverviewKeyRef.current = overviewQueryKey;
     void fetchOverview();
-  }, [overviewQueryKey, fetchOverview]);
+  }, [activeTab, overviewQueryKey, fetchOverview]);
 
   const marketOptions = React.useMemo(
     () => [

@@ -13,6 +13,7 @@ export {
   buildAdminUserScopeCondition,
   buildAdminUserScopeSql,
   getAdminUserDataScope,
+  invalidateAdminUserDataScopeCache,
   parseAdminUserDataScope,
   type AdminUserDataScope,
 } from "./admin-scope";

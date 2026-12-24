@@ -7,6 +7,7 @@ const store = new Map<string, CacheEntry<unknown>>();
 const inflight = new Map<string, Promise<unknown>>();
 
 const DEFAULT_TTL_MS = 10_000;
+const MAX_CACHE_ENTRIES = 200;
 
 /**
  * Lightweight in-memory TTL cache with in-flight deduplication for global,
@@ -30,6 +31,12 @@ export async function withPublicCache<T>(
 
   const promise = loader()
     .then((value) => {
+      if (store.size >= MAX_CACHE_ENTRIES) {
+        const oldestKey = store.keys().next().value;
+        if (oldestKey !== undefined) {
+          store.delete(oldestKey);
+        }
+      }
       store.set(key, { value, expiresAt: Date.now() + ttlMs });
       return value;
     })

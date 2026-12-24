@@ -63,9 +63,10 @@ export function MarketsView({ initialData = null }: MarketsViewProps) {
   const createHolidayAct = useAction(createMarketHolidayAction);
   const deleteHolidayAct = useAction(deleteMarketHolidayAction);
 
+  const { executeAsync: execListMarkets } = listAction;
   const loadMarkets = React.useCallback(async () => {
     setErrorMsg(null);
-    const res = await listAction.executeAsync();
+    const res = await execListMarkets();
     if (res?.serverError?.message) {
       setErrorMsg(res.serverError.message);
       return;
@@ -75,7 +76,7 @@ export function MarketsView({ initialData = null }: MarketsViewProps) {
       setHolidays(res.data.holidays);
       setResultsMap(res.data.resultsMap ?? {});
     }
-  }, [listAction]);
+  }, [execListMarkets]);
 
   const filteredMarkets = React.useMemo(() => {
     const q = searchQuery.trim().toLowerCase();

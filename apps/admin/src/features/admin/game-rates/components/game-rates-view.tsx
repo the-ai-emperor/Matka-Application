@@ -52,9 +52,10 @@ export function GameRatesView({ initialData = null }: GameRatesViewProps) {
   const updateAction = useAction(updateGameRateAction);
   const deleteAction = useAction(deleteGameRateAction);
 
+  const { executeAsync: execListRates } = listAction;
   const loadRates = React.useCallback(async () => {
     setErrorMsg(null);
-    const res = await listAction.executeAsync({});
+    const res = await execListRates({});
     if (res?.serverError?.message) {
       setErrorMsg(res.serverError.message);
       return;
@@ -63,7 +64,7 @@ export function GameRatesView({ initialData = null }: GameRatesViewProps) {
       setRates(res.data.rates);
       setMarkets(res.data.markets);
     }
-  }, [listAction]);
+  }, [execListRates]);
 
   const marketOptions = React.useMemo(
     () => [

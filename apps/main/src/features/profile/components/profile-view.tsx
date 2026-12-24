@@ -82,6 +82,7 @@ export function ProfileView({
 }: ProfileViewProps) {
   const router = useRouter();
   const user = useAuthStore((s) => s.user);
+  const authToken = useAuthStore((s) => s.token);
   const isInitialized = useAuthStore((s) => s.isInitialized);
   const clearSession = useAuthStore((s) => s.clearSession);
 
@@ -155,7 +156,7 @@ export function ProfileView({
         </h3>
         <ProfileNotificationsCard
           apiUrl={siteConfig.apps.apiUrl}
-          authToken={useAuthStore.getState().token}
+          authToken={authToken}
           loadPreferences={getNotificationPreferencesApi}
           savePreferences={updateNotificationPreferencesApi}
         />

@@ -10,6 +10,7 @@ import {
 } from "@tabler/icons-react";
 import type { AdminPaymentStats } from "@repo/transactions/types";
 import { formatRupees, formatRupeesNumber } from "@repo/transactions/utils";
+import { Skeleton } from "@repo/ui/components/ui/skeleton";
 import { cn } from "@repo/ui/lib/utils";
 
 type StatColor = "sky" | "emerald" | "violet" | "rose";
@@ -140,7 +141,7 @@ export function PaymentsKpiGrid({ stats, isLoading }: PaymentsKpiGridProps) {
                 )}
               >
                 {isLoading ? (
-                  <span className="animate-pulse opacity-40">...</span>
+                  <Skeleton className="ml-auto h-5 w-16 rounded" />
                 ) : (
                   card.value
                 )}

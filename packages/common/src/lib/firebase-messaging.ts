@@ -1,11 +1,5 @@
-import { getApps, initializeApp, type FirebaseApp } from "firebase/app";
-import {
-  getMessaging,
-  getToken,
-  isSupported,
-  onMessage,
-  type Messaging,
-} from "firebase/messaging";
+import type { FirebaseApp } from "firebase/app";
+import type { Messaging } from "firebase/messaging";
 
 export interface FirebasePublicConfig {
   apiKey: string;
@@ -55,6 +49,9 @@ async function getMessagingInstance(
     );
     return null;
   }
+  const [{ getApps, initializeApp }, { getMessaging, isSupported }] =
+    await Promise.all([import("firebase/app"), import("firebase/messaging")]);
+
   const supported = await isSupported().catch(() => false);
   if (!supported) {
     console.warn("[FCM] Firebase Messaging is not supported in this browser.");
@@ -166,6 +163,7 @@ export async function registerWebFcmToken(
   if (!messaging) return null;
 
   try {
+    const { getToken } = await import("firebase/messaging");
     const initialReg = await navigator.serviceWorker.register(
       buildSwUrl(config),
     );
@@ -245,6 +243,7 @@ export async function subscribeForegroundNotifications(
   const messaging = await getMessagingInstance(config);
   if (!messaging) return null;
 
+  const { onMessage } = await import("firebase/messaging");
   return onMessage(messaging, (payload) => {
     const title =
       payload.notification?.title || payload.data?.title || "Notification";

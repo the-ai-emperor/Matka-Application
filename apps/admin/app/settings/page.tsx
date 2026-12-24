@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { siteConfig } from "@repo/config";
-import { ClientAdminSettingsPage } from "@/features/admin/components/admin-page-loaders";
+import { AdminSettingsView } from "@/features/admin/settings/components/admin-settings-view";
 
 export const metadata: Metadata = {
   title: `Settings - ${siteConfig.name} Admin`,
@@ -8,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function AdminSettingsPage() {
-  return <ClientAdminSettingsPage />;
+  return <AdminSettingsView />;
 }

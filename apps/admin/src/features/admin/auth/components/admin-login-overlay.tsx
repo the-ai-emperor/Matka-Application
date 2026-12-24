@@ -2,11 +2,10 @@
 
 import * as React from "react";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
 import { useApiAction as useAction } from "@/lib/api-client";
 import { IconEye, IconEyeOff, IconLoader2 } from "@tabler/icons-react";
 import { siteConfig } from "@repo/config";
-import logo from "@repo/config/logo.png";
+import logo from "@repo/config/logo.webp";
 import { Button } from "@repo/ui/components/ui/button";
 import {
   Card,
@@ -19,7 +18,6 @@ import { useAdminAuthStore } from "@/lib/admin-auth-store";
 import { adminLoginAction } from "../actions/admin-auth.actions";
 
 export function AdminLoginOverlay() {
-  const router = useRouter();
   const [username, setUsername] = React.useState("");
   const [password, setPassword] = React.useState("");
   const [showPassword, setShowPassword] = React.useState(false);
@@ -48,7 +46,6 @@ export function AdminLoginOverlay() {
 
     if (res?.data?.token) {
       useAdminAuthStore.getState().setSession(res.data);
-      router.refresh();
       return;
     }
 

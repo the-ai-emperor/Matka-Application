@@ -16,7 +16,7 @@ import {
   type AppSidebarLink,
 } from "@repo/common/components/app-sidebar";
 import { siteConfig } from "@repo/config";
-import logo from "@repo/config/logo.png";
+import logo from "@repo/config/logo.webp";
 import { formatRupees } from "@repo/transactions/utils";
 
 const ACTIVE_SIDEBAR_LINKS: readonly AppSidebarLink[] = [

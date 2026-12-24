@@ -17,8 +17,24 @@ export function parseAdminUserDataScope(
   return "user";
 }
 
+const ADMIN_SCOPE_CACHE_TTL_MS = 30_000;
+let cachedScope: { value: AdminUserDataScope; expiresAt: number } | null = null;
+let inFlightScope: Promise<AdminUserDataScope> | null = null;
+
+export function invalidateAdminUserDataScopeCache(): void {
+  cachedScope = null;
+}
+
 export async function getAdminUserDataScope(): Promise<AdminUserDataScope> {
-  const [row] = await db
+  const now = Date.now();
+  if (cachedScope && cachedScope.expiresAt > now) {
+    return cachedScope.value;
+  }
+  if (inFlightScope) {
+    return inFlightScope;
+  }
+
+  inFlightScope = db
     .select({ value: appSettingsTable.value })
     .from(appSettingsTable)
     .where(
@@ -27,9 +43,17 @@ export async function getAdminUserDataScope(): Promise<AdminUserDataScope> {
         isNull(appSettingsTable.auth_id),
       ),
     )
-    .limit(1);
+    .limit(1)
+    .then(([row]) => {
+      const value = parseAdminUserDataScope(row?.value);
+      cachedScope = { value, expiresAt: Date.now() + ADMIN_SCOPE_CACHE_TTL_MS };
+      return value;
+    })
+    .finally(() => {
+      inFlightScope = null;
+    });
 
-  return parseAdminUserDataScope(row?.value);
+  return inFlightScope;
 }
 
 /**

@@ -1,5 +1,5 @@
 import { siteConfig } from "@repo/config";
-import logo from "@repo/config/logo.png";
+import logo from "@repo/config/logo.webp";
 
 const appName = siteConfig.shortName || siteConfig.name;
 const productionUrl = siteConfig.apps.landingUrl;

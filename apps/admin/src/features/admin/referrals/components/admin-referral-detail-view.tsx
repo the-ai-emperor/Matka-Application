@@ -9,13 +9,13 @@ import {
   IconCheck,
   IconCopy,
   IconExternalLink,
-  IconLoader2,
 } from "@tabler/icons-react";
 import { PhoneLink } from "@repo/common/components/phone-link";
 import type { AdminReferralItem } from "@repo/referrals/types";
 import { Badge } from "@repo/ui/components/ui/badge";
 import { Button } from "@repo/ui/components/ui/button";
 import { Card, CardContent } from "@repo/ui/components/ui/card";
+import { Skeleton } from "@repo/ui/components/ui/skeleton";
 import { getReferralDetailsAction } from "../actions/admin-referrals.actions";
 
 export interface AdminReferralDetailViewProps {
@@ -75,8 +75,25 @@ export function AdminReferralDetailView({
 
   if (isExecuting && !referral) {
     return (
-      <div className="flex min-h-[240px] items-center justify-center rounded-xl border border-border bg-card">
-        <IconLoader2 className="size-6 animate-spin text-primary" />
+      <div className="space-y-4">
+        <div className="flex items-center gap-3 border-b border-border/40 pb-2">
+          <Button
+            variant="outline"
+            size="sm"
+            nativeButton={false}
+            render={<Link href="/referrals" />}
+            className="h-8 gap-1.5 text-xs"
+          >
+            <IconArrowLeft className="size-3.5" />
+            <span>Back to Referrals</span>
+          </Button>
+          <Skeleton className="h-6 w-40 rounded" />
+        </div>
+        <Skeleton className="h-24 w-full rounded-xl" />
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <Skeleton className="h-40 w-full rounded-xl" />
+          <Skeleton className="h-40 w-full rounded-xl" />
+        </div>
       </div>
     );
   }

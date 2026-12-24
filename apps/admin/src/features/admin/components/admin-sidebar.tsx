@@ -19,7 +19,7 @@ import {
   IconX,
 } from "@tabler/icons-react";
 import { siteConfig } from "@repo/config";
-import logo from "@repo/config/logo.png";
+import logo from "@repo/config/logo.webp";
 import { Button } from "@repo/ui/components/ui/button";
 import { cn } from "@repo/ui/lib/utils";
 
@@ -103,6 +103,9 @@ function SidebarContent({
             <img
               src={logo.src}
               alt={siteConfig.name}
+              width={40}
+              height={40}
+              decoding="async"
               className="size-full object-contain"
             />
           </div>

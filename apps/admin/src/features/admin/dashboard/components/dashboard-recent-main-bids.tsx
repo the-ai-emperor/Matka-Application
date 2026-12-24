@@ -1,8 +1,9 @@
 "use client";
 
 import * as React from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
-import { IconArrowRight, IconLoader2, IconTicket } from "@tabler/icons-react";
+import { IconArrowRight, IconTicket } from "@tabler/icons-react";
 import type { MarketBetWithDetails } from "@repo/markets/types";
 import { Button } from "@repo/ui/components/ui/button";
 import {
@@ -11,9 +12,24 @@ import {
   CardHeader,
   CardTitle,
 } from "@repo/ui/components/ui/card";
-import { DeleteBetModal } from "@/features/admin/bids/components/delete-bet-modal";
-import { EditBetModal } from "@/features/admin/bids/components/edit-bet-modal";
+import { Skeleton } from "@repo/ui/components/ui/skeleton";
 import { DashboardRecentBidItem } from "./dashboard-recent-bid-item";
+
+const EditBetModal = dynamic(
+  () =>
+    import("@/features/admin/bids/components/edit-bet-modal").then(
+      (mod) => mod.EditBetModal,
+    ),
+  { ssr: false },
+);
+
+const DeleteBetModal = dynamic(
+  () =>
+    import("@/features/admin/bids/components/delete-bet-modal").then(
+      (mod) => mod.DeleteBetModal,
+    ),
+  { ssr: false },
+);
 
 export interface DashboardRecentMainBidsProps {
   bets: MarketBetWithDetails[];
@@ -57,10 +73,20 @@ export function DashboardRecentMainBids({
         </CardHeader>
         <CardContent className="min-h-0 flex-1 divide-y divide-border/60 overflow-y-auto p-0">
           {isLoading ? (
-            <div className="flex h-full flex-col items-center justify-center gap-2 p-8 text-xs text-muted-foreground">
-              <IconLoader2 className="size-5 animate-spin text-primary" />
-              <span>Loading main market bids...</span>
-            </div>
+            <>
+              {Array.from({ length: 6 }).map((_, i) => (
+                <div
+                  key={i}
+                  className="flex items-center justify-between gap-2 px-3 py-2.5"
+                >
+                  <div className="min-w-0 flex-1 space-y-1.5">
+                    <Skeleton className="h-3.5 w-32 rounded" />
+                    <Skeleton className="h-3 w-48 rounded" />
+                  </div>
+                  <Skeleton className="h-5 w-14 shrink-0 rounded" />
+                </div>
+              ))}
+            </>
           ) : bets.length === 0 ? (
             <div className="flex h-full items-center justify-center p-8 text-center text-xs text-muted-foreground">
               No main market bids recorded for this period.
@@ -78,25 +104,29 @@ export function DashboardRecentMainBids({
         </CardContent>
       </Card>
 
-      <EditBetModal
-        bet={editingBet}
-        isOpen={Boolean(editingBet)}
-        onClose={() => setEditingBet(null)}
-        onUpdated={() => {
-          setEditingBet(null);
-          onBetMutated();
-        }}
-      />
+      {editingBet ? (
+        <EditBetModal
+          bet={editingBet}
+          isOpen
+          onClose={() => setEditingBet(null)}
+          onUpdated={() => {
+            setEditingBet(null);
+            onBetMutated();
+          }}
+        />
+      ) : null}
 
-      <DeleteBetModal
-        bet={deletingBet}
-        isOpen={Boolean(deletingBet)}
-        onClose={() => setDeletingBet(null)}
-        onDeleted={() => {
-          setDeletingBet(null);
-          onBetMutated();
-        }}
-      />
+      {deletingBet ? (
+        <DeleteBetModal
+          bet={deletingBet}
+          isOpen
+          onClose={() => setDeletingBet(null)}
+          onDeleted={() => {
+            setDeletingBet(null);
+            onBetMutated();
+          }}
+        />
+      ) : null}
     </>
   );
 }

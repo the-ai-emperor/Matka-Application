@@ -6,7 +6,7 @@ import { IconCoins, IconPlus } from "@tabler/icons-react";
 import { useAuthStore } from "@repo/auth/stores/auth-store";
 import { SharedAppNavbar } from "@repo/common/components/app-navbar";
 import { siteConfig } from "@repo/config";
-import logo from "@repo/config/logo.png";
+import logo from "@repo/config/logo.webp";
 import { formatRupees } from "@repo/transactions/utils";
 import { Skeleton } from "@repo/ui/components/ui/skeleton";
 import { cn } from "@repo/ui/lib/utils";

@@ -53,10 +53,11 @@ fundsV1Routes.post("/transactions/list", async (c) => {
 fundsV1Routes.post("/deposits/manual", async (c) => {
   const user = c.get("user")!;
   const body = await parseJsonBody(c, requestManualDepositSchema);
-  const [transaction, walletAccount] = await Promise.all([
-    transactionsService.requestManualDeposit(user, body),
-    transactionsService.getUserWalletAccount(user.id),
-  ]);
+  const transaction = await transactionsService.requestManualDeposit(
+    user,
+    body,
+  );
+  const walletAccount = await transactionsService.getUserWalletAccount(user.id);
   return ok(
     c,
     {
@@ -72,10 +73,11 @@ fundsV1Routes.post("/deposits/manual", async (c) => {
 fundsV1Routes.post("/deposits/automatic", async (c) => {
   const user = c.get("user")!;
   const body = await parseJsonBody(c, initiateAutomaticDepositSchema);
-  const [transaction, walletAccount] = await Promise.all([
-    transactionsService.initiateAutomaticDeposit(user, body),
-    transactionsService.getUserWalletAccount(user.id),
-  ]);
+  const transaction = await transactionsService.initiateAutomaticDeposit(
+    user,
+    body,
+  );
+  const walletAccount = await transactionsService.getUserWalletAccount(user.id);
   return ok(
     c,
     {
@@ -91,10 +93,11 @@ fundsV1Routes.post("/deposits/automatic", async (c) => {
 fundsV1Routes.post("/withdrawals", async (c) => {
   const user = c.get("user")!;
   const body = await parseJsonBody(c, requestManualWithdrawalSchema);
-  const [transaction, walletAccount] = await Promise.all([
-    transactionsService.requestManualWithdrawal(user, body),
-    transactionsService.getUserWalletAccount(user.id),
-  ]);
+  const transaction = await transactionsService.requestManualWithdrawal(
+    user,
+    body,
+  );
+  const walletAccount = await transactionsService.getUserWalletAccount(user.id);
   return ok(
     c,
     {

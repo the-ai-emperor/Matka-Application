@@ -81,6 +81,15 @@ export function PaymentPageView({
   const [isCancelling, setIsCancelling] = React.useState(false);
   const [iframeHeight, setIframeHeight] = React.useState<number | null>(null);
   const hasCelebratedRef = React.useRef(false);
+  const redirectTimerRef = React.useRef<number | null>(null);
+
+  React.useEffect(() => {
+    return () => {
+      if (redirectTimerRef.current !== null) {
+        window.clearTimeout(redirectTimerRef.current);
+      }
+    };
+  }, []);
 
   const { executeAsync: executeCreateOrder } = useAction(
     createDepositOrderAction,
@@ -117,7 +126,11 @@ export function PaymentPageView({
       }
     });
 
-    window.setTimeout(() => {
+    if (redirectTimerRef.current !== null) {
+      window.clearTimeout(redirectTimerRef.current);
+    }
+    redirectTimerRef.current = window.setTimeout(() => {
+      redirectTimerRef.current = null;
       router.push("/funds?deposit=success");
     }, 1200);
   }, [executeSummary, router]);

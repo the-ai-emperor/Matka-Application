@@ -35,16 +35,15 @@ authV1Routes.post("/verify-otp", async (c) => {
     otp: body.otp,
   });
 
-  await referralsService
-    .completeSignupReferral({
-      authId: session.user.id,
-      referralCode: body.referralCode,
-    })
-    .catch(() => {});
-
-  const welcomeOutcome = await bonusesService
-    .processWelcomeBonuses(session.user.id)
-    .catch(() => null);
+  const [, welcomeOutcome] = await Promise.all([
+    referralsService
+      .completeSignupReferral({
+        authId: session.user.id,
+        referralCode: body.referralCode,
+      })
+      .catch(() => {}),
+    bonusesService.processWelcomeBonuses(session.user.id).catch(() => null),
+  ]);
 
   const finalSession: AuthSession =
     welcomeOutcome?.newBalance !== null &&

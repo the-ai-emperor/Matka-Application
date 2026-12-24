@@ -184,7 +184,7 @@ export function AdminBonusesView({
             type="button"
             onClick={() => {
               setTab("overview");
-              void refreshStats();
+              if (!stats) void refreshStats();
             }}
             className={cn(
               "cursor-pointer rounded-md px-3 py-1.5 text-xs font-semibold transition-colors",

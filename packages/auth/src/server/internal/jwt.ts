@@ -9,8 +9,17 @@ export interface AuthTokenPayload {
   readonly userType: UserType;
 }
 
+const encoder = new TextEncoder();
+let cachedSecret: { raw: string; bytes: Uint8Array } | null = null;
+
 function getJwtSecretBytes(): Uint8Array {
-  return new TextEncoder().encode(getServerEnvs().JWT_SECRET);
+  const raw = getServerEnvs().JWT_SECRET;
+  if (cachedSecret?.raw === raw) {
+    return cachedSecret.bytes;
+  }
+  const bytes = encoder.encode(raw);
+  cachedSecret = { raw, bytes };
+  return bytes;
 }
 
 export async function signAuthToken(

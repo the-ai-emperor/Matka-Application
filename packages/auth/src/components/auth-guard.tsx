@@ -23,7 +23,15 @@ export function AuthGuard({
     }
   }, [isInitialized, isAuthenticated, loginHref, router]);
 
-  if (!isInitialized || !isAuthenticated) {
+  if (!isInitialized && !isAuthenticated) {
+    return (
+      <div className="flex min-h-screen items-center justify-center">
+        <IconLoader2 className="size-6 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) {
     return (
       <div className="flex min-h-screen items-center justify-center">
         <IconLoader2 className="size-6 animate-spin text-primary" />

@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import type { Icon as TablerIcon } from "@tabler/icons-react";
+import { Skeleton } from "@repo/ui/components/ui/skeleton";
 import { cn } from "@repo/ui/lib/utils";
 
 export type StatsCardColor =
@@ -130,7 +131,7 @@ export function DashboardStatsCard({
           )}
         >
           {isLoading ? (
-            <span className="animate-pulse opacity-40">...</span>
+            <Skeleton className="ml-auto h-5 w-16 rounded" />
           ) : (
             value
           )}

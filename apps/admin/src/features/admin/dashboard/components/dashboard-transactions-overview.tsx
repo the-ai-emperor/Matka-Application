@@ -6,7 +6,6 @@ import {
   IconArrowDownLeft,
   IconArrowRight,
   IconArrowUpRight,
-  IconLoader2,
 } from "@tabler/icons-react";
 import type { Transaction } from "@repo/transactions/types";
 import { Button } from "@repo/ui/components/ui/button";
@@ -16,7 +15,27 @@ import {
   CardHeader,
   CardTitle,
 } from "@repo/ui/components/ui/card";
+import { Skeleton } from "@repo/ui/components/ui/skeleton";
 import { DashboardTransactionItem } from "./dashboard-transaction-item";
+
+function TransactionRowsSkeleton() {
+  return (
+    <>
+      {Array.from({ length: 6 }).map((_, i) => (
+        <div
+          key={i}
+          className="flex items-center justify-between gap-3 px-3 py-2.5"
+        >
+          <div className="min-w-0 flex-1 space-y-1.5">
+            <Skeleton className="h-3.5 w-32 rounded" />
+            <Skeleton className="h-3 w-44 rounded" />
+          </div>
+          <Skeleton className="h-5 w-16 shrink-0 rounded" />
+        </div>
+      ))}
+    </>
+  );
+}
 
 export interface DashboardTransactionsOverviewProps {
   deposits: Transaction[];
@@ -66,10 +85,7 @@ export function DashboardTransactionsOverview({
           </CardHeader>
           <CardContent className="min-h-0 flex-1 divide-y divide-border/60 overflow-y-auto p-0">
             {isLoading ? (
-              <div className="flex h-full flex-col items-center justify-center gap-2 p-8 text-xs text-muted-foreground">
-                <IconLoader2 className="size-5 animate-spin text-primary" />
-                <span>Loading deposits...</span>
-              </div>
+              <TransactionRowsSkeleton />
             ) : deposits.length === 0 ? (
               <div className="flex h-full items-center justify-center p-8 text-center text-xs text-muted-foreground">
                 No deposit transactions recorded for this period.
@@ -101,10 +117,7 @@ export function DashboardTransactionsOverview({
           </CardHeader>
           <CardContent className="min-h-0 flex-1 divide-y divide-border/60 overflow-y-auto p-0">
             {isLoading ? (
-              <div className="flex h-full flex-col items-center justify-center gap-2 p-8 text-xs text-muted-foreground">
-                <IconLoader2 className="size-5 animate-spin text-primary" />
-                <span>Loading withdrawals...</span>
-              </div>
+              <TransactionRowsSkeleton />
             ) : withdrawals.length === 0 ? (
               <div className="flex h-full items-center justify-center p-8 text-center text-xs text-muted-foreground">
                 No withdrawal requests recorded for this period.

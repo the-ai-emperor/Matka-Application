@@ -6,7 +6,6 @@ import {
   IconArrowRight,
   IconCheck,
   IconClock,
-  IconLoader2,
   IconSpeakerphone,
 } from "@tabler/icons-react";
 import { formatTimeTo12Hour } from "@repo/markets/utils";
@@ -18,6 +17,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@repo/ui/components/ui/card";
+import { Skeleton } from "@repo/ui/components/ui/skeleton";
 import type { PendingMarketItem } from "../types";
 
 export interface DashboardPendingMarketsProps {
@@ -59,10 +59,20 @@ export function DashboardPendingMarkets({
       </CardHeader>
       <CardContent className="min-h-0 flex-1 divide-y divide-border/60 overflow-y-auto p-0">
         {isLoading ? (
-          <div className="flex h-full flex-col items-center justify-center gap-2 p-8 text-xs text-muted-foreground">
-            <IconLoader2 className="size-5 animate-spin text-primary" />
-            <span>Loading pending markets...</span>
-          </div>
+          <>
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div
+                key={i}
+                className="flex items-center justify-between gap-2 px-3 py-2.5"
+              >
+                <div className="min-w-0 flex-1 space-y-1.5">
+                  <Skeleton className="h-3.5 w-36 rounded" />
+                  <Skeleton className="h-3 w-28 rounded" />
+                </div>
+                <Skeleton className="h-7 w-24 shrink-0 rounded-md" />
+              </div>
+            ))}
+          </>
         ) : pendingMarkets.length === 0 ? (
           <div className="flex h-full flex-col items-center justify-center space-y-1.5 p-8 text-center text-xs text-muted-foreground">
             <div className="flex size-8 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-600">

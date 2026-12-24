@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import dynamic from "next/dynamic";
 import { useAuthStore } from "@repo/auth/stores/auth-store";
 import {
   gameTypeValues,
@@ -14,13 +15,48 @@ import {
   isPreOpenOnlyGame,
   resolveEffectiveRate,
 } from "@repo/markets/utils";
-import { FullSangamGameView } from "./games/full-sangam-game-view";
-import { HalfSangamGameView } from "./games/half-sangam-game-view";
-import { JodiGameView } from "./games/jodi-game-view";
-import { PannaGameView } from "./games/panna-game-view";
-import { SingleAnkGameView } from "./games/single-ank-game-view";
+import { Skeleton } from "@repo/ui/components/ui/skeleton";
 import { MarketClosedCard } from "./market-closed-card";
 import { MarketGamesGrid } from "./market-games-grid";
+
+function GameViewSkeleton() {
+  return (
+    <div className="space-y-3 p-1">
+      <Skeleton className="h-14 w-full rounded-xl" />
+      <Skeleton className="h-64 w-full rounded-xl" />
+    </div>
+  );
+}
+
+const FullSangamGameView = dynamic(
+  () =>
+    import("./games/full-sangam-game-view").then(
+      (mod) => mod.FullSangamGameView,
+    ),
+  { ssr: false, loading: () => <GameViewSkeleton /> },
+);
+const HalfSangamGameView = dynamic(
+  () =>
+    import("./games/half-sangam-game-view").then(
+      (mod) => mod.HalfSangamGameView,
+    ),
+  { ssr: false, loading: () => <GameViewSkeleton /> },
+);
+const JodiGameView = dynamic(
+  () => import("./games/jodi-game-view").then((mod) => mod.JodiGameView),
+  { ssr: false, loading: () => <GameViewSkeleton /> },
+);
+const PannaGameView = dynamic(
+  () => import("./games/panna-game-view").then((mod) => mod.PannaGameView),
+  { ssr: false, loading: () => <GameViewSkeleton /> },
+);
+const SingleAnkGameView = dynamic(
+  () =>
+    import("./games/single-ank-game-view").then(
+      (mod) => mod.SingleAnkGameView,
+    ),
+  { ssr: false, loading: () => <GameViewSkeleton /> },
+);
 
 export interface MarketViewProps {
   initialData: UserMarketsData;

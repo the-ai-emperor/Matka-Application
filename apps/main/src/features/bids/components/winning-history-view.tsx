@@ -109,10 +109,8 @@ export function WinningHistoryView({ initialData }: WinningHistoryViewProps) {
   );
 
   React.useEffect(() => {
-    if (lastQueryKeyRef.current === queryKey) {
-      lastQueryKeyRef.current = null;
-      return;
-    }
+    if (lastQueryKeyRef.current === queryKey) return;
+    lastQueryKeyRef.current = queryKey;
     void loadWinningBets();
   }, [queryKey, loadWinningBets]);
 

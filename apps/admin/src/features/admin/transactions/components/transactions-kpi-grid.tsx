@@ -15,6 +15,7 @@ import {
 } from "@tabler/icons-react";
 import type { TransactionStats } from "@repo/transactions/types";
 import { formatRupees } from "@repo/transactions/utils";
+import { Skeleton } from "@repo/ui/components/ui/skeleton";
 import { cn } from "@repo/ui/lib/utils";
 
 type StatBoxColor =
@@ -26,6 +27,7 @@ interface TransactionStatCompactCardProps {
   value: string | number;
   icon: TablerIcon;
   color?: StatBoxColor;
+  isLoading?: boolean;
   className?: string;
 }
 
@@ -96,6 +98,7 @@ function TransactionStatCompactCard({
   value,
   icon: Icon,
   color = "primary",
+  isLoading = false,
   className,
 }: TransactionStatCompactCardProps) {
   const styles = COLOR_MAP[color] || COLOR_MAP.primary;
@@ -137,7 +140,11 @@ function TransactionStatCompactCard({
             styles.valueColor,
           )}
         >
-          {value}
+          {isLoading ? (
+            <Skeleton className="ml-auto h-6 w-20 rounded" />
+          ) : (
+            value
+          )}
         </div>
       </div>
     </div>
@@ -181,19 +188,22 @@ export function TransactionsKpiGrid({
         <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3 sm:gap-4 lg:gap-5">
           <TransactionStatCompactCard
             title="Total Deposit"
-            value={isLoading ? "..." : formatRupees(totalDeposit)}
+            value={formatRupees(totalDeposit)}
+            isLoading={isLoading}
             icon={IconArrowDownLeft}
             color="sky"
           />
           <TransactionStatCompactCard
             title="Total Withdrawal"
-            value={isLoading ? "..." : formatRupees(totalWithdrawal)}
+            value={formatRupees(totalWithdrawal)}
+            isLoading={isLoading}
             icon={IconArrowUpRight}
             color="violet"
           />
           <TransactionStatCompactCard
             title="Net Margin"
-            value={isLoading ? "..." : formatRupees(netMargin)}
+            value={formatRupees(netMargin)}
+            isLoading={isLoading}
             icon={IconScale}
             color={netMargin >= 0 ? "emerald" : "rose"}
           />
@@ -211,19 +221,22 @@ export function TransactionsKpiGrid({
         <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3 sm:gap-4 lg:gap-5">
           <TransactionStatCompactCard
             title="Bets Inflow"
-            value={isLoading ? "..." : formatRupees(betsInflow)}
+            value={formatRupees(betsInflow)}
+            isLoading={isLoading}
             icon={IconDice}
             color="emerald"
           />
           <TransactionStatCompactCard
             title="Bets Payout"
-            value={isLoading ? "..." : formatRupees(betsPayout)}
+            value={formatRupees(betsPayout)}
+            isLoading={isLoading}
             icon={IconTrophy}
             color="rose"
           />
           <TransactionStatCompactCard
             title="Net Movement"
-            value={isLoading ? "..." : formatRupees(netMovement)}
+            value={formatRupees(netMovement)}
+            isLoading={isLoading}
             icon={IconPigMoney}
             color={netMovement >= 0 ? "emerald" : "rose"}
           />
@@ -241,19 +254,22 @@ export function TransactionsKpiGrid({
         <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3 sm:gap-4 lg:gap-5">
           <TransactionStatCompactCard
             title="Total Success"
-            value={isLoading ? "..." : fmtCount(stats?.successCount ?? 0)}
+            value={fmtCount(stats?.successCount ?? 0)}
+            isLoading={isLoading}
             icon={IconCircleCheck}
             color="emerald"
           />
           <TransactionStatCompactCard
             title="Total Failed"
-            value={isLoading ? "..." : fmtCount(stats?.failedCount ?? 0)}
+            value={fmtCount(stats?.failedCount ?? 0)}
+            isLoading={isLoading}
             icon={IconCircleX}
             color="rose"
           />
           <TransactionStatCompactCard
             title="Total Pending"
-            value={isLoading ? "..." : fmtCount(stats?.pendingCount ?? 0)}
+            value={fmtCount(stats?.pendingCount ?? 0)}
+            isLoading={isLoading}
             icon={IconClockHour4}
             color="amber"
           />

@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
 import type {
   AdminBonusStats,
@@ -26,7 +27,6 @@ import type {
 } from "@repo/referrals/types";
 import {
   settingCategories,
-  type ResolvedSettingItem,
   type SettingCategory,
 } from "@repo/settings/types";
 import type {
@@ -39,26 +39,146 @@ import type {
 } from "@repo/transactions/types";
 import { getTodayIstDateString } from "@repo/transactions/utils";
 import { Skeleton } from "@repo/ui/components/ui/skeleton";
-import { AdminBidDetailView } from "@/features/admin/bids/components/admin-bid-detail-view";
-import { AdminBidsView } from "@/features/admin/bids/components/admin-bids-view";
-import { AdminBonusDetailView } from "@/features/admin/bonuses/components/admin-bonus-detail-view";
-import { AdminBonusesView } from "@/features/admin/bonuses/components/admin-bonuses-view";
-import { DeclareResultPageContent } from "@/features/admin/declare-result/components/declare-result-page-content";
-import { GameRateDetailView } from "@/features/admin/game-rates/components/game-rate-detail-view";
-import { GameRatesView } from "@/features/admin/game-rates/components/game-rates-view";
-import { MarketDetailView } from "@/features/admin/markets/components/market-detail-view";
-import { MarketsView } from "@/features/admin/markets/components/markets-view";
-import { PaymentDetailView } from "@/features/admin/payments/components/payment-detail-view";
-import { PaymentsMainOverview } from "@/features/admin/payments/components/payments-main-overview";
-import { AdminReferralDetailView } from "@/features/admin/referrals/components/admin-referral-detail-view";
-import { AdminReferralsView } from "@/features/admin/referrals/components/admin-referrals-view";
-import { ResultDetailsView } from "@/features/admin/results/components/result-details-view";
-import { ResultsListView } from "@/features/admin/results/components/results-list-view";
-import { AdminCategorySettingsView } from "@/features/admin/settings/components/admin-category-settings-view";
-import { AdminSettingsView } from "@/features/admin/settings/components/admin-settings-view";
-import { TransactionDetailView } from "@/features/admin/transactions/components/transaction-detail-view";
-import { TransactionsMainOverview } from "@/features/admin/transactions/components/transactions-main-overview";
-import { UserDetailsView } from "@/features/admin/users/components/user-details-view";
+const AdminBidDetailView = dynamic(
+  () =>
+    import("@/features/admin/bids/components/admin-bid-detail-view").then(
+      (mod) => mod.AdminBidDetailView,
+    ),
+  { ssr: false },
+);
+const AdminBidsView = dynamic(
+  () =>
+    import("@/features/admin/bids/components/admin-bids-view").then(
+      (mod) => mod.AdminBidsView,
+    ),
+  { ssr: false },
+);
+const AdminBonusDetailView = dynamic(
+  () =>
+    import("@/features/admin/bonuses/components/admin-bonus-detail-view").then(
+      (mod) => mod.AdminBonusDetailView,
+    ),
+  { ssr: false },
+);
+const AdminBonusesView = dynamic(
+  () =>
+    import("@/features/admin/bonuses/components/admin-bonuses-view").then(
+      (mod) => mod.AdminBonusesView,
+    ),
+  { ssr: false },
+);
+const DeclareResultPageContent = dynamic(
+  () =>
+    import("@/features/admin/declare-result/components/declare-result-page-content").then(
+      (mod) => mod.DeclareResultPageContent,
+    ),
+  { ssr: false },
+);
+const GameRateDetailView = dynamic(
+  () =>
+    import("@/features/admin/game-rates/components/game-rate-detail-view").then(
+      (mod) => mod.GameRateDetailView,
+    ),
+  { ssr: false },
+);
+const GameRatesView = dynamic(
+  () =>
+    import("@/features/admin/game-rates/components/game-rates-view").then(
+      (mod) => mod.GameRatesView,
+    ),
+  { ssr: false },
+);
+const MarketDetailView = dynamic(
+  () =>
+    import("@/features/admin/markets/components/market-detail-view").then(
+      (mod) => mod.MarketDetailView,
+    ),
+  { ssr: false },
+);
+const MarketsView = dynamic(
+  () =>
+    import("@/features/admin/markets/components/markets-view").then(
+      (mod) => mod.MarketsView,
+    ),
+  { ssr: false },
+);
+const PaymentDetailView = dynamic(
+  () =>
+    import("@/features/admin/payments/components/payment-detail-view").then(
+      (mod) => mod.PaymentDetailView,
+    ),
+  { ssr: false },
+);
+const PaymentsMainOverview = dynamic(
+  () =>
+    import("@/features/admin/payments/components/payments-main-overview").then(
+      (mod) => mod.PaymentsMainOverview,
+    ),
+  { ssr: false },
+);
+const AdminReferralDetailView = dynamic(
+  () =>
+    import("@/features/admin/referrals/components/admin-referral-detail-view").then(
+      (mod) => mod.AdminReferralDetailView,
+    ),
+  { ssr: false },
+);
+const AdminReferralsView = dynamic(
+  () =>
+    import("@/features/admin/referrals/components/admin-referrals-view").then(
+      (mod) => mod.AdminReferralsView,
+    ),
+  { ssr: false },
+);
+const ResultDetailsView = dynamic(
+  () =>
+    import("@/features/admin/results/components/result-details-view").then(
+      (mod) => mod.ResultDetailsView,
+    ),
+  { ssr: false },
+);
+const ResultsListView = dynamic(
+  () =>
+    import("@/features/admin/results/components/results-list-view").then(
+      (mod) => mod.ResultsListView,
+    ),
+  { ssr: false },
+);
+const AdminCategorySettingsView = dynamic(
+  () =>
+    import("@/features/admin/settings/components/admin-category-settings-view").then(
+      (mod) => mod.AdminCategorySettingsView,
+    ),
+  { ssr: false },
+);
+const AdminSettingsView = dynamic(
+  () =>
+    import("@/features/admin/settings/components/admin-settings-view").then(
+      (mod) => mod.AdminSettingsView,
+    ),
+  { ssr: false },
+);
+const TransactionDetailView = dynamic(
+  () =>
+    import("@/features/admin/transactions/components/transaction-detail-view").then(
+      (mod) => mod.TransactionDetailView,
+    ),
+  { ssr: false },
+);
+const TransactionsMainOverview = dynamic(
+  () =>
+    import("@/features/admin/transactions/components/transactions-main-overview").then(
+      (mod) => mod.TransactionsMainOverview,
+    ),
+  { ssr: false },
+);
+const UserDetailsView = dynamic(
+  () =>
+    import("@/features/admin/users/components/user-details-view").then(
+      (mod) => mod.UserDetailsView,
+    ),
+  { ssr: false },
+);
 import { adminApiRequest } from "@/lib/api-client";
 
 function AdminSkeleton() {
@@ -599,19 +719,7 @@ export function ClientAdminResultDetailPage() {
 }
 
 export function ClientAdminSettingsPage() {
-  const { data, ready } = useAbortSafeLoad<ResolvedSettingItem[] | null>(
-    (signal) =>
-      adminApiRequest<ResolvedSettingItem[]>("/api/v1/admin/settings/list", {
-        method: "POST",
-        body: {},
-        signal,
-      }),
-    [],
-    null,
-  );
-
-  if (!ready) return <AdminSkeleton />;
-  return <AdminSettingsView initialSettings={data ?? null} />;
+  return <AdminSettingsView />;
 }
 
 export function ClientAdminSettingsCategoryPage() {
@@ -619,64 +727,53 @@ export function ClientAdminSettingsCategoryPage() {
   const category = settingCategories.includes(raw as SettingCategory)
     ? (raw as SettingCategory)
     : null;
-  const { data, ready } = useAbortSafeLoad<ResolvedSettingItem[] | null>(
-    (signal) =>
-      adminApiRequest<ResolvedSettingItem[]>("/api/v1/admin/settings/list", {
-        method: "POST",
-        body: {},
-        signal,
-      }),
-    [category],
-    null,
-    Boolean(category),
-  );
 
   if (!category) return <MissingIdMessage label="settings category" />;
-  if (!ready) return <AdminSkeleton />;
-  return (
-    <AdminCategorySettingsView
-      category={category}
-      initialSettings={data ?? null}
-    />
-  );
+  return <AdminCategorySettingsView category={category} />;
 }
 
 export function ClientAdminTransactionsPage() {
   const id = useSearchParams().get("id")?.trim();
-  const { data, ready } = useAbortSafeLoad<{
-    list: ListTransactionsResult | null;
-    stats: TransactionStats | null;
-  }>(
-    async (signal) => {
-      const today = getTodayIstDateString();
-      const [list, stats] = await Promise.all([
-        adminApiRequest<ListTransactionsResult>(
+  const { data: list, ready: listReady } =
+    useAbortSafeLoad<ListTransactionsResult | null>(
+      (signal) => {
+        const today = getTodayIstDateString();
+        return adminApiRequest<ListTransactionsResult>(
           "/api/v1/admin/transactions/list",
           {
             method: "POST",
             body: { dateFrom: today, dateTo: today, page: 1, limit: 25 },
             signal,
           },
-        ),
-        adminApiRequest<TransactionStats>("/api/v1/admin/transactions/stats", {
+        );
+      },
+      [id],
+      null,
+      !id,
+    );
+  const { data: stats } = useAbortSafeLoad<TransactionStats | null>(
+    (signal) => {
+      const today = getTodayIstDateString();
+      return adminApiRequest<TransactionStats>(
+        "/api/v1/admin/transactions/stats",
+        {
           method: "POST",
           body: { dateFrom: today, dateTo: today },
           signal,
-        }),
-      ]);
-      return { list, stats };
+        },
+      );
     },
     [id],
-    { list: null, stats: null },
+    null,
     !id,
   );
 
   if (id) return <ClientAdminTransactionDetailById id={id} />;
-  if (!ready || !data) return <AdminSkeleton />;
+  if (!listReady) return <AdminSkeleton />;
   return (
     <TransactionsMainOverview
-      initialList={data.list}
-      initialStats={data.stats}
+      initialList={list ?? null}
+      initialStats={stats ?? null}
     />
   );
 }

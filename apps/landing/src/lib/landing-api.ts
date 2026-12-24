@@ -66,7 +66,7 @@ async function fetchJsonEndpoint<T>(
   signal?: AbortSignal,
 ): Promise<T> {
   try {
-    const response = await fetch(`${siteConfig.apps.mainUrl}${path}`, {
+    const response = await fetch(`${siteConfig.apps.apiUrl}${path}`, {
       method: "GET",
       headers: { Accept: "application/json" },
       signal,
@@ -77,7 +77,7 @@ async function fetchJsonEndpoint<T>(
     if (err instanceof DOMException && err.name === "AbortError") {
       throw err;
     }
-    throw new Error(sanitizeClientErrorMessage(err));
+    throw new Error(sanitizeClientErrorMessage(err), { cause: err });
   }
 }
 

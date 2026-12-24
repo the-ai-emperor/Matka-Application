@@ -236,7 +236,7 @@ export async function getResultsListDateSummary(
   const scope = await getAdminUserDataScope();
   const scopeFilterSql = buildAdminUserScopeSql(scope, "a");
 
-  const [resultRows, aggResult] = await Promise.all([
+  const [resultRows, aggResult, uniqueRes] = await Promise.all([
     db
       .select()
       .from(marketResultsTable)
@@ -261,15 +261,14 @@ export async function getResultsListDateSummary(
         ${scopeFilterSql}
       GROUP BY b.market_id
     `),
+    db.execute<{ unique_users: string | number }>(sql`
+      SELECT COUNT(DISTINCT b.auth_id)::int AS unique_users
+      FROM market_bets b
+      LEFT JOIN auth a ON a.id = b.auth_id
+      WHERE b.bet_date = ${parsed.resultDate}::date
+        ${scopeFilterSql}
+    `),
   ]);
-
-  const uniqueRes = await db.execute<{ unique_users: string | number }>(sql`
-    SELECT COUNT(DISTINCT b.auth_id)::int AS unique_users
-    FROM market_bets b
-    LEFT JOIN auth a ON a.id = b.auth_id
-    WHERE b.bet_date = ${parsed.resultDate}::date
-      ${scopeFilterSql}
-  `);
 
   const statsMap: Record<string, MarketDailyStatItem> = {};
   let totalBets = 0;

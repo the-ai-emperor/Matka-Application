@@ -1,16 +1,20 @@
 "use client";
 
 import * as React from "react";
+import dynamic from "next/dynamic";
 import { IconAlertCircle } from "@tabler/icons-react";
-import { useApiAction as useAction } from "@/lib/api-client";
+import {
+  adminApiRequest,
+  getCachedAdminApiResponse,
+  toAdminActionOutcome,
+  useApiAction as useAction,
+} from "@/lib/api-client";
 import {
   getTodayDateRange,
   type DateRange,
 } from "@repo/common/components/date-range-picker";
 import type { Transaction } from "@repo/transactions/types";
 import { updateTransactionStatusAction } from "@/features/admin/transactions/actions/admin-transactions.actions";
-import { TransactionStatusModal } from "@/features/admin/transactions/components/transaction-modals";
-import { getAdminDashboardDataAction } from "../actions/admin-dashboard.actions";
 import type { AdminDashboardData } from "../types";
 import { DashboardBidsAndPendingResults } from "./dashboard-bids-and-pending-results";
 import { DashboardTopBar } from "./dashboard-top-bar";
@@ -18,6 +22,14 @@ import { DashboardTransactionsOverview } from "./dashboard-transactions-overview
 import { FundsOverviewSection } from "./funds-overview-section";
 import { MarketOverviewSection } from "./market-overview-section";
 import { PlatformOverviewSection } from "./platform-overview-section";
+
+const TransactionStatusModal = dynamic(
+  () =>
+    import("@/features/admin/transactions/components/transaction-modals").then(
+      (mod) => mod.TransactionStatusModal,
+    ),
+  { ssr: false },
+);
 
 export interface AdminDashboardViewProps {
   initialData?: AdminDashboardData | null;
@@ -29,33 +41,56 @@ export function AdminDashboardView({
   const [dateRange, setDateRange] =
     React.useState<DateRange>(getTodayDateRange);
   const [dashboard, setDashboard] = React.useState<AdminDashboardData | null>(
-    initialData,
+    () => {
+      if (initialData) return initialData;
+      return (
+        getCachedAdminApiResponse<AdminDashboardData>(
+          "/api/v1/admin/dashboard",
+          { dateFrom: dateRange.from, dateTo: dateRange.to },
+        ) ?? null
+      );
+    },
   );
+  const [isLoading, setIsLoading] = React.useState(false);
   const [errorMsg, setErrorMsg] = React.useState<string | null>(null);
   const [statusTarget, setStatusTarget] = React.useState<{
     tx: Transaction;
     status: "success" | "failed";
   } | null>(null);
+  const reqIdRef = React.useRef(0);
 
-  const { executeAsync: execFetchDashboard, isExecuting: isLoading } =
-    useAction(getAdminDashboardDataAction);
   const { executeAsync: execUpdateTxStatus, isExecuting: isTxUpdating } =
     useAction(updateTransactionStatusAction);
 
-  const loadDashboard = React.useCallback(async () => {
-    setErrorMsg(null);
-    const res = await execFetchDashboard({
-      dateFrom: dateRange.from,
-      dateTo: dateRange.to,
-    });
-    if (res?.serverError?.message) {
-      setErrorMsg(res.serverError.message);
-      return;
-    }
-    if (res?.data) {
-      setDashboard(res.data);
-    }
-  }, [dateRange.from, dateRange.to, execFetchDashboard]);
+  const loadDashboard = React.useCallback(
+    async (force = true) => {
+      const reqId = ++reqIdRef.current;
+      setIsLoading(true);
+      setErrorMsg(null);
+      try {
+        const res = await toAdminActionOutcome(() =>
+          adminApiRequest<AdminDashboardData>("/api/v1/admin/dashboard", {
+            method: "POST",
+            body: { dateFrom: dateRange.from, dateTo: dateRange.to },
+            skipCache: force,
+          }),
+        );
+        if (reqIdRef.current !== reqId) return;
+        if (res.serverError?.message) {
+          setErrorMsg(res.serverError.message);
+          return;
+        }
+        if (res.data) {
+          setDashboard(res.data);
+        }
+      } finally {
+        if (reqIdRef.current === reqId) {
+          setIsLoading(false);
+        }
+      }
+    },
+    [dateRange.from, dateRange.to],
+  );
 
   const initialKeyRef = React.useRef<string | null>(
     initialData
@@ -76,26 +111,29 @@ export function AdminDashboardView({
       return;
     }
 
+    const body = { dateFrom: dateRange.from, dateTo: dateRange.to };
+    const reqId = ++reqIdRef.current;
     let active = true;
-    void execFetchDashboard({
-      dateFrom: dateRange.from,
-      dateTo: dateRange.to,
-    }).then((res) => {
-      if (!active) return;
-      if (res?.serverError?.message) {
-        setErrorMsg(res.serverError.message);
-        return;
-      }
-      if (res?.data) {
+    void adminApiRequest<AdminDashboardData>("/api/v1/admin/dashboard", {
+      method: "POST",
+      body,
+    })
+      .then((data) => {
+        if (!active || reqIdRef.current !== reqId) return;
         setErrorMsg(null);
-        setDashboard(res.data);
-      }
-    });
+        setDashboard(data);
+      })
+      .catch((err) => {
+        if (!active || reqIdRef.current !== reqId) return;
+        setErrorMsg(
+          err instanceof Error ? err.message : "Failed to load dashboard.",
+        );
+      });
 
     return () => {
       active = false;
     };
-  }, [dateRange.from, dateRange.to, execFetchDashboard]);
+  }, [dateRange.from, dateRange.to]);
 
   const handleConfirmTxStatus = async (
     id: string,
@@ -106,9 +144,10 @@ export function AdminDashboardView({
     if (res?.serverError?.message) {
       throw new Error(res.serverError.message);
     }
-    await loadDashboard();
+    await loadDashboard(true);
   };
 
+  const isInitialLoading = dashboard === null && !errorMsg;
   const txStats = dashboard?.txStats;
   const betStats = dashboard?.betStats;
   const recentDeposits = dashboard?.recentDeposits ?? [];
@@ -123,7 +162,7 @@ export function AdminDashboardView({
         todaySignups={dashboard?.userSummary.todaySignups}
         dateRange={dateRange}
         onDateRangeChange={setDateRange}
-        onRefresh={() => void loadDashboard()}
+        onRefresh={() => void loadDashboard(true)}
         isRefreshing={isLoading}
       />
 
@@ -138,13 +177,13 @@ export function AdminDashboardView({
         totalDeposit={txStats?.totalDeposit ?? 0}
         totalWithdrawal={txStats?.totalWithdrawal ?? 0}
         pendingWithdrawal={txStats?.pendingWithdrawal ?? 0}
-        isLoading={isLoading}
+        isLoading={isInitialLoading}
       />
 
       <MarketOverviewSection
         title="Market Overview"
         stats={betStats}
-        isLoading={isLoading}
+        isLoading={isInitialLoading}
       />
 
       <PlatformOverviewSection
@@ -152,13 +191,13 @@ export function AdminDashboardView({
         settlementDeduct={txStats?.settlementSubtract ?? 0}
         bonuses={txStats?.bonusGiven ?? 0}
         betWinPayout={txStats?.betsPayout ?? 0}
-        isLoading={isLoading}
+        isLoading={isInitialLoading}
       />
 
       <DashboardTransactionsOverview
         deposits={recentDeposits}
         withdrawals={recentWithdrawals}
-        isLoading={isLoading}
+        isLoading={isInitialLoading}
         onApprove={(tx) => setStatusTarget({ tx, status: "success" })}
         onDecline={(tx) => setStatusTarget({ tx, status: "failed" })}
       />
@@ -167,19 +206,21 @@ export function AdminDashboardView({
         recentBets={recentBets}
         pendingMarkets={pendingMarkets}
         selectedDate={dashboard?.selectedDate}
-        isBetsLoading={isLoading}
-        isMarketsLoading={isLoading}
-        onBetMutated={() => void loadDashboard()}
+        isBetsLoading={isInitialLoading}
+        isMarketsLoading={isInitialLoading}
+        onBetMutated={() => void loadDashboard(true)}
       />
 
-      <TransactionStatusModal
-        isOpen={Boolean(statusTarget)}
-        onClose={() => setStatusTarget(null)}
-        transaction={statusTarget?.tx ?? null}
-        targetStatus={statusTarget?.status ?? "success"}
-        onConfirm={handleConfirmTxStatus}
-        isPending={isTxUpdating}
-      />
+      {statusTarget ? (
+        <TransactionStatusModal
+          isOpen
+          onClose={() => setStatusTarget(null)}
+          transaction={statusTarget.tx}
+          targetStatus={statusTarget.status}
+          onConfirm={handleConfirmTxStatus}
+          isPending={isTxUpdating}
+        />
+      ) : null}
     </div>
   );
 }

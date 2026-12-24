@@ -5,6 +5,22 @@ import { Err } from "@repo/core/errors";
 
 const encoder = new TextEncoder();
 
+let cachedAdminSecret: { raw: string; bytes: Uint8Array<ArrayBuffer> } | null =
+  null;
+let cachedPasswordFingerprint: {
+  key: string;
+  hash: string;
+} | null = null;
+
+function getSecretBytes(secret: string): Uint8Array<ArrayBuffer> {
+  if (cachedAdminSecret?.raw === secret) {
+    return cachedAdminSecret.bytes;
+  }
+  const bytes = encoder.encode(secret);
+  cachedAdminSecret = { raw: secret, bytes };
+  return bytes;
+}
+
 async function sha256Hex(value: string): Promise<Uint8Array> {
   const digest = await crypto.subtle.digest("SHA-256", encoder.encode(value));
   return new Uint8Array(digest);
@@ -28,17 +44,23 @@ async function computePasswordFingerprint(
   password: string,
   secret: string,
 ): Promise<string> {
+  const cacheKey = `${secret.length}:${secret}\0${password}`;
+  if (cachedPasswordFingerprint?.key === cacheKey) {
+    return cachedPasswordFingerprint.hash;
+  }
   const key = await crypto.subtle.importKey(
     "raw",
-    encoder.encode(secret),
+    getSecretBytes(secret),
     { name: "HMAC", hash: "SHA-256" },
     false,
     ["sign"],
   );
   const sig = await crypto.subtle.sign("HMAC", key, encoder.encode(password));
-  return Array.from(new Uint8Array(sig), (b) =>
+  const hash = Array.from(new Uint8Array(sig), (b) =>
     b.toString(16).padStart(2, "0"),
   ).join("");
+  cachedPasswordFingerprint = { key: cacheKey, hash };
+  return hash;
 }
 
 function readAdminEnvsOrNull() {
@@ -79,7 +101,7 @@ export async function loginAdminWithEnv(
     .setProtectedHeader({ alg: "HS256" })
     .setSubject("admin")
     .setIssuedAt()
-    .sign(encoder.encode(env.JWT_SECRET));
+    .sign(getSecretBytes(env.JWT_SECRET));
 
   return {
     token,
@@ -100,7 +122,7 @@ export async function verifyAdminToken(
   if (!env) return null;
 
   try {
-    const { payload } = await jwtVerify(token, encoder.encode(env.JWT_SECRET), {
+    const { payload } = await jwtVerify(token, getSecretBytes(env.JWT_SECRET), {
       algorithms: ["HS256"],
     });
 

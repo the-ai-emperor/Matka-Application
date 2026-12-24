@@ -9,12 +9,17 @@ import {
 import type { BetStats } from "@repo/markets/types";
 import { formatRupees } from "@repo/transactions/utils";
 import { Card, CardContent } from "@repo/ui/components/ui/card";
+import { Skeleton } from "@repo/ui/components/ui/skeleton";
 
 export interface AdminBidsHeaderProps {
   stats?: BetStats | null;
+  isLoading?: boolean;
 }
 
-export function AdminBidsHeader({ stats }: AdminBidsHeaderProps) {
+export function AdminBidsHeader({
+  stats,
+  isLoading = !stats,
+}: AdminBidsHeaderProps) {
   const totalStake = stats ? formatRupees(stats.totalStake) : "₹0";
   const totalPayout = stats ? formatRupees(stats.totalWin) : "₹0";
   const margin = stats ? stats.totalStake - stats.totalWin : 0;
@@ -80,12 +85,21 @@ export function AdminBidsHeader({ stats }: AdminBidsHeaderProps) {
                 </div>
               </div>
               <div>
-                <p className={`text-lg font-bold tracking-tight ${c.color}`}>
-                  {c.value}
-                </p>
-                <p className="truncate text-[11px] text-muted-foreground">
-                  {c.subtitle}
-                </p>
+                {isLoading ? (
+                  <div className="space-y-1.5">
+                    <Skeleton className="h-6 w-24 rounded" />
+                    <Skeleton className="h-3 w-20 rounded" />
+                  </div>
+                ) : (
+                  <>
+                    <p className={`text-lg font-bold tracking-tight ${c.color}`}>
+                      {c.value}
+                    </p>
+                    <p className="truncate text-[11px] text-muted-foreground">
+                      {c.subtitle}
+                    </p>
+                  </>
+                )}
               </div>
             </CardContent>
           </Card>

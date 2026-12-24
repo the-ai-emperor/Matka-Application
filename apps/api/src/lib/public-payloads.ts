@@ -5,11 +5,12 @@ import {
 } from "@repo/markets/server";
 import type { GameRate } from "@repo/markets/types";
 import type { LiveUsersPrediction } from "@repo/settings/live-users";
-import {
-  getLiveUsersPrediction,
-  getPublicSettings,
-} from "@repo/settings/server";
 import type { SettingParsedValue } from "@repo/settings/types";
+import {
+  getCachedGlobalPublicSettings,
+  getCachedLiveUsersPrediction,
+} from "./app-settings";
+import { withPublicCache } from "./public-cache";
 
 export interface LandingSupportConfig {
   whatsappNumber: string;
@@ -56,8 +57,8 @@ function extractSupportConfig(
 
 export async function getPublicSettingsPayload(): Promise<PublicSettingsPayload> {
   const [publicSettings, liveUsersPrediction] = await Promise.all([
-    getPublicSettings(),
-    getLiveUsersPrediction(),
+    getCachedGlobalPublicSettings(),
+    getCachedLiveUsersPrediction(),
   ]);
   const bySlug = new Map(publicSettings.map((item) => [item.slug, item.value]));
 
@@ -73,7 +74,11 @@ export async function getDefaultGameRatesPayload(): Promise<{
   rates: GameRate[];
   fetchedAt: number;
 }> {
-  const rates = await getDefaultGameRates();
+  const rates = await withPublicCache(
+    "public:game-rates",
+    () => getDefaultGameRates(),
+    30_000,
+  );
   return {
     rates,
     fetchedAt: Date.now(),
@@ -83,10 +88,10 @@ export async function getDefaultGameRatesPayload(): Promise<{
 export async function getLandingPayload(): Promise<LandingPayload> {
   const [marketsData, defaultRates, publicSettings, liveUsersPrediction] =
     await Promise.all([
-      getUserMarketsData(),
-      getDefaultGameRates(),
-      getPublicSettings(),
-      getLiveUsersPrediction(),
+      withPublicCache("markets:user-data", () => getUserMarketsData(), 10_000),
+      withPublicCache("public:game-rates", () => getDefaultGameRates(), 30_000),
+      getCachedGlobalPublicSettings(),
+      getCachedLiveUsersPrediction(),
     ]);
 
   const bySlug = new Map(publicSettings.map((item) => [item.slug, item.value]));

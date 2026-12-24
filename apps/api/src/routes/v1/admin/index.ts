@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import { z } from "zod";
+import { invalidateAdminUserDataScopeCache } from "@repo/database/server";
 import {
   adminCreateUserSchema,
   adminListUsersSchema,
@@ -112,9 +113,32 @@ const INVALIDATING_ADMIN_PATHS = new Set([
 
 protectedAdmin.use("*", async (c, next) => {
   await next();
-  if (c.res.ok && INVALIDATING_ADMIN_PATHS.has(c.req.path.replace(/^\/api\/v1\/admin/, ""))) {
-    invalidatePublicCache();
+  if (!c.res.ok) return;
+  const subPath = c.req.path.replace(/^\/api\/v1\/admin/, "");
+  if (!INVALIDATING_ADMIN_PATHS.has(subPath)) return;
+
+  if (subPath.startsWith("/settings/")) {
+    invalidateAdminUserDataScopeCache();
+    invalidatePublicCache("settings:");
+    invalidatePublicCache("public:landing");
+    return;
   }
+  if (subPath.startsWith("/bonuses/")) {
+    invalidatePublicCache("bonuses:");
+    return;
+  }
+  if (subPath.startsWith("/markets/") || subPath.startsWith("/results/")) {
+    invalidatePublicCache("markets:");
+    invalidatePublicCache("public:landing");
+    return;
+  }
+  if (subPath.startsWith("/game-rates/")) {
+    invalidatePublicCache("public:game-rates");
+    invalidatePublicCache("markets:");
+    invalidatePublicCache("public:landing");
+    return;
+  }
+  invalidatePublicCache();
 });
 
 const dashboardFilterSchema = z.object({

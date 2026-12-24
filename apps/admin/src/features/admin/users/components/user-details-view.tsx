@@ -8,16 +8,18 @@ import {
   IconCoins,
   IconDice5,
   IconInfoCircle,
-  IconLoader2,
   IconMinus,
   IconPlus,
   IconRefresh,
   IconUser,
   IconWallet,
 } from "@tabler/icons-react";
-import { useApiAction as useAction } from "@/lib/api-client";
+import {
+  adminApiRequest,
+  useApiAction as useAction,
+} from "@/lib/api-client";
 import type { AdminAuthUser } from "@repo/auth/types";
-import type { BetStats } from "@repo/markets/types";
+import type { BetStats, ListBetsResult } from "@repo/markets/types";
 import { Button } from "@repo/ui/components/ui/button";
 import {
   Card,
@@ -26,6 +28,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@repo/ui/components/ui/card";
+import { Skeleton } from "@repo/ui/components/ui/skeleton";
 import { cn } from "@repo/ui/lib/utils";
 import { listAdminBetsAction } from "@/features/admin/bids/actions/admin-bids.actions";
 import { adjustUserWalletFundsAction } from "@/features/admin/transactions/actions/admin-transactions.actions";
@@ -125,16 +128,67 @@ export function UserDetailsView({ userId }: { userId: string }) {
   }, [executeAsync, executeBetsStats, userId]);
 
   React.useEffect(() => {
-    const timer = window.setTimeout(() => {
-      void loadUser();
-    }, 0);
-    return () => window.clearTimeout(timer);
-  }, [loadUser]);
+    let active = true;
+    void Promise.all([
+      adminApiRequest<AdminAuthUser>("/api/v1/admin/users/get", {
+        method: "POST",
+        body: { id: userId },
+      }),
+      adminApiRequest<ListBetsResult>("/api/v1/admin/bids/list", {
+        method: "POST",
+        body: { authId: userId, page: 1, limit: 1 },
+      }).catch(() => null),
+    ])
+      .then(([userData, betsData]) => {
+        if (!active) return;
+        setErrorMsg(null);
+        setUser(userData);
+        if (betsData?.stats) {
+          setBetStats(betsData.stats);
+        }
+      })
+      .catch((err) => {
+        if (!active) return;
+        setErrorMsg(
+          err instanceof Error ? err.message : "Failed to load user details.",
+        );
+      });
+    return () => {
+      active = false;
+    };
+  }, [userId]);
 
-  if (isExecuting && !user) {
+  if ((isExecuting && !user) || (!user && !errorMsg)) {
     return (
-      <div className="flex min-h-[280px] items-center justify-center rounded-xl border border-border bg-card">
-        <IconLoader2 className="size-6 animate-spin text-primary" />
+      <div className="space-y-4">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <Button
+              variant="outline"
+              size="sm"
+              nativeButton={false}
+              render={<Link href="/users" />}
+              className="h-8 gap-1.5 text-xs"
+            >
+              <IconArrowLeft className="size-3.5" />
+              <span>Users</span>
+            </Button>
+            <div className="space-y-1.5">
+              <Skeleton className="h-5 w-40 rounded" />
+              <Skeleton className="h-3 w-28 rounded" />
+            </div>
+          </div>
+          <Skeleton className="h-8 w-24 rounded-lg" />
+        </div>
+        <div className="flex gap-2">
+          {TABS.map((t) => (
+            <Skeleton
+              key={t.key}
+              className="h-9 w-24 rounded-lg"
+            />
+          ))}
+        </div>
+        <Skeleton className="h-56 w-full rounded-xl" />
       </div>
     );
   }

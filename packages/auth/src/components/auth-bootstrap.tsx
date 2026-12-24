@@ -87,6 +87,11 @@ export function AuthBootstrap({
         return;
       }
 
+      // Render immediately using the cached session, verify in the background.
+      if (storedToken && useAuthStore.getState().user) {
+        useAuthStore.getState().markInitialized();
+      }
+
       try {
         const res = await onGetSessionRef.current(
           storedToken ? { token: storedToken } : undefined,
