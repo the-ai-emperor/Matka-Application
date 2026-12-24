@@ -1,4 +1,19 @@
 <resources>
     <string name="app_name">Royal Kalyan</string>
-    <string name="hello_world">Hello, World!</string>
+    <string name="error_offline_title">No internet</string>
+    <string name="error_offline_message">Check your connection and try again.</string>
+    <string name="error_timeout_title">Connection timed out</string>
+    <string name="error_timeout_message">The page took too long to respond.</string>
+    <string name="error_ssl_title">Secure connection failed</string>
+    <string name="error_ssl_message">Unable to verify the site certificate.</string>
+    <string name="error_server_title">Service unavailable</string>
+    <string name="error_server_message">Server returned an error (%1$d).</string>
+    <string name="error_renderer_title">Page closed unexpectedly</string>
+    <string name="error_renderer_message">Tap retry to reload the page.</string>
+    <string name="error_webview_title">WebView unavailable</string>
+    <string name="error_webview_message">Update or enable Android System WebView and try again.</string>
+    <string name="error_generic_title">Unable to load page</string>
+    <string name="error_generic_message">Something went wrong. Please try again.</string>
+    <string name="error_no_app">No app found to open this link.</string>
+    <string name="action_retry">Retry</string>
 </resources>
