@@ -1,63 +1,46 @@
-"use server";
-
-import { revalidatePath } from "next/cache";
-import { headers } from "next/headers";
-import { envs } from "@repo/config";
-import {
-  checkPaymentStatusSchema,
-  createDepositOrderSchema,
-  transactionIdSchema,
+import type { SafeActionOutcome } from "@repo/auth/lib/action-result";
+import type {
+  CheckPaymentStatusInput,
+  CreateDepositOrderInput,
 } from "@repo/transactions/schemas";
-import * as transactionsService from "@repo/transactions/server";
-import { authedAction } from "@/lib/safe-action.server";
+import type {
+  CreateDepositOrderResult,
+  PaymentStatusResult,
+  Transaction,
+} from "@repo/transactions/types";
+import { apiRequest, toActionOutcome } from "@/lib/api-client";
 
-async function resolveOriginFromHeaders(): Promise<string> {
-  const headerStore = await headers();
-  const host =
-    headerStore.get("x-forwarded-host") || headerStore.get("host") || "";
-  const proto = headerStore.get("x-forwarded-proto") || "https";
-  if (host) {
-    return `${proto}://${host}`;
-  }
-  return envs.SITE_URL.trim() || envs.NEXT_PUBLIC_MAIN_SITE_URL;
+export function getPaymentSessionAction(input: {
+  id: string;
+}): Promise<SafeActionOutcome<Transaction>> {
+  return toActionOutcome(() =>
+    apiRequest<Transaction>(
+      `/api/v1/payments/${encodeURIComponent(input.id)}`,
+      { auth: true },
+    ),
+  );
 }
 
-export const getPaymentSessionAction = authedAction
-  .metadata({ name: "user.payments.get_session" })
-  .inputSchema(transactionIdSchema)
-  .action(async ({ ctx, parsedInput }) => {
-    return transactionsService.getUserDepositTransactionById(
-      ctx.user,
-      parsedInput.id,
-    );
-  });
+export function createDepositOrderAction(
+  input: CreateDepositOrderInput,
+): Promise<SafeActionOutcome<CreateDepositOrderResult>> {
+  return toActionOutcome(() =>
+    apiRequest<CreateDepositOrderResult>("/api/v1/payments/orders", {
+      method: "POST",
+      body: input,
+      auth: true,
+    }),
+  );
+}
 
-export const createDepositOrderAction = authedAction
-  .metadata({ name: "user.payments.create_order" })
-  .inputSchema(createDepositOrderSchema)
-  .action(async ({ ctx, parsedInput }) => {
-    const appOrigin = await resolveOriginFromHeaders();
-    const order = await transactionsService.createOrResumeDepositOrder(
-      ctx.user,
-      {
-        ...parsedInput,
-        appOrigin,
-      },
-    );
-    revalidatePath("/funds");
-    return order;
-  });
-
-export const checkPaymentStatusAction = authedAction
-  .metadata({ name: "user.payments.check_status" })
-  .inputSchema(checkPaymentStatusSchema)
-  .action(async ({ ctx, parsedInput }) => {
-    const result = await transactionsService.checkUserPaymentStatus(
-      ctx.user,
-      parsedInput,
-    );
-    if (result.isCompleted) {
-      revalidatePath("/funds");
-    }
-    return result;
-  });
+export function checkPaymentStatusAction(
+  input: CheckPaymentStatusInput,
+): Promise<SafeActionOutcome<PaymentStatusResult>> {
+  return toActionOutcome(() =>
+    apiRequest<PaymentStatusResult>("/api/v1/payments/status", {
+      method: "POST",
+      body: input,
+      auth: true,
+    }),
+  );
+}

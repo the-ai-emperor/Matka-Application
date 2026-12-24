@@ -1,93 +1,127 @@
-"use server";
-
-import { revalidatePath } from "next/cache";
-import {
-  adminCreateUserSchema,
-  adminListUsersSchema,
-  adminUpdateUserPinSchema,
-  adminUpdateUserProfileSchema,
-  adminUpdateUserStatusSchema,
-  adminUpdateUserTypeSchema,
-  adminUpdateWalletStatusSchema,
-  adminUpdateWalletWithdrawalSchema,
-  adminUserIdSchema,
+import type { SafeActionOutcome } from "@repo/auth/lib/action-result";
+import type {
+  AdminCreateUserInput,
+  AdminListUsersInput,
+  AdminUpdateUserPinInput,
+  AdminUpdateUserProfileInput,
+  AdminUpdateUserStatusInput,
+  AdminUpdateUserTypeInput,
+  AdminUpdateWalletStatusInput,
+  AdminUpdateWalletWithdrawalInput,
 } from "@repo/auth/schemas";
-import * as authService from "@repo/auth/server";
-import { adminAction } from "@/lib/safe-action.server";
+import type {
+  AdminAuthUser,
+  AdminUsersListResult,
+  AuthUser,
+} from "@repo/auth/types";
+import { adminApiRequest, toAdminActionOutcome } from "@/lib/api-client";
 
-export const listUsersAction = adminAction
-  .metadata({ name: "admin.users.list" })
-  .inputSchema(adminListUsersSchema)
-  .action(async ({ ctx, parsedInput }) => {
-    return authService.listUsersForAdmin(ctx.user, parsedInput);
-  });
+export function listUsersAction(
+  input: AdminListUsersInput,
+): Promise<SafeActionOutcome<AdminUsersListResult>> {
+  return toAdminActionOutcome(() =>
+    adminApiRequest<AdminUsersListResult>("/api/v1/admin/users/list", {
+      method: "POST",
+      body: input,
+    }),
+  );
+}
 
-export const createUserAction = adminAction
-  .metadata({ name: "admin.users.create" })
-  .inputSchema(adminCreateUserSchema)
-  .action(async ({ ctx, parsedInput }) => {
-    return authService.createUserByAdmin(ctx.user, parsedInput);
-  });
+export function createUserAction(
+  input: AdminCreateUserInput,
+): Promise<SafeActionOutcome<AuthUser>> {
+  return toAdminActionOutcome(() =>
+    adminApiRequest<AuthUser>("/api/v1/admin/users/create", {
+      method: "POST",
+      body: input,
+    }),
+  );
+}
 
-export const getUserDetailsAction = adminAction
-  .metadata({ name: "admin.users.get" })
-  .inputSchema(adminUserIdSchema)
-  .action(async ({ ctx, parsedInput }) => {
-    return authService.getUserByIdForAdmin(ctx.user, parsedInput.id);
-  });
+export function getUserDetailsAction(input: {
+  id: string;
+}): Promise<SafeActionOutcome<AdminAuthUser>> {
+  return toAdminActionOutcome(() =>
+    adminApiRequest<AdminAuthUser>("/api/v1/admin/users/get", {
+      method: "POST",
+      body: input,
+    }),
+  );
+}
 
-export const updateUserProfileAction = adminAction
-  .metadata({ name: "admin.users.updateProfile" })
-  .inputSchema(adminUpdateUserProfileSchema)
-  .action(async ({ ctx, parsedInput }) => {
-    return authService.updateUserProfileByAdmin(ctx.user, parsedInput);
-  });
+export function updateUserProfileAction(
+  input: AdminUpdateUserProfileInput,
+): Promise<SafeActionOutcome<AdminAuthUser>> {
+  return toAdminActionOutcome(() =>
+    adminApiRequest<AdminAuthUser>("/api/v1/admin/users/update-profile", {
+      method: "POST",
+      body: input,
+    }),
+  );
+}
 
-export const updateUserPinAction = adminAction
-  .metadata({ name: "admin.users.updatePin" })
-  .inputSchema(adminUpdateUserPinSchema)
-  .action(async ({ ctx, parsedInput }) => {
-    return authService.updateUserPinByAdmin(ctx.user, parsedInput);
-  });
+export function updateUserPinAction(
+  input: AdminUpdateUserPinInput,
+): Promise<SafeActionOutcome<AdminAuthUser>> {
+  return toAdminActionOutcome(() =>
+    adminApiRequest<AdminAuthUser>("/api/v1/admin/users/update-pin", {
+      method: "POST",
+      body: input,
+    }),
+  );
+}
 
-export const updateUserStatusAction = adminAction
-  .metadata({ name: "admin.users.updateStatus" })
-  .inputSchema(adminUpdateUserStatusSchema)
-  .action(async ({ ctx, parsedInput }) => {
-    return authService.updateUserStatusByAdmin(ctx.user, parsedInput);
-  });
+export function updateUserStatusAction(
+  input: AdminUpdateUserStatusInput,
+): Promise<SafeActionOutcome<AdminAuthUser>> {
+  return toAdminActionOutcome(() =>
+    adminApiRequest<AdminAuthUser>("/api/v1/admin/users/update-status", {
+      method: "POST",
+      body: input,
+    }),
+  );
+}
 
-export const updateUserTypeAction = adminAction
-  .metadata({ name: "admin.users.updateType" })
-  .inputSchema(adminUpdateUserTypeSchema)
-  .action(async ({ ctx, parsedInput }) => {
-    const updated = await authService.updateUserTypeByAdmin(
-      ctx.user,
-      parsedInput,
-    );
-    revalidatePath("/users");
-    revalidatePath(`/user/${parsedInput.id}`);
-    revalidatePath("/");
-    return updated;
-  });
+export function updateUserTypeAction(
+  input: AdminUpdateUserTypeInput,
+): Promise<SafeActionOutcome<AdminAuthUser>> {
+  return toAdminActionOutcome(() =>
+    adminApiRequest<AdminAuthUser>("/api/v1/admin/users/update-type", {
+      method: "POST",
+      body: input,
+    }),
+  );
+}
 
-export const updateUserWalletStatusAction = adminAction
-  .metadata({ name: "admin.users.updateWalletStatus" })
-  .inputSchema(adminUpdateWalletStatusSchema)
-  .action(async ({ ctx, parsedInput }) => {
-    return authService.updateUserWalletStatusByAdmin(ctx.user, parsedInput);
-  });
+export function updateUserWalletStatusAction(
+  input: AdminUpdateWalletStatusInput,
+): Promise<SafeActionOutcome<AdminAuthUser>> {
+  return toAdminActionOutcome(() =>
+    adminApiRequest<AdminAuthUser>("/api/v1/admin/users/update-wallet-status", {
+      method: "POST",
+      body: input,
+    }),
+  );
+}
 
-export const updateUserWithdrawalAction = adminAction
-  .metadata({ name: "admin.users.updateWalletWithdrawal" })
-  .inputSchema(adminUpdateWalletWithdrawalSchema)
-  .action(async ({ ctx, parsedInput }) => {
-    return authService.updateUserWithdrawalByAdmin(ctx.user, parsedInput);
-  });
+export function updateUserWithdrawalAction(
+  input: AdminUpdateWalletWithdrawalInput,
+): Promise<SafeActionOutcome<AdminAuthUser>> {
+  return toAdminActionOutcome(() =>
+    adminApiRequest<AdminAuthUser>("/api/v1/admin/users/update-withdrawal", {
+      method: "POST",
+      body: input,
+    }),
+  );
+}
 
-export const deleteUserAction = adminAction
-  .metadata({ name: "admin.users.delete" })
-  .inputSchema(adminUserIdSchema)
-  .action(async ({ ctx, parsedInput }) => {
-    return authService.deleteUserByAdmin(ctx.user, parsedInput.id);
-  });
+export function deleteUserAction(input: {
+  id: string;
+}): Promise<SafeActionOutcome<{ readonly deleted: true }>> {
+  return toAdminActionOutcome(() =>
+    adminApiRequest<{ readonly deleted: true }>("/api/v1/admin/users/delete", {
+      method: "POST",
+      body: input,
+    }),
+  );
+}

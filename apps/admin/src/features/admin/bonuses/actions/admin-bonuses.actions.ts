@@ -1,95 +1,117 @@
-"use server";
-
-import { revalidateTag } from "next/cache";
-import {
-  adminBonusStatsSchema,
-  bonusIdSchema,
-  createBonusSchema,
-  listBonusClaimsSchema,
-  toggleBonusActiveSchema,
-  toggleBonusFeaturedSchema,
-  updateBonusSchema,
+import type { SafeActionOutcome } from "@repo/auth/lib/action-result";
+import type {
+  AdminBonusStatsInput,
+  CreateBonusInput,
+  ListBonusClaimsInput,
+  ToggleBonusActiveInput,
+  ToggleBonusFeaturedInput,
+  UpdateBonusInput,
 } from "@repo/bonuses/schemas";
-import * as bonusesService from "@repo/bonuses/server";
-import { adminAction } from "@/lib/safe-action.server";
+import type {
+  AdminBonusStats,
+  BonusClaimItem,
+  BonusItem,
+} from "@repo/bonuses/types";
+import { adminApiRequest, toAdminActionOutcome } from "@/lib/api-client";
 
-export const listAdminBonusesAction = adminAction
-  .metadata({ name: "admin.bonuses.list" })
-  .action(async ({ ctx }) => {
-    return bonusesService.listBonusesForAdmin(ctx.user);
-  });
+export function listAdminBonusesAction(): Promise<
+  SafeActionOutcome<BonusItem[]>
+> {
+  return toAdminActionOutcome(() =>
+    adminApiRequest<BonusItem[]>("/api/v1/admin/bonuses/list", {
+      method: "POST",
+      body: {},
+    }),
+  );
+}
 
-export const getAdminBonusStatsAction = adminAction
-  .metadata({ name: "admin.bonuses.stats" })
-  .inputSchema(adminBonusStatsSchema)
-  .action(async ({ ctx, parsedInput }) => {
-    return bonusesService.getAdminBonusStats(ctx.user, parsedInput);
-  });
+export function getAdminBonusStatsAction(
+  input: AdminBonusStatsInput,
+): Promise<SafeActionOutcome<AdminBonusStats>> {
+  return toAdminActionOutcome(() =>
+    adminApiRequest<AdminBonusStats>("/api/v1/admin/bonuses/stats", {
+      method: "POST",
+      body: input,
+    }),
+  );
+}
 
-export const getAdminBonusByIdAction = adminAction
-  .metadata({ name: "admin.bonuses.by_id" })
-  .inputSchema(bonusIdSchema)
-  .action(async ({ ctx, parsedInput }) => {
-    return bonusesService.getBonusByIdForAdmin(ctx.user, parsedInput.id);
-  });
+export function getAdminBonusByIdAction(input: {
+  id: string;
+}): Promise<SafeActionOutcome<BonusItem>> {
+  return toAdminActionOutcome(() =>
+    adminApiRequest<BonusItem>("/api/v1/admin/bonuses/by-id", {
+      method: "POST",
+      body: input,
+    }),
+  );
+}
 
-export const listBonusClaimsAction = adminAction
-  .metadata({ name: "admin.bonuses.claims.list" })
-  .inputSchema(listBonusClaimsSchema)
-  .action(async ({ ctx, parsedInput }) => {
-    return bonusesService.listBonusClaimsForAdmin(ctx.user, parsedInput);
-  });
+export function listBonusClaimsAction(
+  input: ListBonusClaimsInput,
+): Promise<SafeActionOutcome<BonusClaimItem[]>> {
+  return toAdminActionOutcome(() =>
+    adminApiRequest<BonusClaimItem[]>("/api/v1/admin/bonuses/claims/list", {
+      method: "POST",
+      body: input,
+    }),
+  );
+}
 
-export const createBonusAction = adminAction
-  .metadata({ name: "admin.bonuses.create" })
-  .inputSchema(createBonusSchema)
-  .action(async ({ ctx, parsedInput }) => {
-    const res = await bonusesService.createBonusByAdmin(ctx.user, parsedInput);
-    revalidateTag("bonuses", "max");
-    return res;
-  });
+export function createBonusAction(
+  input: CreateBonusInput,
+): Promise<SafeActionOutcome<BonusItem>> {
+  return toAdminActionOutcome(() =>
+    adminApiRequest<BonusItem>("/api/v1/admin/bonuses/create", {
+      method: "POST",
+      body: input,
+    }),
+  );
+}
 
-export const updateBonusAction = adminAction
-  .metadata({ name: "admin.bonuses.update" })
-  .inputSchema(updateBonusSchema)
-  .action(async ({ ctx, parsedInput }) => {
-    const res = await bonusesService.updateBonusByAdmin(ctx.user, parsedInput);
-    revalidateTag("bonuses", "max");
-    return res;
-  });
+export function updateBonusAction(
+  input: UpdateBonusInput,
+): Promise<SafeActionOutcome<BonusItem>> {
+  return toAdminActionOutcome(() =>
+    adminApiRequest<BonusItem>("/api/v1/admin/bonuses/update", {
+      method: "POST",
+      body: input,
+    }),
+  );
+}
 
-export const toggleBonusActiveAction = adminAction
-  .metadata({ name: "admin.bonuses.toggle_active" })
-  .inputSchema(toggleBonusActiveSchema)
-  .action(async ({ ctx, parsedInput }) => {
-    const res = await bonusesService.toggleBonusActiveByAdmin(
-      ctx.user,
-      parsedInput,
-    );
-    revalidateTag("bonuses", "max");
-    return res;
-  });
+export function toggleBonusActiveAction(
+  input: ToggleBonusActiveInput,
+): Promise<SafeActionOutcome<BonusItem>> {
+  return toAdminActionOutcome(() =>
+    adminApiRequest<BonusItem>("/api/v1/admin/bonuses/toggle-active", {
+      method: "POST",
+      body: input,
+    }),
+  );
+}
 
-export const toggleBonusFeaturedAction = adminAction
-  .metadata({ name: "admin.bonuses.toggle_featured" })
-  .inputSchema(toggleBonusFeaturedSchema)
-  .action(async ({ ctx, parsedInput }) => {
-    const res = await bonusesService.toggleBonusFeaturedByAdmin(
-      ctx.user,
-      parsedInput,
-    );
-    revalidateTag("bonuses", "max");
-    return res;
-  });
+export function toggleBonusFeaturedAction(
+  input: ToggleBonusFeaturedInput,
+): Promise<SafeActionOutcome<BonusItem>> {
+  return toAdminActionOutcome(() =>
+    adminApiRequest<BonusItem>("/api/v1/admin/bonuses/toggle-featured", {
+      method: "POST",
+      body: input,
+    }),
+  );
+}
 
-export const deleteBonusAction = adminAction
-  .metadata({ name: "admin.bonuses.delete" })
-  .inputSchema(bonusIdSchema)
-  .action(async ({ ctx, parsedInput }) => {
-    const res = await bonusesService.deleteBonusByAdmin(
-      ctx.user,
-      parsedInput.id,
-    );
-    revalidateTag("bonuses", "max");
-    return res;
-  });
+export function deleteBonusAction(input: {
+  id: string;
+}): Promise<SafeActionOutcome<{ readonly deleted: true }>> {
+  return toAdminActionOutcome(() =>
+    adminApiRequest<{ readonly deleted: true }>(
+      "/api/v1/admin/bonuses/delete",
+      {
+        method: "POST",
+        body: input,
+      },
+    ),
+  );
+}

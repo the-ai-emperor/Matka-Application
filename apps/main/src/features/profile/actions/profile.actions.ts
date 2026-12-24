@@ -1,70 +1,80 @@
-"use server";
-
-import { z } from "zod";
-import {
-  changeOwnPhoneSchema,
-  changeOwnPinSchema,
-  otpCodeSchema,
-  pinSchema,
-  updateOwnProfileSchema,
+import type { SafeActionOutcome } from "@repo/auth/lib/action-result";
+import type {
+  ChangeOwnPhoneInput,
+  ChangeOwnPinInput,
+  UpdateOwnProfileInput,
 } from "@repo/auth/schemas";
-import * as authService from "@repo/auth/server";
-import * as referralsService from "@repo/referrals/server";
-import { setAuthCookie } from "@/lib/auth.server";
-import { authedAction } from "@/lib/safe-action.server";
+import type { AuthSession, AuthUser } from "@repo/auth/types";
+import type { UserReferralSummary } from "@repo/referrals/types";
+import { apiRequest, toActionOutcome } from "@/lib/api-client";
 
-export const getUserReferralSummaryAction = authedAction
-  .metadata({ name: "profile.referralSummary" })
-  .inputSchema(z.void())
-  .action(async ({ ctx }) => {
-    return referralsService.getUserReferralSummary(ctx.user.id);
-  });
+export function getUserReferralSummaryAction(): Promise<
+  SafeActionOutcome<UserReferralSummary>
+> {
+  return toActionOutcome(() =>
+    apiRequest<UserReferralSummary>("/api/v1/profile/referral-summary", {
+      auth: true,
+    }),
+  );
+}
 
-export const updateOwnProfileAction = authedAction
-  .metadata({ name: "profile.updateName" })
-  .inputSchema(updateOwnProfileSchema)
-  .action(async ({ ctx, parsedInput }) => {
-    return authService.updateOwnProfile(ctx.user, parsedInput);
-  });
+export function updateOwnProfileAction(
+  input: UpdateOwnProfileInput,
+): Promise<SafeActionOutcome<AuthUser>> {
+  return toActionOutcome(() =>
+    apiRequest<AuthUser>("/api/v1/profile", {
+      method: "PATCH",
+      body: input,
+      auth: true,
+    }),
+  );
+}
 
-export const changeOwnPinAction = authedAction
-  .metadata({ name: "profile.changePin" })
-  .inputSchema(changeOwnPinSchema)
-  .action(async ({ ctx, parsedInput }) => {
-    return authService.changeOwnPin(ctx.user, parsedInput);
-  });
+export function changeOwnPinAction(
+  input: ChangeOwnPinInput,
+): Promise<SafeActionOutcome<{ readonly updated: true }>> {
+  return toActionOutcome(() =>
+    apiRequest<{ readonly updated: true }>("/api/v1/profile/change-pin", {
+      method: "POST",
+      body: input,
+      auth: true,
+    }),
+  );
+}
 
-export const changeOwnPhoneAction = authedAction
-  .metadata({ name: "profile.changePhone" })
-  .inputSchema(changeOwnPhoneSchema)
-  .action(async ({ ctx, parsedInput }) => {
-    const session = await authService.changeOwnPhone(ctx.user, parsedInput);
-    await setAuthCookie(session.token);
-    return session;
-  });
+export function changeOwnPhoneAction(
+  input: ChangeOwnPhoneInput,
+): Promise<SafeActionOutcome<AuthSession>> {
+  return toActionOutcome(() =>
+    apiRequest<AuthSession>("/api/v1/profile/change-phone", {
+      method: "POST",
+      body: input,
+      auth: true,
+    }),
+  );
+}
 
-export const requestOwnPinResetAction = authedAction
-  .metadata({ name: "profile.requestPinReset" })
-  .inputSchema(z.void())
-  .action(async ({ ctx }) => {
-    return authService.requestPasswordReset({ phone: ctx.user.phone });
-  });
+export function requestOwnPinResetAction(): Promise<
+  SafeActionOutcome<{ readonly sent: true }>
+> {
+  return toActionOutcome(() =>
+    apiRequest<{ readonly sent: true }>("/api/v1/profile/request-pin-reset", {
+      method: "POST",
+      body: {},
+      auth: true,
+    }),
+  );
+}
 
-const resetOwnPinSchema = z
-  .object({
-    otp: otpCodeSchema,
-    pin: pinSchema,
-  })
-  .strict();
-
-export const resetOwnPinWithOtpAction = authedAction
-  .metadata({ name: "profile.resetPinWithOtp" })
-  .inputSchema(resetOwnPinSchema)
-  .action(async ({ ctx, parsedInput }) => {
-    return authService.resetPasswordWithOtp({
-      phone: ctx.user.phone,
-      otp: parsedInput.otp,
-      pin: parsedInput.pin,
-      confirmPin: parsedInput.pin,
-    });
-  });
+export function resetOwnPinWithOtpAction(input: {
+  otp: string;
+  pin: string;
+}): Promise<SafeActionOutcome<{ readonly reset: true }>> {
+  return toActionOutcome(() =>
+    apiRequest<{ readonly reset: true }>("/api/v1/profile/reset-pin", {
+      method: "POST",
+      body: input,
+      auth: true,
+    }),
+  );
+}

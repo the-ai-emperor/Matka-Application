@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { IconAlertTriangle } from "@tabler/icons-react";
-import { useAction } from "next-safe-action/hooks";
+import { useApiAction as useAction } from "@/lib/api-client";
 import type { PayoutMethod, PayoutMethodType } from "@repo/transactions/types";
 import { Button } from "@repo/ui/components/ui/button";
 import {

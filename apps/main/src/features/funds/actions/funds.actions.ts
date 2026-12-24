@@ -1,105 +1,116 @@
-"use server";
-
-import { revalidatePath } from "next/cache";
-import {
-  createPayoutMethodSchema,
-  initiateAutomaticDepositSchema,
-  listTransactionsSchema,
-  payoutMethodIdSchema,
-  requestManualDepositSchema,
-  requestManualWithdrawalSchema,
+import type { SafeActionOutcome } from "@repo/auth/lib/action-result";
+import type { WalletStatus } from "@repo/auth/types";
+import type {
+  CreatePayoutMethodInput,
+  InitiateAutomaticDepositInput,
+  ListTransactionsInput,
+  RequestManualDepositInput,
+  RequestManualWithdrawalInput,
 } from "@repo/transactions/schemas";
-import * as transactionsService from "@repo/transactions/server";
-import { authedAction } from "@/lib/safe-action.server";
+import type {
+  ListTransactionsResult,
+  PayoutMethod,
+  Transaction,
+  UserFundsSettings,
+} from "@repo/transactions/types";
+import { apiRequest, toActionOutcome } from "@/lib/api-client";
 
-export const getFundsSummaryAction = authedAction
-  .metadata({ name: "user.funds.summary" })
-  .action(async ({ ctx }) => {
-    const [walletAccount, payoutMethods, settings] = await Promise.all([
-      transactionsService.getUserWalletAccount(ctx.user.id),
-      transactionsService.listUserPayoutMethods(ctx.user),
-      transactionsService.getUserFundsSettings(ctx.user.id),
-    ]);
-    return {
-      isAccountActive: walletAccount.isAccountActive,
-      walletBalance: walletAccount.walletBalance,
-      walletStatus: walletAccount.walletStatus,
-      isWithdrawalEnabled: walletAccount.isWithdrawalEnabled,
-      hasDeposited: walletAccount.hasDeposited,
-      hasPlayedBet: walletAccount.hasPlayedBet,
-      payoutMethods,
-      settings,
-    };
-  });
+export interface FundsSummaryResponse {
+  isAccountActive: boolean;
+  walletBalance: number;
+  walletStatus: WalletStatus;
+  isWithdrawalEnabled: boolean;
+  hasDeposited: boolean;
+  hasPlayedBet: boolean;
+  payoutMethods: PayoutMethod[];
+  settings: UserFundsSettings;
+}
 
-export const listUserTransactionsAction = authedAction
-  .metadata({ name: "user.transactions.list" })
-  .inputSchema(listTransactionsSchema.omit({ authId: true }))
-  .action(async ({ ctx, parsedInput }) => {
-    return transactionsService.listUserTransactions(ctx.user, parsedInput);
-  });
+export interface FundsMutationResponse {
+  transaction: Transaction;
+  walletBalance: number;
+  walletStatus: WalletStatus;
+  isWithdrawalEnabled: boolean;
+}
 
-export const requestManualDepositAction = authedAction
-  .metadata({ name: "user.deposit.manual" })
-  .inputSchema(requestManualDepositSchema)
-  .action(async ({ ctx, parsedInput }) => {
-    const [transaction, walletAccount] = await Promise.all([
-      transactionsService.requestManualDeposit(ctx.user, parsedInput),
-      transactionsService.getUserWalletAccount(ctx.user.id),
-    ]);
-    revalidatePath("/funds");
-    return {
-      transaction,
-      walletBalance: walletAccount.walletBalance,
-      walletStatus: walletAccount.walletStatus,
-      isWithdrawalEnabled: walletAccount.isWithdrawalEnabled,
-    };
-  });
+export function getFundsSummaryAction(): Promise<
+  SafeActionOutcome<FundsSummaryResponse>
+> {
+  return toActionOutcome(() =>
+    apiRequest<FundsSummaryResponse>("/api/v1/funds/summary", { auth: true }),
+  );
+}
 
-export const initiateAutomaticDepositAction = authedAction
-  .metadata({ name: "user.deposit.automatic" })
-  .inputSchema(initiateAutomaticDepositSchema)
-  .action(async ({ ctx, parsedInput }) => {
-    const [transaction, walletAccount] = await Promise.all([
-      transactionsService.initiateAutomaticDeposit(ctx.user, parsedInput),
-      transactionsService.getUserWalletAccount(ctx.user.id),
-    ]);
-    revalidatePath("/funds");
-    return {
-      transaction,
-      walletBalance: walletAccount.walletBalance,
-      walletStatus: walletAccount.walletStatus,
-      isWithdrawalEnabled: walletAccount.isWithdrawalEnabled,
-    };
-  });
+export function listUserTransactionsAction(
+  input: Omit<ListTransactionsInput, "authId">,
+): Promise<SafeActionOutcome<ListTransactionsResult>> {
+  return toActionOutcome(() =>
+    apiRequest<ListTransactionsResult>("/api/v1/funds/transactions/list", {
+      method: "POST",
+      body: input,
+      auth: true,
+    }),
+  );
+}
 
-export const requestManualWithdrawalAction = authedAction
-  .metadata({ name: "user.withdrawal.manual" })
-  .inputSchema(requestManualWithdrawalSchema)
-  .action(async ({ ctx, parsedInput }) => {
-    const [transaction, walletAccount] = await Promise.all([
-      transactionsService.requestManualWithdrawal(ctx.user, parsedInput),
-      transactionsService.getUserWalletAccount(ctx.user.id),
-    ]);
-    revalidatePath("/funds");
-    return {
-      transaction,
-      walletBalance: walletAccount.walletBalance,
-      walletStatus: walletAccount.walletStatus,
-      isWithdrawalEnabled: walletAccount.isWithdrawalEnabled,
-    };
-  });
+export function requestManualDepositAction(
+  input: RequestManualDepositInput,
+): Promise<SafeActionOutcome<FundsMutationResponse>> {
+  return toActionOutcome(() =>
+    apiRequest<FundsMutationResponse>("/api/v1/funds/deposits/manual", {
+      method: "POST",
+      body: input,
+      auth: true,
+    }),
+  );
+}
 
-export const createPayoutMethodAction = authedAction
-  .metadata({ name: "user.payout_method.create" })
-  .inputSchema(createPayoutMethodSchema)
-  .action(async ({ ctx, parsedInput }) => {
-    return transactionsService.createUserPayoutMethod(ctx.user, parsedInput);
-  });
+export function initiateAutomaticDepositAction(
+  input: InitiateAutomaticDepositInput,
+): Promise<SafeActionOutcome<FundsMutationResponse>> {
+  return toActionOutcome(() =>
+    apiRequest<FundsMutationResponse>("/api/v1/funds/deposits/automatic", {
+      method: "POST",
+      body: input,
+      auth: true,
+    }),
+  );
+}
 
-export const deletePayoutMethodAction = authedAction
-  .metadata({ name: "user.payout_method.delete" })
-  .inputSchema(payoutMethodIdSchema)
-  .action(async ({ ctx, parsedInput }) => {
-    return transactionsService.deleteUserPayoutMethod(ctx.user, parsedInput.id);
-  });
+export function requestManualWithdrawalAction(
+  input: RequestManualWithdrawalInput,
+): Promise<SafeActionOutcome<FundsMutationResponse>> {
+  return toActionOutcome(() =>
+    apiRequest<FundsMutationResponse>("/api/v1/funds/withdrawals", {
+      method: "POST",
+      body: input,
+      auth: true,
+    }),
+  );
+}
+
+export function createPayoutMethodAction(
+  input: CreatePayoutMethodInput,
+): Promise<SafeActionOutcome<PayoutMethod>> {
+  return toActionOutcome(() =>
+    apiRequest<PayoutMethod>("/api/v1/funds/payout-methods", {
+      method: "POST",
+      body: input,
+      auth: true,
+    }),
+  );
+}
+
+export function deletePayoutMethodAction(input: {
+  id: string;
+}): Promise<SafeActionOutcome<{ readonly deleted: true }>> {
+  return toActionOutcome(() =>
+    apiRequest<{ readonly deleted: true }>(
+      `/api/v1/funds/payout-methods/${encodeURIComponent(input.id)}`,
+      {
+        method: "DELETE",
+        auth: true,
+      },
+    ),
+  );
+}

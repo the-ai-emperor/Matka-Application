@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { useAction } from "next-safe-action/hooks";
+import { useApiAction as useAction } from "@/lib/api-client";
 import {
   IconAlertCircle,
   IconArrowLeft,
@@ -232,7 +232,7 @@ export function AdminReferralDetailView({
             <div className="flex items-center justify-between">
               <span className="text-muted-foreground">User Name:</span>
               <Link
-                href={`/user/${encodeURIComponent(referral.referrer.id)}`}
+                href={`/user/detail?id=${encodeURIComponent(referral.referrer.id)}`}
                 className="inline-flex items-center gap-1 font-semibold text-primary hover:underline"
               >
                 <span>{referral.referrer.name}</span>
@@ -269,7 +269,7 @@ export function AdminReferralDetailView({
             <div className="flex items-center justify-between">
               <span className="text-muted-foreground">User Name:</span>
               <Link
-                href={`/user/${encodeURIComponent(referral.referredUser.id)}`}
+                href={`/user/detail?id=${encodeURIComponent(referral.referredUser.id)}`}
                 className="inline-flex items-center gap-1 font-semibold text-primary hover:underline"
               >
                 <span>{referral.referredUser.name}</span>

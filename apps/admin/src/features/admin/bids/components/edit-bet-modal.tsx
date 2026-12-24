@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { IconAlertCircle, IconLoader2 } from "@tabler/icons-react";
-import { useAction } from "next-safe-action/hooks";
+import { useApiAction as useAction } from "@/lib/api-client";
 import type {
   BetSession,
   MarketBetWithDetails,

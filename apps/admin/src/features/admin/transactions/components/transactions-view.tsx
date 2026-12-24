@@ -7,7 +7,7 @@ import {
   IconSearch,
   IconX,
 } from "@tabler/icons-react";
-import { useAction } from "next-safe-action/hooks";
+import { useApiAction as useAction } from "@/lib/api-client";
 import type {
   ListTransactionsResult,
   Transaction,

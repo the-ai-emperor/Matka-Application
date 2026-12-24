@@ -3,6 +3,7 @@ import type { ContentfulStatusCode } from "hono/utils/http-status";
 import { z } from "zod";
 import {
   AppError,
+  Err,
   looksTechnicalMessage,
   sanitizeError,
   USER_FIX_DEFAULT_MESSAGE,
@@ -29,6 +30,44 @@ export function ok<T>(
     requestId: c.get("requestId"),
   };
   return c.json(body, options?.status ?? 200);
+}
+
+export function extractBearerToken(c: Context<AppEnv>): string | null {
+  const authHeader = c.req.header("authorization") ?? "";
+  const match = /^Bearer\s+(.+)$/i.exec(authHeader.trim());
+  const token = match?.[1]?.trim();
+  return token ? token : null;
+}
+
+export async function parseJsonBody<T>(
+  c: Context<AppEnv>,
+  schema: z.ZodType<T>,
+): Promise<T> {
+  const contentType = c.req.header("content-type") ?? "";
+  if (!contentType.toLowerCase().includes("application/json")) {
+    throw Err.badRequest("Please submit valid details and try again.");
+  }
+
+  let raw: unknown;
+  try {
+    raw = await c.req.json();
+  } catch {
+    throw Err.badRequest("Please check your entered details and try again.");
+  }
+
+  return schema.parse(raw);
+}
+
+export function parseQuery<T>(
+  c: Context<AppEnv>,
+  schema: z.ZodType<T>,
+): T {
+  const url = new URL(c.req.url);
+  const raw: Record<string, string> = {};
+  url.searchParams.forEach((value, key) => {
+    raw[key] = value;
+  });
+  return schema.parse(raw);
 }
 
 export function handleApiError(error: unknown, c: Context<AppEnv>) {
@@ -92,4 +131,3 @@ export function handleNotFound(c: Context<AppEnv>) {
   };
   return c.json(body, 404);
 }
-

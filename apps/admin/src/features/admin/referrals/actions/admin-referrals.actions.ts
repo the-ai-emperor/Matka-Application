@@ -1,22 +1,29 @@
-"use server";
+import type { SafeActionOutcome } from "@repo/auth/lib/action-result";
+import type { AdminListReferralsInput } from "@repo/referrals/schemas";
+import type {
+  AdminReferralItem,
+  AdminReferralsListResult,
+} from "@repo/referrals/types";
+import { adminApiRequest, toAdminActionOutcome } from "@/lib/api-client";
 
-import {
-  adminListReferralsSchema,
-  adminReferralIdSchema,
-} from "@repo/referrals/schemas";
-import * as referralsService from "@repo/referrals/server";
-import { adminAction } from "@/lib/safe-action.server";
+export function listReferralsAction(
+  input: AdminListReferralsInput,
+): Promise<SafeActionOutcome<AdminReferralsListResult>> {
+  return toAdminActionOutcome(() =>
+    adminApiRequest<AdminReferralsListResult>("/api/v1/admin/referrals/list", {
+      method: "POST",
+      body: input,
+    }),
+  );
+}
 
-export const listReferralsAction = adminAction
-  .metadata({ name: "admin.referrals.list" })
-  .inputSchema(adminListReferralsSchema)
-  .action(async ({ ctx, parsedInput }) => {
-    return referralsService.listReferralsForAdmin(ctx.user, parsedInput);
-  });
-
-export const getReferralDetailsAction = adminAction
-  .metadata({ name: "admin.referrals.get" })
-  .inputSchema(adminReferralIdSchema)
-  .action(async ({ ctx, parsedInput }) => {
-    return referralsService.getReferralByIdForAdmin(ctx.user, parsedInput.id);
-  });
+export function getReferralDetailsAction(input: {
+  id: string;
+}): Promise<SafeActionOutcome<AdminReferralItem>> {
+  return toAdminActionOutcome(() =>
+    adminApiRequest<AdminReferralItem>("/api/v1/admin/referrals/get", {
+      method: "POST",
+      body: input,
+    }),
+  );
+}

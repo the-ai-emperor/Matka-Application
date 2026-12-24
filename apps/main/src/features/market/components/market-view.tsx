@@ -128,7 +128,7 @@ export function MarketView({
         statusInfo={computed}
         title="Game Not Found"
         description="Invalid game option."
-        backHref={`/market/${market.id}`}
+        backHref={`/market?id=${encodeURIComponent(market.id)}`}
       />
     );
   }
@@ -147,7 +147,7 @@ export function MarketView({
         statusInfo={computed}
         title="Game Closed For Today"
         description="Jodi and Sangam bets can only be placed before market open time."
-        backHref={`/market/${market.id}`}
+        backHref={`/market?id=${encodeURIComponent(market.id)}`}
       />
     );
   }

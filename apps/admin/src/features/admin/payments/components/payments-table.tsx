@@ -123,7 +123,7 @@ export function PaymentsTable({
         ),
         cell: ({ row }) => (
           <Link
-            href={`/payments/${row.original.id}`}
+            href={`/payments/detail?id=${encodeURIComponent(row.original.id)}`}
             className="inline-flex items-center gap-1 font-mono text-xs font-semibold text-primary hover:underline"
           >
             <span>#{row.original.id.slice(0, 8)}</span>
@@ -143,7 +143,7 @@ export function PaymentsTable({
         ),
         cell: ({ row }) => (
           <Link
-            href={`/user/${row.original.authId}`}
+            href={`/user/detail?id=${encodeURIComponent(row.original.authId)}`}
             className="inline-flex items-center gap-1 truncate text-xs font-medium text-primary hover:underline"
           >
             <span className="truncate">
@@ -259,7 +259,7 @@ export function PaymentsTable({
           }
           return (
             <Link
-              href={`/transactions/${txId}`}
+              href={`/transactions/detail?id=${encodeURIComponent(txId)}`}
               className="inline-flex items-center gap-1 font-mono text-xs text-primary hover:underline"
             >
               <span>{txId.slice(0, 8)}...</span>

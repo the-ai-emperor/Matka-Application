@@ -4,6 +4,10 @@ function stripTrailingSlash(url: string): string {
   return url.replace(/\/+$/, "");
 }
 
+const apiUrl = stripTrailingSlash(
+  envs.NEXT_PUBLIC_API_URL || "http://localhost:3004",
+);
+
 const mainSiteUrl = stripTrailingSlash(
   envs.NEXT_PUBLIC_MAIN_SITE_URL || envs.SITE_URL || "http://localhost:3000",
 );
@@ -36,6 +40,7 @@ export const siteConfig = {
     name: "Royal Kalyan",
   },
   apps: {
+    apiUrl,
     mainUrl: mainSiteUrl,
     landingUrl: landingSiteUrl,
   },

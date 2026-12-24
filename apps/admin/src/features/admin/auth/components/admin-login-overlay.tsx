@@ -3,7 +3,7 @@
 import * as React from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useAction } from "next-safe-action/hooks";
+import { useApiAction as useAction } from "@/lib/api-client";
 import { IconEye, IconEyeOff, IconLoader2 } from "@tabler/icons-react";
 import { siteConfig } from "@repo/config";
 import logo from "@repo/config/logo.png";
@@ -15,6 +15,7 @@ import {
   CardTitle,
 } from "@repo/ui/components/ui/card";
 import { Input } from "@repo/ui/components/ui/input";
+import { useAdminAuthStore } from "@/lib/admin-auth-store";
 import { adminLoginAction } from "../actions/admin-auth.actions";
 
 export function AdminLoginOverlay() {
@@ -45,7 +46,8 @@ export function AdminLoginOverlay() {
       return;
     }
 
-    if (res?.data?.authenticated) {
+    if (res?.data?.token) {
+      useAdminAuthStore.getState().setSession(res.data);
       router.refresh();
       return;
     }

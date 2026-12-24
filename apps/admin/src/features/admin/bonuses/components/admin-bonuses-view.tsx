@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { IconPlus, IconRefresh, IconSearch, IconX } from "@tabler/icons-react";
-import { useAction } from "next-safe-action/hooks";
+import { useApiAction as useAction } from "@/lib/api-client";
 import {
   BONUS_KINDS,
   BONUS_KIND_META,

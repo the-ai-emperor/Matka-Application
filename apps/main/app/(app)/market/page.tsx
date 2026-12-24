@@ -1,21 +1,17 @@
-import { redirect } from "next/navigation";
+import * as React from "react";
+import type { Metadata } from "next";
+import { siteConfig } from "@repo/config";
+import { ClientMarketPage } from "@/features/app/components/main-page-loaders";
 
-export const dynamic = "force-dynamic";
+export const metadata: Metadata = {
+  title: `Market Play - ${siteConfig.name}`,
+  description: "Choose a game and place your market selections.",
+};
 
-interface MarketRedirectPageProps {
-  searchParams: Promise<{ id?: string; game?: string }>;
-}
-
-export default async function MarketRedirectPage({
-  searchParams,
-}: MarketRedirectPageProps) {
-  const { id, game } = await searchParams;
-
-  if (id && game) {
-    redirect(`/market/${id}/${game}`);
-  }
-  if (id) {
-    redirect(`/market/${id}`);
-  }
-  redirect("/");
+export default function MarketPage() {
+  return (
+    <React.Suspense>
+      <ClientMarketPage />
+    </React.Suspense>
+  );
 }

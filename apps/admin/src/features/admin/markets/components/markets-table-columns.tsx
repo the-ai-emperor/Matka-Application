@@ -71,7 +71,7 @@ export function createMarketsColumns({
       ),
       cell: ({ row }) => (
         <Link
-          href={`/markets/${encodeURIComponent(row.original.id)}`}
+          href={`/markets/detail?id=${encodeURIComponent(row.original.id)}`}
           className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline"
           title={row.original.name}
         >

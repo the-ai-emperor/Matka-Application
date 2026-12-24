@@ -90,7 +90,7 @@ export function MarketGamesGrid({
           return (
             <Link
               key={game.type}
-              href={`/market/${market.id}/${game.type}`}
+              href={`/market?id=${encodeURIComponent(market.id)}&game=${encodeURIComponent(game.type)}`}
               className="group flex flex-col justify-between rounded-xl border border-border/70 bg-card p-3.5 transition-all duration-150 select-none hover:border-primary/50 hover:shadow-md active:scale-[0.98]"
             >
               <div className="space-y-1.5">

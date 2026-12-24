@@ -58,7 +58,7 @@ export function getResultBetsColumns(
         const bet = row.original;
         return (
           <Link
-            href={`/user/${encodeURIComponent(bet.authId)}`}
+            href={`/user/detail?id=${encodeURIComponent(bet.authId)}`}
             target="_blank"
             className="inline-flex max-w-[160px] items-center gap-1 truncate text-xs font-semibold text-primary hover:underline"
           >

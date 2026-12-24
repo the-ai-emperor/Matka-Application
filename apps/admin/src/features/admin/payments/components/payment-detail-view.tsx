@@ -11,7 +11,7 @@ import {
   IconLoader2,
   IconRefresh,
 } from "@tabler/icons-react";
-import { useAction } from "next-safe-action/hooks";
+import { useApiAction as useAction } from "@/lib/api-client";
 import { PhoneLink } from "@repo/common/components/phone-link";
 import type { AdminPaymentItem } from "@repo/transactions/types";
 import { formatRupees } from "@repo/transactions/utils";
@@ -280,7 +280,7 @@ export function PaymentDetailView({
             <div className="flex items-center justify-between gap-2">
               <span className="text-muted-foreground">Player:</span>
               <Link
-                href={`/user/${payment.authId}`}
+                href={`/user/detail?id=${encodeURIComponent(payment.authId)}`}
                 className="inline-flex items-center gap-1 font-semibold text-primary hover:underline"
               >
                 <span>{payment.user?.name || "Player"}</span>
@@ -354,7 +354,7 @@ export function PaymentDetailView({
               <div className="flex items-center justify-between gap-2">
                 <span className="text-muted-foreground">Transaction Link:</span>
                 <Link
-                  href={`/transactions/${payment.transactionId}`}
+                  href={`/transactions/detail?id=${encodeURIComponent(payment.transactionId)}`}
                   className="inline-flex items-center gap-1 font-mono text-primary hover:underline"
                 >
                   <span>{payment.transactionId.slice(0, 10)}...</span>

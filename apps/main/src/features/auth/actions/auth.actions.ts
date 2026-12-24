@@ -1,130 +1,101 @@
-"use server";
-
-import { z } from "zod";
-import {
-  forgotPasswordRequestSchema,
-  forgotPasswordResetSchema,
-  loginSchema,
-  registerSchema,
-  resendOtpSchema,
-  verifyOtpSchema,
-} from "@repo/auth/schemas";
-import * as authService from "@repo/auth/server";
 import type { SessionHydrationData } from "@repo/auth/components/auth-bootstrap";
-import type { AuthSession } from "@repo/auth/types";
-import * as bonusesService from "@repo/bonuses/server";
-import * as referralsService from "@repo/referrals/server";
-import {
-  clearAuthCookie,
-  getAuthCookie,
-  setAuthCookie,
-} from "@/lib/auth.server";
-import { actionClient } from "@/lib/safe-action.server";
+import type { SafeActionOutcome } from "@repo/auth/lib/action-result";
+import type {
+  ForgotPasswordRequestInput,
+  ForgotPasswordResetInput,
+  LoginInput,
+  RegisterInput,
+  ResendOtpInput,
+  VerifyOtpInput,
+} from "@repo/auth/schemas";
+import type { AuthSession, LoginResult, RegisterResult } from "@repo/auth/types";
+import { apiRequest, toActionOutcome } from "@/lib/api-client";
 
-const getSessionInputSchema = z
-  .object({
-    token: z.string().trim().min(1).optional(),
-  })
-  .strict()
-  .optional();
+export function loginAction(
+  input: LoginInput,
+): Promise<SafeActionOutcome<LoginResult>> {
+  return toActionOutcome(() =>
+    apiRequest<LoginResult>("/api/v1/auth/login", {
+      method: "POST",
+      body: input,
+    }),
+  );
+}
 
-export const loginAction = actionClient
-  .metadata({ name: "auth.login" })
-  .inputSchema(loginSchema)
-  .action(async ({ parsedInput }) => {
-    const result = await authService.loginWithPin(parsedInput);
-    if (result.status === "authenticated") {
-      await setAuthCookie(result.session.token);
-    }
-    return result;
-  });
+export function registerAction(
+  input: RegisterInput,
+): Promise<SafeActionOutcome<RegisterResult>> {
+  return toActionOutcome(() =>
+    apiRequest<RegisterResult>("/api/v1/auth/register", {
+      method: "POST",
+      body: input,
+    }),
+  );
+}
 
-export const registerAction = actionClient
-  .metadata({ name: "auth.register" })
-  .inputSchema(registerSchema)
-  .action(async ({ parsedInput }) => {
-    return authService.registerUser(parsedInput);
-  });
+export function verifyOtpAction(
+  input: VerifyOtpInput,
+): Promise<SafeActionOutcome<AuthSession>> {
+  return toActionOutcome(() =>
+    apiRequest<AuthSession>("/api/v1/auth/verify-otp", {
+      method: "POST",
+      body: input,
+    }),
+  );
+}
 
-export const verifyOtpAction = actionClient
-  .metadata({ name: "auth.verifyOtp" })
-  .inputSchema(verifyOtpSchema)
-  .action(async ({ parsedInput }) => {
-    const session = await authService.verifyRegistrationOtp({
-      phone: parsedInput.phone,
-      otp: parsedInput.otp,
-    });
-    await referralsService
-      .completeSignupReferral({
-        authId: session.user.id,
-        referralCode: parsedInput.referralCode,
-      })
-      .catch(() => {});
-    const welcomeOutcome = await bonusesService
-      .processWelcomeBonuses(session.user.id)
-      .catch(() => null);
-    const updatedSession: AuthSession =
-      welcomeOutcome?.newBalance !== null &&
-      welcomeOutcome?.newBalance !== undefined
-        ? {
-            ...session,
-            user: {
-              ...session.user,
-              balance: welcomeOutcome.newBalance,
-            },
-          }
-        : session;
-    await setAuthCookie(updatedSession.token);
-    return updatedSession;
-  });
+export function resendOtpAction(
+  input: ResendOtpInput,
+): Promise<SafeActionOutcome<{ readonly sent: true }>> {
+  return toActionOutcome(() =>
+    apiRequest<{ readonly sent: true }>("/api/v1/auth/resend-otp", {
+      method: "POST",
+      body: input,
+    }),
+  );
+}
 
-export const resendOtpAction = actionClient
-  .metadata({ name: "auth.resendOtp" })
-  .inputSchema(resendOtpSchema)
-  .action(async ({ parsedInput }) => {
-    return authService.resendAuthOtp(parsedInput);
-  });
+export function forgotPasswordRequestAction(
+  input: ForgotPasswordRequestInput,
+): Promise<SafeActionOutcome<{ readonly sent: true }>> {
+  return toActionOutcome(() =>
+    apiRequest<{ readonly sent: true }>("/api/v1/auth/forgot-password", {
+      method: "POST",
+      body: input,
+    }),
+  );
+}
 
-export const forgotPasswordRequestAction = actionClient
-  .metadata({ name: "auth.forgotPasswordRequest" })
-  .inputSchema(forgotPasswordRequestSchema)
-  .action(async ({ parsedInput }) => {
-    return authService.requestPasswordReset(parsedInput);
-  });
+export function resetPasswordAction(
+  input: ForgotPasswordResetInput,
+): Promise<SafeActionOutcome<{ readonly reset: true }>> {
+  return toActionOutcome(() =>
+    apiRequest<{ readonly reset: true }>("/api/v1/auth/reset-password", {
+      method: "POST",
+      body: input,
+    }),
+  );
+}
 
-export const resetPasswordAction = actionClient
-  .metadata({ name: "auth.resetPassword" })
-  .inputSchema(forgotPasswordResetSchema)
-  .action(async ({ parsedInput }) => {
-    return authService.resetPasswordWithOtp(parsedInput);
-  });
+export function getSessionAction(input?: {
+  token?: string;
+}): Promise<SafeActionOutcome<SessionHydrationData>> {
+  return toActionOutcome(() =>
+    apiRequest<SessionHydrationData>("/api/v1/auth/session", {
+      method: "GET",
+      auth: true,
+      tokenOverride: input?.token ?? null,
+    }),
+  );
+}
 
-export const getSessionAction = actionClient
-  .metadata({ name: "auth.getSession" })
-  .inputSchema(getSessionInputSchema)
-  .action(async ({ parsedInput }): Promise<SessionHydrationData> => {
-    const cookieToken = await getAuthCookie();
-    const resolved = await authService.resolveSessionFromTokens({
-      cookieToken,
-      fallbackToken: parsedInput?.token ?? null,
-    });
-
-    if (resolved.cookieRestored && resolved.session) {
-      await setAuthCookie(resolved.session.token);
-    } else if (resolved.shouldClearCookie) {
-      await clearAuthCookie();
-    }
-
-    return {
-      session: resolved.session,
-      cookieRestored: resolved.cookieRestored,
-    };
-  });
-
-export const logoutAction = actionClient
-  .metadata({ name: "auth.logout" })
-  .inputSchema(z.void())
-  .action(async () => {
-    await clearAuthCookie();
-    return { loggedOut: true as const };
-  });
+export function logoutAction(): Promise<
+  SafeActionOutcome<{ readonly loggedOut: true }>
+> {
+  return toActionOutcome(() =>
+    apiRequest<{ readonly loggedOut: true }>("/api/v1/auth/logout", {
+      method: "POST",
+      body: {},
+    }),
+  );
+}

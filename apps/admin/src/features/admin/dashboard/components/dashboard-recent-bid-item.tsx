@@ -40,7 +40,7 @@ export function DashboardRecentBidItem({
         <div className="flex min-w-0 flex-col gap-1">
           <div className="flex min-w-0 flex-wrap items-center gap-2">
             <Link
-              href={`/user/${encodeURIComponent(b.authId)}`}
+              href={`/user/detail?id=${encodeURIComponent(b.authId)}`}
               className="max-w-[140px] truncate text-xs font-bold text-foreground hover:text-primary hover:underline sm:max-w-[180px] sm:text-sm"
               title={b.user?.name || "Player"}
             >

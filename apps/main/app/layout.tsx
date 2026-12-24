@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Inter } from "next/font/google";
-import { AuthBootstrap } from "@repo/auth/components/auth-bootstrap";
+import { MainAuthBootstrap } from "@/features/auth/components/main-auth-bootstrap";
 import { ReferralListener } from "@repo/auth/components/referral-listener";
 import { siteConfig } from "@repo/config";
 import logo from "@repo/config/logo.png";
 import { cn } from "@repo/ui/lib/utils";
-import { getSessionAction } from "@/features/auth/actions/auth.actions";
-import { getCurrentAuth } from "@/lib/auth.server";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
@@ -27,9 +25,11 @@ export const metadata: Metadata = {
   icons: [logo.src],
 };
 
-export default async function RootLayout({ children }: LayoutProps<"/">) {
-  const initialSession = await getCurrentAuth();
-
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
     <html
       lang="en"
@@ -45,12 +45,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="flex min-h-full flex-col">
         <ReferralListener />
-        <AuthBootstrap
-          initialSession={initialSession}
-          onGetSession={getSessionAction}
-        >
-          {children}
-        </AuthBootstrap>
+        <MainAuthBootstrap>{children}</MainAuthBootstrap>
       </body>
     </html>
   );

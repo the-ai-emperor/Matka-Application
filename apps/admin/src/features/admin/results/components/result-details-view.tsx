@@ -15,7 +15,7 @@ import {
   IconRefresh,
   IconTrash,
 } from "@tabler/icons-react";
-import { useAction } from "next-safe-action/hooks";
+import { useApiAction as useAction } from "@/lib/api-client";
 import type { ResultDetailsResponse } from "@repo/markets/types";
 import { computeResultStatus, formatResultString } from "@repo/markets/utils";
 import { formatRupees } from "@repo/transactions/utils";
@@ -350,7 +350,7 @@ export function ResultDetailsView({
                   Market Name
                 </span>
                 <Link
-                  href={`/markets/${encodeURIComponent(market.id)}`}
+                  href={`/markets/detail?id=${encodeURIComponent(market.id)}`}
                   className="inline-flex items-center gap-1 truncate font-semibold text-primary hover:underline"
                 >
                   <span className="truncate">{market.name}</span>

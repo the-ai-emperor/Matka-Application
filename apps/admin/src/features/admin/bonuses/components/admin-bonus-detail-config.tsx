@@ -134,7 +134,7 @@ export function AdminBonusDetailConfig({
             </span>
             {bonus.marketId ? (
               <Link
-                href={`/markets/${encodeURIComponent(bonus.marketId)}`}
+                href={`/markets/detail?id=${encodeURIComponent(bonus.marketId)}`}
                 className="inline-flex items-center gap-1 font-bold text-amber-400 hover:underline"
               >
                 <span>{bonus.marketName || bonus.marketId}</span>

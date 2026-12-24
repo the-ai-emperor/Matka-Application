@@ -32,7 +32,7 @@ import {
   IconReceipt2,
   IconX,
 } from "@tabler/icons-react";
-import { useAction } from "next-safe-action/hooks";
+import { useApiAction as useAction } from "@/lib/api-client";
 import * as React from "react";
 import { requestManualWithdrawalAction } from "../actions/funds.actions";
 import { AddPayoutMethodModal } from "./add-payout-method-modal";

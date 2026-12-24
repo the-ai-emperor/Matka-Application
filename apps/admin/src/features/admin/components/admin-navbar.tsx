@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useAction } from "next-safe-action/hooks";
+import { useApiAction as useAction } from "@/lib/api-client";
 import { IconLogout, IconMenu2 } from "@tabler/icons-react";
 import { siteConfig } from "@repo/config";
 import logo from "@repo/config/logo.png";
 import { Button } from "@repo/ui/components/ui/button";
+import { useAdminAuthStore } from "@/lib/admin-auth-store";
 import { adminLogoutAction } from "@/features/admin/auth/actions/admin-auth.actions";
 
 function getSectionTitle(pathname: string): string {
@@ -36,6 +37,7 @@ export function AdminNavbar({ onMenuToggle }: { onMenuToggle: () => void }) {
 
   const handleSignOut = async () => {
     await execLogout();
+    useAdminAuthStore.getState().clearSession();
     router.refresh();
   };
 

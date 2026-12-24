@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useAction } from "next-safe-action/hooks";
+import { useApiAction as useAction } from "@/lib/api-client";
 import { IconCheck, IconPhone } from "@tabler/icons-react";
 import { AUTH_CONFIG, PHONE_REGEX } from "@repo/auth/schemas";
 import { PhoneLink } from "@repo/common/components/phone-link";

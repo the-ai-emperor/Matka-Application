@@ -16,7 +16,7 @@ import {
   IconSearch,
   IconX,
 } from "@tabler/icons-react";
-import { useAction } from "next-safe-action/hooks";
+import { useApiAction as useAction } from "@/lib/api-client";
 import type {
   BetSession,
   GameType,
@@ -240,7 +240,7 @@ export function UserBetsTab({ userId }: { userId: string }) {
         header: "Bet ID",
         cell: ({ row }) => (
           <Link
-            href={`/bids/${encodeURIComponent(row.original.id)}`}
+            href={`/bids/detail?id=${encodeURIComponent(row.original.id)}`}
             className="inline-flex items-center gap-1 font-mono text-xs font-bold text-primary hover:underline"
           >
             <span>#{row.original.id.slice(0, 8)}</span>
@@ -256,7 +256,7 @@ export function UserBetsTab({ userId }: { userId: string }) {
           const b = row.original;
           return (
             <Link
-              href={`/markets/${encodeURIComponent(b.marketId)}`}
+              href={`/markets/detail?id=${encodeURIComponent(b.marketId)}`}
               className="inline-flex max-w-[180px] items-center gap-1 truncate text-xs font-bold text-foreground hover:text-primary hover:underline"
             >
               <span className="truncate">{b.market?.name || "Market"}</span>

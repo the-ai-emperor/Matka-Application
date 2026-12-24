@@ -10,7 +10,7 @@ import {
   IconLoader2,
   IconX,
 } from "@tabler/icons-react";
-import { useAction } from "next-safe-action/hooks";
+import { useApiAction as useAction } from "@/lib/api-client";
 import { useAuthStore } from "@repo/auth/stores/auth-store";
 import type {
   CreateDepositOrderResult,

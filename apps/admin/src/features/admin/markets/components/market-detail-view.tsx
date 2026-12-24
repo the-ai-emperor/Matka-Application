@@ -15,7 +15,7 @@ import {
   IconRefresh,
   IconTrash,
 } from "@tabler/icons-react";
-import { useAction } from "next-safe-action/hooks";
+import { useApiAction as useAction } from "@/lib/api-client";
 import type {
   CreateGameRateInput,
   CreateMarketHolidayInput,
@@ -365,7 +365,7 @@ export function MarketDetailView({
             </span>
             {isDeclared && todayResult ? (
               <Link
-                href={`/results/${encodeURIComponent(todayResult.id)}`}
+                href={`/results/detail?id=${encodeURIComponent(todayResult.id)}`}
                 className="inline-flex items-center gap-1 font-mono text-sm font-bold text-primary hover:underline"
               >
                 <span>{displayResult}</span>

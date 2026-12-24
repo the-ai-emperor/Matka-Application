@@ -44,7 +44,7 @@ export function getBonusColumns(
       ),
       cell: ({ row }) => (
         <Link
-          href={`/bonuses/${encodeURIComponent(row.original.id)}`}
+          href={`/bonuses/detail?id=${encodeURIComponent(row.original.id)}`}
           className="inline-flex items-center gap-1 font-mono text-xs font-semibold text-primary hover:underline"
         >
           <span>#{row.original.id.slice(0, 8)}</span>
@@ -81,7 +81,7 @@ export function getBonusColumns(
         const label = row.original.marketName || "Market Special";
         return (
           <Link
-            href={`/markets/${encodeURIComponent(row.original.marketId)}`}
+            href={`/markets/detail?id=${encodeURIComponent(row.original.marketId)}`}
             className="inline-flex max-w-[140px] items-center gap-1 truncate rounded border border-amber-500/20 bg-amber-500/10 px-1.5 py-0.5 text-[11px] font-semibold text-amber-500 hover:underline"
             title={label}
           >

@@ -1,87 +1,107 @@
-"use server";
-
-import { revalidateTag } from "next/cache";
-import {
-  declareMarketResultSchema,
-  deleteMarketResultSchema,
-  previewMarketResultSchema,
-  resultByDateSchema,
-  resultDetailsSchema,
-  resultForMarketSchema,
-  resultIdSchema,
+import type { SafeActionOutcome } from "@repo/auth/lib/action-result";
+import type {
+  DeclareMarketResultInput,
+  PreviewMarketResultInput,
+  ResultDetailsInput,
 } from "@repo/markets/schemas";
-import * as marketsService from "@repo/markets/server";
-import { adminAction } from "@/lib/safe-action.server";
+import type {
+  DeclareResultResponse,
+  DeleteResultResponse,
+  MarketResult,
+  PreviewResultResponse,
+  ResultDetailsResponse,
+  ResultsListDateSummary,
+} from "@repo/markets/types";
+import { adminApiRequest, toAdminActionOutcome } from "@/lib/api-client";
 
-export const getResultsByDateAction = adminAction
-  .metadata({ name: "admin.results.by_date" })
-  .inputSchema(resultByDateSchema)
-  .action(async ({ ctx, parsedInput }) => {
-    return marketsService.getResultsByDate(ctx.user, parsedInput.resultDate);
-  });
+export function getResultsByDateAction(input: {
+  resultDate: string;
+}): Promise<SafeActionOutcome<MarketResult[]>> {
+  return toAdminActionOutcome(() =>
+    adminApiRequest<MarketResult[]>("/api/v1/admin/results/by-date", {
+      method: "POST",
+      body: input,
+    }),
+  );
+}
 
-export const getResultForMarketAction = adminAction
-  .metadata({ name: "admin.results.for_market" })
-  .inputSchema(resultForMarketSchema)
-  .action(async ({ ctx, parsedInput }) => {
-    return marketsService.getResultForMarket(
-      ctx.user,
-      parsedInput.marketId,
-      parsedInput.resultDate,
-    );
-  });
+export function getResultForMarketAction(input: {
+  marketId: string;
+  resultDate: string;
+}): Promise<SafeActionOutcome<MarketResult | null>> {
+  return toAdminActionOutcome(() =>
+    adminApiRequest<MarketResult | null>("/api/v1/admin/results/for-market", {
+      method: "POST",
+      body: input,
+    }),
+  );
+}
 
-export const getResultByIdAction = adminAction
-  .metadata({ name: "admin.results.by_id" })
-  .inputSchema(resultIdSchema)
-  .action(async ({ ctx, parsedInput }) => {
-    return marketsService.getResultById(ctx.user, parsedInput.resultId);
-  });
+export function getResultByIdAction(input: {
+  resultId: string;
+}): Promise<SafeActionOutcome<MarketResult>> {
+  return toAdminActionOutcome(() =>
+    adminApiRequest<MarketResult>("/api/v1/admin/results/by-id", {
+      method: "POST",
+      body: input,
+    }),
+  );
+}
 
-export const getResultsListDateSummaryAction = adminAction
-  .metadata({ name: "admin.results.list_summary" })
-  .inputSchema(resultByDateSchema)
-  .action(async ({ ctx, parsedInput }) => {
-    return marketsService.getResultsListDateSummary(
-      ctx.user,
-      parsedInput.resultDate,
-    );
-  });
+export function getResultsListDateSummaryAction(input: {
+  resultDate: string;
+}): Promise<SafeActionOutcome<ResultsListDateSummary>> {
+  return toAdminActionOutcome(() =>
+    adminApiRequest<ResultsListDateSummary>(
+      "/api/v1/admin/results/list-summary",
+      {
+        method: "POST",
+        body: input,
+      },
+    ),
+  );
+}
 
-export const previewMarketResultAction = adminAction
-  .metadata({ name: "admin.results.preview" })
-  .inputSchema(previewMarketResultSchema)
-  .action(async ({ ctx, parsedInput }) => {
-    return marketsService.previewMarketResult(ctx.user, parsedInput);
-  });
+export function previewMarketResultAction(
+  input: PreviewMarketResultInput,
+): Promise<SafeActionOutcome<PreviewResultResponse>> {
+  return toAdminActionOutcome(() =>
+    adminApiRequest<PreviewResultResponse>("/api/v1/admin/results/preview", {
+      method: "POST",
+      body: input,
+    }),
+  );
+}
 
-export const getResultDetailsAction = adminAction
-  .metadata({ name: "admin.results.details" })
-  .inputSchema(resultDetailsSchema)
-  .action(async ({ ctx, parsedInput }) => {
-    return marketsService.getResultDetailsForAdmin(ctx.user, parsedInput);
-  });
+export function getResultDetailsAction(
+  input: ResultDetailsInput,
+): Promise<SafeActionOutcome<ResultDetailsResponse>> {
+  return toAdminActionOutcome(() =>
+    adminApiRequest<ResultDetailsResponse>("/api/v1/admin/results/details", {
+      method: "POST",
+      body: input,
+    }),
+  );
+}
 
-export const declareMarketResultAction = adminAction
-  .metadata({ name: "admin.results.declare" })
-  .inputSchema(declareMarketResultSchema)
-  .action(async ({ ctx, parsedInput }) => {
-    const response = await marketsService.declareMarketResult(
-      ctx.user,
-      parsedInput,
-    );
-    revalidateTag("markets", "max");
-    return response;
-  });
+export function declareMarketResultAction(
+  input: DeclareMarketResultInput,
+): Promise<SafeActionOutcome<DeclareResultResponse>> {
+  return toAdminActionOutcome(() =>
+    adminApiRequest<DeclareResultResponse>("/api/v1/admin/results/declare", {
+      method: "POST",
+      body: input,
+    }),
+  );
+}
 
-export const deleteMarketResultAction = adminAction
-  .metadata({ name: "admin.results.delete" })
-  .inputSchema(deleteMarketResultSchema)
-  .action(async ({ ctx, parsedInput }) => {
-    const response = await marketsService.deleteMarketResult(
-      ctx.user,
-      parsedInput.resultId,
-    );
-    revalidateTag("markets", "max");
-    return response;
-  });
+export function deleteMarketResultAction(input: {
+  resultId: string;
+}): Promise<SafeActionOutcome<DeleteResultResponse>> {
+  return toAdminActionOutcome(() =>
+    adminApiRequest<DeleteResultResponse>("/api/v1/admin/results/delete", {
+      method: "POST",
+      body: input,
+    }),
+  );
+}

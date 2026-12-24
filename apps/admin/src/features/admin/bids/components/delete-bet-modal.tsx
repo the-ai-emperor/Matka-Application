@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { IconAlertTriangle } from "@tabler/icons-react";
-import { useAction } from "next-safe-action/hooks";
+import { useApiAction as useAction } from "@/lib/api-client";
 import type { MarketBetWithDetails } from "@repo/markets/types";
 import { formatRupees } from "@repo/transactions/utils";
 import { Button } from "@repo/ui/components/ui/button";

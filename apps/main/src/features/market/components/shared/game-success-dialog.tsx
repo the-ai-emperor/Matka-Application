@@ -91,7 +91,7 @@ export function GameSuccessDialog({
             </Link>
 
             <Link
-              href={`/market/${marketId}`}
+              href={`/market?id=${encodeURIComponent(marketId)}`}
               className={cn(
                 buttonVariants({ variant: "outline", size: "sm" }),
                 "gap-1.5 border border-border text-xs font-semibold",

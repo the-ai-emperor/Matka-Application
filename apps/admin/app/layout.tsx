@@ -3,12 +3,8 @@ import { Geist, Geist_Mono, Inter } from "next/font/google";
 import { siteConfig } from "@repo/config";
 import logo from "@repo/config/logo.png";
 import { cn } from "@repo/ui/lib/utils";
-import { AdminLoginOverlay } from "@/features/admin/auth/components/admin-login-overlay";
-import { AdminShell } from "@/features/admin/components/admin-shell";
-import { getCurrentAuth } from "@/lib/auth.server";
+import { AdminAuthGate } from "@/features/admin/auth/components/admin-auth-gate";
 import "./globals.css";
-
-export const dynamic = "force-dynamic";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
 
@@ -28,9 +24,11 @@ export const metadata: Metadata = {
   icons: [logo.src],
 };
 
-export default async function RootLayout({ children }: LayoutProps<"/">) {
-  const session = await getCurrentAuth();
-
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
     <html
       lang="en"
@@ -45,7 +43,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
     >
       <body className="flex min-h-full flex-col">
-        {session ? <AdminShell>{children}</AdminShell> : <AdminLoginOverlay />}
+        <AdminAuthGate>{children}</AdminAuthGate>
       </body>
     </html>
   );

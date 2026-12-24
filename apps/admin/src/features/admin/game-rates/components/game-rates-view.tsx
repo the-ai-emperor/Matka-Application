@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useAction } from "next-safe-action/hooks";
+import { useApiAction as useAction } from "@/lib/api-client";
 import { IconPlus, IconRefresh } from "@tabler/icons-react";
 import type { CreateGameRateInput } from "@repo/markets/schemas";
 import type { AdminGameRatesData, GameRate, Market } from "@repo/markets/types";

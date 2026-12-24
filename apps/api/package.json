@@ -12,12 +12,18 @@
   },
   "dependencies": {
     "@hono/node-server": "^1.19.14",
+    "@repo/auth": "workspace:*",
+    "@repo/bonuses": "workspace:*",
+    "@repo/config": "workspace:*",
     "@repo/core": "workspace:*",
     "@repo/database": "workspace:*",
     "@repo/markets": "workspace:*",
+    "@repo/referrals": "workspace:*",
     "@repo/settings": "workspace:*",
+    "@repo/transactions": "workspace:*",
     "drizzle-orm": "1.0.0-rc.6",
     "hono": "^4.12.27",
+    "jose": "^6.1.3",
     "zod": "catalog:"
   },
   "devDependencies": {

@@ -132,7 +132,7 @@ export function ResultsMarketTable({
           }
           return (
             <Link
-              href={`/results/${encodeURIComponent(res.id)}`}
+              href={`/results/detail?id=${encodeURIComponent(res.id)}`}
               className="inline-flex items-center gap-1 font-mono text-xs font-semibold text-primary hover:underline"
             >
               <span>{res.id.slice(0, 8)}</span>
@@ -153,7 +153,7 @@ export function ResultsMarketTable({
         ),
         cell: ({ row }) => (
           <Link
-            href={`/markets/${encodeURIComponent(row.original.id)}`}
+            href={`/markets/detail?id=${encodeURIComponent(row.original.id)}`}
             className="inline-flex items-center gap-1.5 text-left text-xs font-bold text-primary hover:underline"
           >
             <span>{row.original.name}</span>

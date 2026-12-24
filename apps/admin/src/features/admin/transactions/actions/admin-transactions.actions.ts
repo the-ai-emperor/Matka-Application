@@ -1,92 +1,100 @@
-"use server";
-
-import { revalidatePath } from "next/cache";
-import {
-  adminWalletAdjustmentSchema,
-  listTransactionsSchema,
-  transactionIdSchema,
-  transactionStatsParamsSchema,
-  updateTransactionDetailsSchema,
-  updateTransactionStatusSchema,
+import type { SafeActionOutcome } from "@repo/auth/lib/action-result";
+import type {
+  AdminWalletAdjustmentInput,
+  ListTransactionsInput,
+  TransactionStatsParamsInput,
+  UpdateTransactionDetailsInput,
+  UpdateTransactionStatusInput,
 } from "@repo/transactions/schemas";
-import * as transactionsService from "@repo/transactions/server";
-import { adminAction } from "@/lib/safe-action.server";
+import type {
+  ListTransactionsResult,
+  Transaction,
+  TransactionStats,
+} from "@repo/transactions/types";
+import { adminApiRequest, toAdminActionOutcome } from "@/lib/api-client";
 
-export const listTransactionsAction = adminAction
-  .metadata({ name: "admin.transactions.list" })
-  .inputSchema(listTransactionsSchema)
-  .action(async ({ ctx, parsedInput }) => {
-    return transactionsService.listTransactionsForAdmin(ctx.user, parsedInput);
-  });
+export function listTransactionsAction(
+  input: ListTransactionsInput,
+): Promise<SafeActionOutcome<ListTransactionsResult>> {
+  return toAdminActionOutcome(() =>
+    adminApiRequest<ListTransactionsResult>(
+      "/api/v1/admin/transactions/list",
+      {
+        method: "POST",
+        body: input,
+      },
+    ),
+  );
+}
 
-export const getTransactionStatsAction = adminAction
-  .metadata({ name: "admin.transactions.stats" })
-  .inputSchema(transactionStatsParamsSchema)
-  .action(async ({ ctx, parsedInput }) => {
-    return transactionsService.getTransactionStatsForAdmin(
-      ctx.user,
-      parsedInput,
-    );
-  });
+export function getTransactionStatsAction(
+  input: TransactionStatsParamsInput,
+): Promise<SafeActionOutcome<TransactionStats>> {
+  return toAdminActionOutcome(() =>
+    adminApiRequest<TransactionStats>("/api/v1/admin/transactions/stats", {
+      method: "POST",
+      body: input,
+    }),
+  );
+}
 
-export const getTransactionDetailAction = adminAction
-  .metadata({ name: "admin.transactions.detail" })
-  .inputSchema(transactionIdSchema)
-  .action(async ({ ctx, parsedInput }) => {
-    return transactionsService.getTransactionByIdForAdmin(
-      ctx.user,
-      parsedInput.id,
-    );
-  });
+export function getTransactionDetailAction(input: {
+  id: string;
+}): Promise<SafeActionOutcome<Transaction>> {
+  return toAdminActionOutcome(() =>
+    adminApiRequest<Transaction>("/api/v1/admin/transactions/detail", {
+      method: "POST",
+      body: input,
+    }),
+  );
+}
 
-export const updateTransactionStatusAction = adminAction
-  .metadata({ name: "admin.transactions.update_status" })
-  .inputSchema(updateTransactionStatusSchema)
-  .action(async ({ ctx, parsedInput }) => {
-    const res = await transactionsService.updateTransactionStatusByAdmin(
-      ctx.user,
-      parsedInput,
-    );
-    revalidatePath("/");
-    revalidatePath("/transactions");
-    return res;
-  });
+export function updateTransactionStatusAction(
+  input: UpdateTransactionStatusInput,
+): Promise<SafeActionOutcome<Transaction>> {
+  return toAdminActionOutcome(() =>
+    adminApiRequest<Transaction>("/api/v1/admin/transactions/update-status", {
+      method: "POST",
+      body: input,
+    }),
+  );
+}
 
-export const updateTransactionDetailsAction = adminAction
-  .metadata({ name: "admin.transactions.update" })
-  .inputSchema(updateTransactionDetailsSchema)
-  .action(async ({ ctx, parsedInput }) => {
-    const res = await transactionsService.updateTransactionDetailsByAdmin(
-      ctx.user,
-      parsedInput,
-    );
-    revalidatePath("/");
-    revalidatePath("/transactions");
-    return res;
-  });
+export function updateTransactionDetailsAction(
+  input: UpdateTransactionDetailsInput,
+): Promise<SafeActionOutcome<Transaction>> {
+  return toAdminActionOutcome(() =>
+    adminApiRequest<Transaction>("/api/v1/admin/transactions/update", {
+      method: "POST",
+      body: input,
+    }),
+  );
+}
 
-export const deleteTransactionAction = adminAction
-  .metadata({ name: "admin.transactions.delete" })
-  .inputSchema(transactionIdSchema)
-  .action(async ({ ctx, parsedInput }) => {
-    const res = await transactionsService.deleteTransactionByAdmin(
-      ctx.user,
-      parsedInput.id,
-    );
-    revalidatePath("/");
-    revalidatePath("/transactions");
-    return res;
-  });
+export function deleteTransactionAction(input: {
+  id: string;
+}): Promise<SafeActionOutcome<{ readonly deleted: true }>> {
+  return toAdminActionOutcome(() =>
+    adminApiRequest<{ readonly deleted: true }>(
+      "/api/v1/admin/transactions/delete",
+      {
+        method: "POST",
+        body: input,
+      },
+    ),
+  );
+}
 
-export const adjustUserWalletFundsAction = adminAction
-  .metadata({ name: "admin.transactions.adjust_wallet_funds" })
-  .inputSchema(adminWalletAdjustmentSchema)
-  .action(async ({ ctx, parsedInput }) => {
-    const res = await transactionsService.adjustUserWalletByAdmin(
-      ctx.user,
-      parsedInput,
-    );
-    revalidatePath("/");
-    revalidatePath("/transactions");
-    return res;
-  });
+export function adjustUserWalletFundsAction(
+  input: AdminWalletAdjustmentInput,
+): Promise<SafeActionOutcome<{ transaction: Transaction; balance: number }>> {
+  return toAdminActionOutcome(() =>
+    adminApiRequest<{ transaction: Transaction; balance: number }>(
+      "/api/v1/admin/transactions/adjust-wallet",
+      {
+        method: "POST",
+        body: input,
+      },
+    ),
+  );
+}

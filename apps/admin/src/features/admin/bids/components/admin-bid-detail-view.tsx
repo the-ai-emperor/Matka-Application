@@ -26,7 +26,7 @@ import {
   IconTrash,
   IconTrophy,
 } from "@tabler/icons-react";
-import { useAction } from "next-safe-action/hooks";
+import { useApiAction as useAction } from "@/lib/api-client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import * as React from "react";
@@ -258,7 +258,7 @@ export function AdminBidDetailView({
             </span>
             {bet.resultId ? (
               <Link
-                href={`/results/${encodeURIComponent(bet.resultId)}`}
+                href={`/results/detail?id=${encodeURIComponent(bet.resultId)}`}
                 className="inline-flex items-center gap-1 font-mono text-sm font-bold text-primary hover:underline"
               >
                 <span>{formatResultString(bet.result)}</span>
@@ -341,7 +341,7 @@ export function AdminBidDetailView({
                   User Name
                 </span>
                 <Link
-                  href={`/user/${encodeURIComponent(bet.authId)}`}
+                  href={`/user/detail?id=${encodeURIComponent(bet.authId)}`}
                   className="inline-flex items-center gap-1 truncate font-semibold text-primary hover:underline"
                 >
                   <span className="truncate">{userName}</span>
@@ -357,7 +357,7 @@ export function AdminBidDetailView({
               <div className="flex items-center justify-between gap-3 py-2">
                 <span className="shrink-0 text-muted-foreground">Market</span>
                 <Link
-                  href={`/markets/${encodeURIComponent(bet.marketId)}`}
+                  href={`/markets/detail?id=${encodeURIComponent(bet.marketId)}`}
                   className="inline-flex items-center gap-1 truncate font-semibold text-primary hover:underline"
                 >
                   <span className="truncate">
@@ -444,7 +444,7 @@ export function AdminBidDetailView({
                 <span className="shrink-0 text-muted-foreground">Result</span>
                 {bet.resultId ? (
                   <Link
-                    href={`/results/${encodeURIComponent(bet.resultId)}`}
+                    href={`/results/detail?id=${encodeURIComponent(bet.resultId)}`}
                     className="inline-flex items-center gap-1 font-mono font-bold text-primary hover:underline"
                   >
                     <span>{formatResultString(bet.result)}</span>

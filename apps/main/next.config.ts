@@ -18,10 +18,11 @@ for (const file of [
 }
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  output: "standalone",
-  outputFileTracingRoot: repoRoot,
+  output: "export",
   poweredByHeader: false,
+  images: {
+    unoptimized: true,
+  },
   reactCompiler: true,
   devIndicators: {
     position: "bottom-right",

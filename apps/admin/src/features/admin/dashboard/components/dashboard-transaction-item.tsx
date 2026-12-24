@@ -41,7 +41,7 @@ export function DashboardTransactionItem({
       <div className="min-w-0 space-y-0.5">
         <div className="flex flex-wrap items-center gap-1.5">
           <Link
-            href={`/user/${encodeURIComponent(tx.authId)}`}
+            href={`/user/detail?id=${encodeURIComponent(tx.authId)}`}
             className="max-w-[120px] truncate font-bold text-foreground hover:text-primary hover:underline sm:max-w-[160px]"
             title={userName}
           >
@@ -52,7 +52,7 @@ export function DashboardTransactionItem({
         <div className="flex items-center gap-2 text-[10px] text-muted-foreground">
           <span>{dateTimeFormatter.format(new Date(tx.createdAt))}</span>
           <Link
-            href={`/transactions/${encodeURIComponent(tx.id)}`}
+            href={`/transactions/detail?id=${encodeURIComponent(tx.id)}`}
             className="inline-flex items-center gap-0.5 font-mono text-primary hover:underline"
             title="View transaction details"
           >

@@ -55,7 +55,7 @@ export function AdminBonusesTopTable({ items }: { items: TopBonusStatItem[] }) {
                     </td>
                     <td className="px-3 py-2.5">
                       <Link
-                        href={`/bonuses/${encodeURIComponent(item.id)}`}
+                        href={`/bonuses/detail?id=${encodeURIComponent(item.id)}`}
                         className="inline-flex items-center gap-1.5 font-semibold text-foreground transition-colors hover:text-primary"
                       >
                         <span>{item.name}</span>

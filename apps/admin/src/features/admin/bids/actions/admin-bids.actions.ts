@@ -1,56 +1,67 @@
-"use server";
-
-import { revalidatePath, revalidateTag } from "next/cache";
-import {
-  betIdSchema,
-  bidsOverviewSchema,
-  listBetsSchema,
-  updateBetSchema,
+import type { SafeActionOutcome } from "@repo/auth/lib/action-result";
+import type {
+  BidsOverviewInput,
+  ListBetsInput,
+  UpdateBetInput,
 } from "@repo/markets/schemas";
-import * as marketsService from "@repo/markets/server";
-import { adminAction } from "@/lib/safe-action.server";
+import type {
+  AdminBidsOverviewData,
+  ListBetsResult,
+  MarketBetWithDetails,
+} from "@repo/markets/types";
+import { adminApiRequest, toAdminActionOutcome } from "@/lib/api-client";
 
-export const listAdminBetsAction = adminAction
-  .metadata({ name: "admin.bids.list" })
-  .inputSchema(listBetsSchema)
-  .action(async ({ ctx, parsedInput }) => {
-    return marketsService.listBetsForAdmin(ctx.user, parsedInput);
-  });
+export function listAdminBetsAction(
+  input: ListBetsInput,
+): Promise<SafeActionOutcome<ListBetsResult>> {
+  return toAdminActionOutcome(() =>
+    adminApiRequest<ListBetsResult>("/api/v1/admin/bids/list", {
+      method: "POST",
+      body: input,
+    }),
+  );
+}
 
-export const getAdminBidsOverviewAction = adminAction
-  .metadata({ name: "admin.bids.overview" })
-  .inputSchema(bidsOverviewSchema)
-  .action(async ({ ctx, parsedInput }) => {
-    return marketsService.getAdminBidsOverview(ctx.user, parsedInput);
-  });
+export function getAdminBidsOverviewAction(
+  input: BidsOverviewInput,
+): Promise<SafeActionOutcome<AdminBidsOverviewData>> {
+  return toAdminActionOutcome(() =>
+    adminApiRequest<AdminBidsOverviewData>("/api/v1/admin/bids/overview", {
+      method: "POST",
+      body: input,
+    }),
+  );
+}
 
-export const getAdminBetByIdAction = adminAction
-  .metadata({ name: "admin.bids.get_by_id" })
-  .inputSchema(betIdSchema)
-  .action(async ({ ctx, parsedInput }) => {
-    return marketsService.getBetByIdForAdmin(ctx.user, parsedInput.id);
-  });
+export function getAdminBetByIdAction(input: {
+  id: string;
+}): Promise<SafeActionOutcome<MarketBetWithDetails>> {
+  return toAdminActionOutcome(() =>
+    adminApiRequest<MarketBetWithDetails>("/api/v1/admin/bids/get", {
+      method: "POST",
+      body: input,
+    }),
+  );
+}
 
-export const updateAdminBetAction = adminAction
-  .metadata({ name: "admin.bids.update" })
-  .inputSchema(updateBetSchema)
-  .action(async ({ ctx, parsedInput }) => {
-    const updated = await marketsService.updateBetByAdmin(
-      ctx.user,
-      parsedInput,
-    );
-    revalidateTag(`user:${updated.authId}`, "max");
-    revalidatePath("/");
-    revalidatePath("/bids");
-    return updated;
-  });
+export function updateAdminBetAction(
+  input: UpdateBetInput,
+): Promise<SafeActionOutcome<MarketBetWithDetails>> {
+  return toAdminActionOutcome(() =>
+    adminApiRequest<MarketBetWithDetails>("/api/v1/admin/bids/update", {
+      method: "POST",
+      body: input,
+    }),
+  );
+}
 
-export const deleteAdminBetAction = adminAction
-  .metadata({ name: "admin.bids.delete" })
-  .inputSchema(betIdSchema)
-  .action(async ({ ctx, parsedInput }) => {
-    const res = await marketsService.deleteBetByAdmin(ctx.user, parsedInput.id);
-    revalidatePath("/");
-    revalidatePath("/bids");
-    return res;
-  });
+export function deleteAdminBetAction(input: {
+  id: string;
+}): Promise<SafeActionOutcome<{ id: string }>> {
+  return toAdminActionOutcome(() =>
+    adminApiRequest<{ id: string }>("/api/v1/admin/bids/delete", {
+      method: "POST",
+      body: input,
+    }),
+  );
+}

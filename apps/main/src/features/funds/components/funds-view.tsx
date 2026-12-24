@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { IconCheck, IconX } from "@tabler/icons-react";
-import { useAction } from "next-safe-action/hooks";
+import { useApiAction as useAction } from "@/lib/api-client";
 import { useAuthStore } from "@repo/auth/stores/auth-store";
 import type { WalletStatus } from "@repo/auth/types";
 import type {

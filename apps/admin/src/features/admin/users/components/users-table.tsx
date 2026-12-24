@@ -123,7 +123,7 @@ export function UsersTable({
         ),
         cell: ({ row }) => (
           <Link
-            href={`/user/${encodeURIComponent(row.original.id)}`}
+            href={`/user/detail?id=${encodeURIComponent(row.original.id)}`}
             className="inline-flex cursor-pointer items-center gap-1 text-xs font-bold text-primary hover:underline"
           >
             <span>{row.original.name || "Unnamed"}</span>

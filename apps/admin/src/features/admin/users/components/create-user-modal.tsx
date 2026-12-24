@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useAction } from "next-safe-action/hooks";
+import { useApiAction as useAction } from "@/lib/api-client";
 import { IconLoader2, IconLock, IconPhone } from "@tabler/icons-react";
 import { AuthInput } from "@repo/auth/components/auth-input";
 import { PhoneInput } from "@repo/auth/components/phone-input";

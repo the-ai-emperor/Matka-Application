@@ -117,7 +117,7 @@ export function AdminReferralsTable({
           const r = row.original.referrer;
           return (
             <Link
-              href={`/user/${encodeURIComponent(r.id)}`}
+              href={`/user/detail?id=${encodeURIComponent(r.id)}`}
               className="inline-flex items-center gap-1 truncate font-bold text-primary hover:underline"
             >
               <span className="truncate">{r.name || "Player"}</span>
@@ -145,7 +145,7 @@ export function AdminReferralsTable({
           const u = row.original.referredUser;
           return (
             <Link
-              href={`/user/${encodeURIComponent(u.id)}`}
+              href={`/user/detail?id=${encodeURIComponent(u.id)}`}
               className="inline-flex items-center gap-1 truncate font-bold text-primary hover:underline"
             >
               <span className="truncate">{u.name || "Player"}</span>

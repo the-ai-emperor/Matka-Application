@@ -71,7 +71,7 @@ async function requestJson<T>(
   }
 
   try {
-    const response = await fetch(`${siteConfig.apps.mainUrl}${path}`, {
+    const response = await fetch(`${siteConfig.apps.apiUrl}${path}`, {
       method: options.method ?? "GET",
       headers,
       body:

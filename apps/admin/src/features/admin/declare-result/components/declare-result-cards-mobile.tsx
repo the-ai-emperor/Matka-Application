@@ -52,7 +52,7 @@ export function DeclareResultCardsMobile({
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0 space-y-0.5">
                 <Link
-                  href={`/user/${encodeURIComponent(bet.authId)}`}
+                  href={`/user/detail?id=${encodeURIComponent(bet.authId)}`}
                   className="inline-flex items-center gap-1 truncate text-xs font-bold text-primary hover:underline"
                 >
                   <span className="truncate">{bet.userName || "Player"}</span>

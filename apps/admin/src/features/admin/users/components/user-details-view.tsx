@@ -15,7 +15,7 @@ import {
   IconUser,
   IconWallet,
 } from "@tabler/icons-react";
-import { useAction } from "next-safe-action/hooks";
+import { useApiAction as useAction } from "@/lib/api-client";
 import type { AdminAuthUser } from "@repo/auth/types";
 import type { BetStats } from "@repo/markets/types";
 import { Button } from "@repo/ui/components/ui/button";

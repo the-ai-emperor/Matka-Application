@@ -154,7 +154,7 @@ export function AdminBidsTable({
         header: "Bet ID",
         cell: ({ row }) => (
           <Link
-            href={`/bids/${encodeURIComponent(row.original.id)}`}
+            href={`/bids/detail?id=${encodeURIComponent(row.original.id)}`}
             className="inline-flex items-center gap-1 font-mono text-xs font-semibold text-primary hover:underline"
           >
             <span>{row.original.id.slice(0, 8)}</span>
@@ -174,7 +174,7 @@ export function AdminBidsTable({
         ),
         cell: ({ row }) => (
           <Link
-            href={`/user/${encodeURIComponent(row.original.authId)}`}
+            href={`/user/detail?id=${encodeURIComponent(row.original.authId)}`}
             className="inline-flex items-center gap-1 truncate text-xs font-bold text-primary hover:underline"
           >
             <span className="truncate">
@@ -196,7 +196,7 @@ export function AdminBidsTable({
         header: "Market",
         cell: ({ row }) => (
           <Link
-            href={`/markets/${encodeURIComponent(row.original.marketId)}`}
+            href={`/markets/detail?id=${encodeURIComponent(row.original.marketId)}`}
             className="inline-flex items-center gap-1 text-xs font-semibold text-foreground hover:text-primary hover:underline"
           >
             <span>{row.original.market?.name || "—"}</span>
@@ -350,7 +350,7 @@ export function AdminBidsTable({
           if (resultId) {
             return (
               <Link
-                href={`/results/${encodeURIComponent(resultId)}`}
+                href={`/results/detail?id=${encodeURIComponent(resultId)}`}
                 className="inline-flex items-center gap-1 rounded border border-primary/30 bg-primary/10 px-2 py-0.5 font-mono text-xs font-bold text-primary hover:bg-primary/20"
               >
                 <span>{outcome}</span>

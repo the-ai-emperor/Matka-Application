@@ -1,45 +1,66 @@
-"use server";
-
-import {
-  createGameRateSchema,
-  gameRateIdSchema,
-  listGameRatesSchema,
-  updateGameRateSchema,
+import type { SafeActionOutcome } from "@repo/auth/lib/action-result";
+import type {
+  CreateGameRateInput,
+  ListGameRatesInput,
+  UpdateGameRateInput,
 } from "@repo/markets/schemas";
-import * as marketsService from "@repo/markets/server";
-import { adminAction } from "@/lib/safe-action.server";
+import type { AdminGameRatesData, GameRate } from "@repo/markets/types";
+import { adminApiRequest, toAdminActionOutcome } from "@/lib/api-client";
 
-export const listGameRatesAction = adminAction
-  .metadata({ name: "admin.game-rates.list" })
-  .inputSchema(listGameRatesSchema)
-  .action(async ({ ctx, parsedInput }) => {
-    return marketsService.listGameRatesForAdmin(ctx.user, parsedInput);
-  });
+export function listGameRatesAction(
+  input: ListGameRatesInput = {},
+): Promise<SafeActionOutcome<AdminGameRatesData>> {
+  return toAdminActionOutcome(() =>
+    adminApiRequest<AdminGameRatesData>("/api/v1/admin/game-rates/list", {
+      method: "POST",
+      body: input,
+    }),
+  );
+}
 
-export const getGameRateDetailsAction = adminAction
-  .metadata({ name: "admin.game-rates.get" })
-  .inputSchema(gameRateIdSchema)
-  .action(async ({ ctx, parsedInput }) => {
-    return marketsService.getGameRateByIdForAdmin(ctx.user, parsedInput.id);
-  });
+export function getGameRateDetailsAction(input: {
+  id: string;
+}): Promise<SafeActionOutcome<GameRate | null>> {
+  return toAdminActionOutcome(() =>
+    adminApiRequest<GameRate | null>("/api/v1/admin/game-rates/get", {
+      method: "POST",
+      body: input,
+    }),
+  );
+}
 
-export const createGameRateAction = adminAction
-  .metadata({ name: "admin.game-rates.create" })
-  .inputSchema(createGameRateSchema)
-  .action(async ({ ctx, parsedInput }) => {
-    return marketsService.createGameRateByAdmin(ctx.user, parsedInput);
-  });
+export function createGameRateAction(
+  input: CreateGameRateInput,
+): Promise<SafeActionOutcome<GameRate>> {
+  return toAdminActionOutcome(() =>
+    adminApiRequest<GameRate>("/api/v1/admin/game-rates/create", {
+      method: "POST",
+      body: input,
+    }),
+  );
+}
 
-export const updateGameRateAction = adminAction
-  .metadata({ name: "admin.game-rates.update" })
-  .inputSchema(updateGameRateSchema)
-  .action(async ({ ctx, parsedInput }) => {
-    return marketsService.updateGameRateByAdmin(ctx.user, parsedInput);
-  });
+export function updateGameRateAction(
+  input: UpdateGameRateInput,
+): Promise<SafeActionOutcome<GameRate>> {
+  return toAdminActionOutcome(() =>
+    adminApiRequest<GameRate>("/api/v1/admin/game-rates/update", {
+      method: "POST",
+      body: input,
+    }),
+  );
+}
 
-export const deleteGameRateAction = adminAction
-  .metadata({ name: "admin.game-rates.delete" })
-  .inputSchema(gameRateIdSchema)
-  .action(async ({ ctx, parsedInput }) => {
-    return marketsService.deleteGameRateByAdmin(ctx.user, parsedInput.id);
-  });
+export function deleteGameRateAction(input: {
+  id: string;
+}): Promise<SafeActionOutcome<{ readonly deleted: true }>> {
+  return toAdminActionOutcome(() =>
+    adminApiRequest<{ readonly deleted: true }>(
+      "/api/v1/admin/game-rates/delete",
+      {
+        method: "POST",
+        body: input,
+      },
+    ),
+  );
+}

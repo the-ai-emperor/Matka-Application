@@ -74,7 +74,7 @@ export function getDeclareResultColumns(
         return (
           <div className="flex min-w-0 items-center gap-1.5">
             <Link
-              href={`/user/${encodeURIComponent(b.authId)}`}
+              href={`/user/detail?id=${encodeURIComponent(b.authId)}`}
               className="inline-flex items-center gap-1 truncate text-xs font-bold text-primary hover:underline sm:text-sm"
             >
               <span className="truncate">{b.userName || "Player"}</span>

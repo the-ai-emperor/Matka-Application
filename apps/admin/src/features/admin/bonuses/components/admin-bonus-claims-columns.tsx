@@ -65,7 +65,7 @@ export const bonusClaimsColumns: ColumnDef<BonusClaimItem>[] = [
     ),
     cell: ({ row }) => (
       <Link
-        href={`/user/${encodeURIComponent(row.original.authId)}`}
+        href={`/user/detail?id=${encodeURIComponent(row.original.authId)}`}
         className="inline-flex max-w-[140px] items-center gap-1 truncate text-xs font-semibold text-primary hover:underline"
       >
         <span className="truncate">{row.original.userName || "Player"}</span>
@@ -112,7 +112,7 @@ export const bonusClaimsColumns: ColumnDef<BonusClaimItem>[] = [
       if (bonusKind === "first_deposit" || bonusKind === "min_deposit_amount") {
         return (
           <Link
-            href={`/transactions/${encodeURIComponent(refId)}`}
+            href={`/transactions/detail?id=${encodeURIComponent(refId)}`}
             className="inline-flex items-center gap-1 font-mono text-xs text-primary hover:underline"
             title="View Qualifying Deposit Transaction"
           >
@@ -124,7 +124,7 @@ export const bonusClaimsColumns: ColumnDef<BonusClaimItem>[] = [
       if (bonusKind === "referral" || bonusKind === "referred") {
         return (
           <Link
-            href={`/user/${encodeURIComponent(refId)}`}
+            href={`/user/detail?id=${encodeURIComponent(refId)}`}
             className="inline-flex items-center gap-1 font-mono text-xs text-primary hover:underline"
             title="View Related User"
           >
@@ -152,7 +152,7 @@ export const bonusClaimsColumns: ColumnDef<BonusClaimItem>[] = [
       }
       return (
         <Link
-          href={`/transactions/${encodeURIComponent(txId)}`}
+          href={`/transactions/detail?id=${encodeURIComponent(txId)}`}
           className="inline-flex items-center gap-1 font-mono text-xs text-primary hover:underline"
           title="View Bonus Transaction"
         >

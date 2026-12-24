@@ -6,7 +6,7 @@ import {
   IconChevronRight,
   IconReceipt2,
 } from "@tabler/icons-react";
-import { useAction } from "next-safe-action/hooks";
+import { useApiAction as useAction } from "@/lib/api-client";
 import type { DateRange } from "@repo/common/components/date-range-picker";
 import type {
   ListTransactionsResult,

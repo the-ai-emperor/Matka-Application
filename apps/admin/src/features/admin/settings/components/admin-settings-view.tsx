@@ -149,7 +149,7 @@ export function AdminSettingsView({
             {SETTINGS_CATEGORIES.map((category) => (
               <Link
                 key={category.key}
-                href={`/settings/${category.key}`}
+                href={`/settings/detail?category=${category.key}`}
                 className="inline-flex items-center gap-2.5 rounded-xl border border-border/60 bg-card/70 px-3.5 py-2.5 shadow-2xs transition-all hover:border-primary/40 hover:bg-card"
               >
                 <div

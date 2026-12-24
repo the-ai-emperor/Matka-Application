@@ -1,18 +1,15 @@
-"use server";
+import type { SafeActionOutcome } from "@repo/auth/lib/action-result";
+import { adminApiRequest, toAdminActionOutcome } from "@/lib/api-client";
+import type { AdminDashboardData } from "../types";
 
-import { z } from "zod";
-import { adminAction } from "@/lib/safe-action.server";
-import { fetchAdminDashboardData } from "../lib/dashboard-data.server";
-
-const dashboardFilterSchema = z.object({
-  dateFrom: z.string().trim().optional(),
-  dateTo: z.string().trim().optional(),
-});
-
-export const getAdminDashboardDataAction = adminAction
-  .metadata({ name: "admin.dashboard.overview" })
-  .inputSchema(dashboardFilterSchema)
-  .action(async ({ ctx, parsedInput }) => {
-    return fetchAdminDashboardData(ctx.user, parsedInput);
-  });
-
+export function getAdminDashboardDataAction(input: {
+  dateFrom?: string;
+  dateTo?: string;
+}): Promise<SafeActionOutcome<AdminDashboardData>> {
+  return toAdminActionOutcome(() =>
+    adminApiRequest<AdminDashboardData>("/api/v1/admin/dashboard", {
+      method: "POST",
+      body: input,
+    }),
+  );
+}

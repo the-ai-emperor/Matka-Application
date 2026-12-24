@@ -140,7 +140,7 @@ function getBonusPopupAction(bonus: BonusItem): {
       if (bonus.marketId) {
         return {
           label: "Bet Now",
-          href: `/market/${encodeURIComponent(bonus.marketId)}`,
+          href: `/market?id=${encodeURIComponent(bonus.marketId)}`,
         };
       }
       return { label: "Play Now", href: "/" };

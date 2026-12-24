@@ -1,63 +1,100 @@
-"use server";
-
-import {
-  createMarketHolidaySchema,
-  createMarketSchema,
-  marketDashboardSummarySchema,
-  marketHolidayIdSchema,
-  marketIdSchema,
-  updateMarketSchema,
+import type { SafeActionOutcome } from "@repo/auth/lib/action-result";
+import type {
+  CreateMarketHolidayInput,
+  CreateMarketInput,
+  MarketDashboardSummaryInput,
+  UpdateMarketInput,
 } from "@repo/markets/schemas";
-import * as marketsService from "@repo/markets/server";
-import { adminAction } from "@/lib/safe-action.server";
+import type {
+  AdminMarketsData,
+  Market,
+  MarketDashboardSummary,
+  MarketHoliday,
+} from "@repo/markets/types";
+import { adminApiRequest, toAdminActionOutcome } from "@/lib/api-client";
 
-export const listMarketsAction = adminAction
-  .metadata({ name: "admin.markets.list" })
-  .action(async ({ ctx }) => {
-    return marketsService.listMarketsForAdmin(ctx.user);
-  });
+export function listMarketsAction(): Promise<
+  SafeActionOutcome<AdminMarketsData>
+> {
+  return toAdminActionOutcome(() =>
+    adminApiRequest<AdminMarketsData>("/api/v1/admin/markets/list", {
+      method: "POST",
+      body: {},
+    }),
+  );
+}
 
-export const createMarketAction = adminAction
-  .metadata({ name: "admin.markets.create" })
-  .inputSchema(createMarketSchema)
-  .action(async ({ ctx, parsedInput }) => {
-    return marketsService.createMarketByAdmin(ctx.user, parsedInput);
-  });
+export function createMarketAction(
+  input: CreateMarketInput,
+): Promise<SafeActionOutcome<Market>> {
+  return toAdminActionOutcome(() =>
+    adminApiRequest<Market>("/api/v1/admin/markets/create", {
+      method: "POST",
+      body: input,
+    }),
+  );
+}
 
-export const updateMarketAction = adminAction
-  .metadata({ name: "admin.markets.update" })
-  .inputSchema(updateMarketSchema)
-  .action(async ({ ctx, parsedInput }) => {
-    return marketsService.updateMarketByAdmin(ctx.user, parsedInput);
-  });
+export function updateMarketAction(
+  input: UpdateMarketInput,
+): Promise<SafeActionOutcome<Market>> {
+  return toAdminActionOutcome(() =>
+    adminApiRequest<Market>("/api/v1/admin/markets/update", {
+      method: "POST",
+      body: input,
+    }),
+  );
+}
 
-export const deleteMarketAction = adminAction
-  .metadata({ name: "admin.markets.delete" })
-  .inputSchema(marketIdSchema)
-  .action(async ({ ctx, parsedInput }) => {
-    return marketsService.deleteMarketByAdmin(ctx.user, parsedInput.id);
-  });
+export function deleteMarketAction(input: {
+  id: string;
+}): Promise<SafeActionOutcome<{ readonly deleted: true }>> {
+  return toAdminActionOutcome(() =>
+    adminApiRequest<{ readonly deleted: true }>(
+      "/api/v1/admin/markets/delete",
+      {
+        method: "POST",
+        body: input,
+      },
+    ),
+  );
+}
 
-export const createMarketHolidayAction = adminAction
-  .metadata({ name: "admin.markets.holiday.create" })
-  .inputSchema(createMarketHolidaySchema)
-  .action(async ({ ctx, parsedInput }) => {
-    return marketsService.createMarketHolidayByAdmin(ctx.user, parsedInput);
-  });
+export function createMarketHolidayAction(
+  input: CreateMarketHolidayInput,
+): Promise<SafeActionOutcome<MarketHoliday>> {
+  return toAdminActionOutcome(() =>
+    adminApiRequest<MarketHoliday>("/api/v1/admin/markets/holidays/create", {
+      method: "POST",
+      body: input,
+    }),
+  );
+}
 
-export const deleteMarketHolidayAction = adminAction
-  .metadata({ name: "admin.markets.holiday.delete" })
-  .inputSchema(marketHolidayIdSchema)
-  .action(async ({ ctx, parsedInput }) => {
-    return marketsService.deleteMarketHolidayByAdmin(ctx.user, parsedInput.id);
-  });
+export function deleteMarketHolidayAction(input: {
+  id: string;
+}): Promise<SafeActionOutcome<{ readonly deleted: true }>> {
+  return toAdminActionOutcome(() =>
+    adminApiRequest<{ readonly deleted: true }>(
+      "/api/v1/admin/markets/holidays/delete",
+      {
+        method: "POST",
+        body: input,
+      },
+    ),
+  );
+}
 
-export const getMarketDashboardSummaryAction = adminAction
-  .metadata({ name: "admin.markets.dashboard_summary" })
-  .inputSchema(marketDashboardSummarySchema)
-  .action(async ({ ctx, parsedInput }) => {
-    return marketsService.getMarketDashboardSummaryForAdmin(
-      ctx.user,
-      parsedInput,
-    );
-  });
+export function getMarketDashboardSummaryAction(
+  input: MarketDashboardSummaryInput,
+): Promise<SafeActionOutcome<MarketDashboardSummary>> {
+  return toAdminActionOutcome(() =>
+    adminApiRequest<MarketDashboardSummary>(
+      "/api/v1/admin/markets/dashboard-summary",
+      {
+        method: "POST",
+        body: input,
+      },
+    ),
+  );
+}

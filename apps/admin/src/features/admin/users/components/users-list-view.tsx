@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useAction } from "next-safe-action/hooks";
+import { useApiAction as useAction } from "@/lib/api-client";
 import { IconRefresh, IconUserPlus } from "@tabler/icons-react";
 import type { AdminUsersListResult } from "@repo/auth/types";
 import { DataTablePagination } from "@repo/ui/components/data-table";

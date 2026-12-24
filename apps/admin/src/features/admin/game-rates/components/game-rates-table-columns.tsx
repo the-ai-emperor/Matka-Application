@@ -45,7 +45,7 @@ export function createGameRatesColumns({
       header: "Rate ID",
       cell: ({ row }) => (
         <Link
-          href={`/game-rates/${encodeURIComponent(row.original.id)}`}
+          href={`/game-rates/detail?id=${encodeURIComponent(row.original.id)}`}
           className="inline-flex items-center gap-1 font-mono text-xs font-semibold text-primary hover:underline"
         >
           <span>{row.original.id.slice(0, 8)}</span>

@@ -1,30 +1,28 @@
-"use server";
+import type { SafeActionOutcome } from "@repo/auth/lib/action-result";
+import type { AdminSession } from "@repo/auth/types";
+import { adminApiRequest, toAdminActionOutcome } from "@/lib/api-client";
+import type { AdminLoginInput } from "../schemas/admin-login.schema";
 
-import { z } from "zod";
-import {
-  clearAdminAuthCookie,
-  loginAdminWithEnv,
-  setAdminAuthCookie,
-} from "@/lib/auth.server";
-import { actionClient } from "@/lib/safe-action.server";
-import { adminLoginSchema } from "../schemas/admin-login.schema";
+export function adminLoginAction(
+  input: AdminLoginInput,
+): Promise<SafeActionOutcome<AdminSession>> {
+  return toAdminActionOutcome(() =>
+    adminApiRequest<AdminSession>("/api/v1/admin/auth/login", {
+      method: "POST",
+      body: input,
+      auth: false,
+    }),
+  );
+}
 
-export const adminLoginAction = actionClient
-  .metadata({ name: "admin.auth.login" })
-  .inputSchema(adminLoginSchema)
-  .action(async ({ parsedInput }) => {
-    const session = await loginAdminWithEnv(
-      parsedInput.username,
-      parsedInput.password,
-    );
-    await setAdminAuthCookie(session.token);
-    return { authenticated: true as const, username: session.user.username };
-  });
-
-export const adminLogoutAction = actionClient
-  .metadata({ name: "admin.auth.logout" })
-  .inputSchema(z.void())
-  .action(async () => {
-    await clearAdminAuthCookie();
-    return { loggedOut: true as const };
-  });
+export function adminLogoutAction(): Promise<
+  SafeActionOutcome<{ readonly loggedOut: true }>
+> {
+  return toAdminActionOutcome(() =>
+    adminApiRequest<{ readonly loggedOut: true }>("/api/v1/admin/auth/logout", {
+      method: "POST",
+      body: {},
+      auth: false,
+    }),
+  );
+}

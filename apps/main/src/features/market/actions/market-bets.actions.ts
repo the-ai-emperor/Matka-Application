@@ -1,22 +1,28 @@
-"use server";
+import type { SafeActionOutcome } from "@repo/auth/lib/action-result";
+import type { ListBetsInput, PlaceBetsInput } from "@repo/markets/schemas";
+import type { ListBetsResult, PlaceBetsResult } from "@repo/markets/types";
+import { apiRequest, toActionOutcome } from "@/lib/api-client";
 
-import { revalidateTag } from "next/cache";
-import { listBetsSchema, placeBetsSchema } from "@repo/markets/schemas";
-import * as marketsService from "@repo/markets/server";
-import { authedAction } from "@/lib/safe-action.server";
+export function placeMarketBetsAction(
+  input: PlaceBetsInput,
+): Promise<SafeActionOutcome<PlaceBetsResult>> {
+  return toActionOutcome(() =>
+    apiRequest<PlaceBetsResult>("/api/v1/bets", {
+      method: "POST",
+      body: input,
+      auth: true,
+    }),
+  );
+}
 
-export const placeMarketBetsAction = authedAction
-  .metadata({ name: "market.bets.place" })
-  .inputSchema(placeBetsSchema)
-  .action(async ({ ctx, parsedInput }) => {
-    const result = await marketsService.placeMarketBets(ctx.user, parsedInput);
-    revalidateTag(`user:${ctx.user.id}`, "max");
-    return result;
-  });
-
-export const listUserBetsAction = authedAction
-  .metadata({ name: "market.bets.user_list" })
-  .inputSchema(listBetsSchema.omit({ authId: true }))
-  .action(async ({ ctx, parsedInput }) => {
-    return marketsService.listUserBets(ctx.user, parsedInput);
-  });
+export function listUserBetsAction(
+  input: Omit<ListBetsInput, "authId">,
+): Promise<SafeActionOutcome<ListBetsResult>> {
+  return toActionOutcome(() =>
+    apiRequest<ListBetsResult>("/api/v1/bets/list", {
+      method: "POST",
+      body: input,
+      auth: true,
+    }),
+  );
+}

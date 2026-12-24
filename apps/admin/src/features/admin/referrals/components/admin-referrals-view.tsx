@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useAction } from "next-safe-action/hooks";
+import { useApiAction as useAction } from "@/lib/api-client";
 import {
   IconRefresh,
   IconRotate2,

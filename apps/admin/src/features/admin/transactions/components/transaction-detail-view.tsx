@@ -17,7 +17,7 @@ import {
   IconTrash,
   IconX,
 } from "@tabler/icons-react";
-import { useAction } from "next-safe-action/hooks";
+import { useApiAction as useAction } from "@/lib/api-client";
 import { PhoneLink } from "@repo/common/components/phone-link";
 import type {
   Transaction,
@@ -291,7 +291,7 @@ export function TransactionDetailView({
                     </span>
                     <div className="mt-1 flex items-center">
                       <Link
-                        href={`/user/${tx.authId}`}
+                        href={`/user/detail?id=${encodeURIComponent(tx.authId)}`}
                         className="inline-flex min-w-0 items-center gap-1.5 font-semibold text-primary hover:underline"
                         title="Open User Profile"
                       >

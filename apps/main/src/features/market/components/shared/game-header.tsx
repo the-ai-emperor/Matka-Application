@@ -19,7 +19,7 @@ export function MarketGameHeader({
     <div className="flex items-center justify-between gap-2 py-1 select-none">
       <div className="flex min-w-0 items-center gap-2.5">
         <Link
-          href={`/market/${market.id}`}
+          href={`/market?id=${encodeURIComponent(market.id)}`}
           className={cn(
             buttonVariants({ variant: "outline", size: "sm" }),
             "shrink-0 border border-border",
