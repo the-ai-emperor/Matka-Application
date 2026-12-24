@@ -6,7 +6,12 @@ import { authTable } from "../../auth/auth/auth.table";
 export type SettingValueType = "string" | "number" | "boolean" | "json";
 
 export type SettingCategory =
-  "finance" | "support" | "betting" | "general" | "live_users";
+  | "finance"
+  | "support"
+  | "betting"
+  | "general"
+  | "live_users"
+  | "notifications";
 
 export const appSettingsTable = t.pgTable(
   "app_settings",

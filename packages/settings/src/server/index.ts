@@ -6,8 +6,11 @@ export {
   getLiveUsersPrediction,
   getPublicSettings,
   getSupportSettings,
+  getUserNotificationPreferences,
   listSettingsForAdmin,
+  updateUserNotificationPreferences,
   upsertSettingByAdmin,
   resetSettingByAdmin,
   toggleSettingBookmarkByAdmin,
 } from "./settings-service";
+export type { UserNotificationPreferences } from "./settings-service";

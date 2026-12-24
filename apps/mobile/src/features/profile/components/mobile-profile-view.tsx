@@ -16,14 +16,17 @@ import {
   ProfileSecurityCard,
   type ProfileQuickLinkItem,
 } from "@repo/common/components/profile-cards";
+import { ProfileNotificationsCard } from "@repo/common/components/profile-notifications-card";
 import { siteConfig } from "@repo/config";
 import { Skeleton } from "@repo/ui/components/ui/skeleton";
 import {
   changeMobilePinApi,
+  fetchMobileNotificationPreferencesApi,
   fetchMobileReferralsApi,
   mobileLogoutApi,
   requestMobilePinResetApi,
   resetMobilePinWithOtpApi,
+  updateMobileNotificationPreferencesApi,
   updateMobileProfileApi,
 } from "@/lib/mobile-api";
 
@@ -97,6 +100,16 @@ export function MobileProfileView() {
           appName={siteConfig.name}
           mode="result-only"
           loadSummary={loadReferralSummary}
+        />
+      </div>
+
+      <div className="space-y-1.5">
+        <h3 className="px-1 text-xs font-bold tracking-wider text-muted-foreground uppercase">
+          Notifications
+        </h3>
+        <ProfileNotificationsCard
+          loadPreferences={fetchMobileNotificationPreferencesApi}
+          savePreferences={updateMobileNotificationPreferencesApi}
         />
       </div>
 

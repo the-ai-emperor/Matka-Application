@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { IconArrowLeft, IconRefresh } from "@tabler/icons-react";
+import { IconArrowLeft, IconRefresh, IconSend } from "@tabler/icons-react";
 import type {
   ResolvedSettingItem,
   SettingCategory,
@@ -37,6 +37,7 @@ export function AdminCategorySettingsView({
     handleToggleBookmark,
   } = useSettingsManager(initialSettings);
 
+  const [customNotice, setCustomNotice] = React.useState<string | null>(null);
   const meta = SETTINGS_CATEGORY_MAP[category];
   const categoryItems = React.useMemo(
     () =>
@@ -135,6 +136,36 @@ export function AdminCategorySettingsView({
           </div>
         )}
       </div>
+
+      {category === "notifications" ? (
+        <div className="overflow-hidden rounded-xl border border-border/60 bg-card/70">
+          <div className="flex flex-wrap items-center justify-between gap-3 p-4">
+            <div className="min-w-0 space-y-0.5">
+              <p className="text-sm font-semibold text-foreground">
+                Send Custom Notification
+              </p>
+              {customNotice ? (
+                <p className="pt-1 text-xs font-medium text-amber-600 dark:text-amber-400">
+                  {customNotice}
+                </p>
+              ) : null}
+            </div>
+            <Button
+              type="button"
+              size="sm"
+              onClick={() =>
+                setCustomNotice(
+                  "Custom notification sending is not configured yet.",
+                )
+              }
+              className="h-9 shrink-0 gap-1.5 text-xs font-semibold"
+            >
+              <IconSend className="size-3.5" />
+              <span>Send Custom Notification</span>
+            </Button>
+          </div>
+        </div>
+      ) : null}
 
       {category === "live_users" ? (
         <LiveUsersScheduleCard

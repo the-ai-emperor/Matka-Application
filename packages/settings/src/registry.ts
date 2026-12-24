@@ -354,6 +354,19 @@ export const PRECONFIGURED_SETTINGS: readonly PreconfiguredSettingDefinition[] =
       category: "live_users",
       isPublic: false,
     },
+    // Notifications
+    {
+      slug: "notifications_enabled",
+      label: "Notifications Enabled",
+      description:
+        "Globally enable or disable sending notifications across all apps.",
+      useCase:
+        "Turn this OFF to pause all outbound notifications platform-wide.",
+      defaultValue: true,
+      valueType: "boolean",
+      category: "notifications",
+      isPublic: true,
+    },
   ] as const;
 
 export const DEFAULT_ANNOUNCEMENT_BANNER: AnnouncementBannerData = {

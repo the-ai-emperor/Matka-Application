@@ -19,6 +19,7 @@ export const settingCategories = [
   "betting",
   "general",
   "live_users",
+  "notifications",
 ] as const;
 
 export const appSettingSelectSchema = createSelectSchema(appSettingsTable);

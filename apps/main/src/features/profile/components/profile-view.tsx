@@ -22,6 +22,7 @@ import {
   ProfileSecurityCard,
   type ProfileQuickLinkItem,
 } from "@repo/common/components/profile-cards";
+import { ProfileNotificationsCard } from "@repo/common/components/profile-notifications-card";
 import { siteConfig } from "@repo/config";
 import type { UserReferralSummary } from "@repo/referrals/types";
 import { Skeleton } from "@repo/ui/components/ui/skeleton";
@@ -29,9 +30,11 @@ import { logoutAction } from "@/features/auth/actions/auth.actions";
 import { resetHomeOffersPopupSeen } from "@/features/bonuses/components/home-offers-popup";
 import {
   changeOwnPinAction,
+  getNotificationPreferencesApi,
   getUserReferralSummaryAction,
   requestOwnPinResetAction,
   resetOwnPinWithOtpAction,
+  updateNotificationPreferencesApi,
   updateOwnProfileAction,
 } from "../actions/profile.actions";
 
@@ -143,6 +146,16 @@ export function ProfileView({
           siteUrl={siteUrl}
           appName={siteConfig.name}
           loadSummary={loadSummary}
+        />
+      </div>
+
+      <div className="space-y-1.5">
+        <h3 className="px-1 text-xs font-bold tracking-wider text-muted-foreground uppercase">
+          Notifications
+        </h3>
+        <ProfileNotificationsCard
+          loadPreferences={getNotificationPreferencesApi}
+          savePreferences={updateNotificationPreferencesApi}
         />
       </div>
 

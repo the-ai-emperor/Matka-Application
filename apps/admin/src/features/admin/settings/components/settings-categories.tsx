@@ -1,5 +1,6 @@
 import * as React from "react";
 import {
+  IconBell,
   IconCoins,
   IconDice5,
   IconHeadset,
@@ -57,6 +58,14 @@ export const SETTINGS_CATEGORIES: readonly SettingsCategoryMeta[] = [
     icon: <IconHeadset className="size-5 text-purple-500" />,
     iconContainerClass: "border-purple-500/30 bg-purple-500/10 text-purple-500",
   },
+  {
+    key: "notifications",
+    title: "Notifications",
+    description:
+      "Global notification delivery toggle and custom notification trigger.",
+    icon: <IconBell className="size-5 text-rose-500" />,
+    iconContainerClass: "border-rose-500/30 bg-rose-500/10 text-rose-500",
+  },
 ];
 
 export const SETTINGS_CATEGORY_MAP: Record<
@@ -68,4 +77,5 @@ export const SETTINGS_CATEGORY_MAP: Record<
   live_users: SETTINGS_CATEGORIES[2]!,
   general: SETTINGS_CATEGORIES[3]!,
   support: SETTINGS_CATEGORIES[4]!,
+  notifications: SETTINGS_CATEGORIES[5]!,
 };

@@ -9,6 +9,10 @@ import {
 } from "@repo/auth/schemas";
 import * as authService from "@repo/auth/server";
 import * as referralsService from "@repo/referrals/server";
+import {
+  getUserNotificationPreferences,
+  updateUserNotificationPreferences,
+} from "@repo/settings/server";
 import { ok, parseJsonBody } from "../../lib/http";
 import type { AppEnv } from "../../lib/types";
 import { requireUser } from "../../middleware/auth";
@@ -71,5 +75,25 @@ profileV1Routes.get("/referral-summary", async (c) => {
   const user = c.get("user")!;
   const summary = await referralsService.getUserReferralSummary(user.id);
   return ok(c, summary);
+});
+
+const notificationPreferencesSchema = z
+  .object({
+    betWin: z.boolean(),
+    marketResult: z.boolean(),
+  })
+  .strict();
+
+profileV1Routes.get("/notifications", async (c) => {
+  const user = c.get("user")!;
+  const prefs = await getUserNotificationPreferences(user.id);
+  return ok(c, prefs);
+});
+
+profileV1Routes.patch("/notifications", async (c) => {
+  const user = c.get("user")!;
+  const body = await parseJsonBody(c, notificationPreferencesSchema);
+  const prefs = await updateUserNotificationPreferences(user.id, body);
+  return ok(c, prefs);
 });
 

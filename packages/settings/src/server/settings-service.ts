@@ -524,3 +524,87 @@ export async function getLiveUsersPrediction(
     nowMs,
   });
 }
+
+export interface UserNotificationPreferences {
+  betWin: boolean;
+  marketResult: boolean;
+}
+
+const NOTIFY_BET_WIN_SLUG = "notify_bet_win";
+const NOTIFY_MARKET_RESULT_SLUG = "notify_market_result";
+
+export async function getUserNotificationPreferences(
+  authId: string,
+): Promise<UserNotificationPreferences> {
+  const rows = await db
+    .select({
+      slug: appSettingsTable.setting_slug,
+      value: appSettingsTable.value,
+    })
+    .from(appSettingsTable)
+    .where(
+      and(
+        eq(appSettingsTable.auth_id, authId),
+        inArray(appSettingsTable.setting_slug, [
+          NOTIFY_BET_WIN_SLUG,
+          NOTIFY_MARKET_RESULT_SLUG,
+        ]),
+      ),
+    );
+
+  const map = new Map(rows.map((r) => [r.slug, r.value]));
+  const parseBool = (raw: string | undefined) =>
+    raw === undefined ? true : raw === "true" || raw === "1";
+
+  return {
+    betWin: parseBool(map.get(NOTIFY_BET_WIN_SLUG)),
+    marketResult: parseBool(map.get(NOTIFY_MARKET_RESULT_SLUG)),
+  };
+}
+
+export async function updateUserNotificationPreferences(
+  authId: string,
+  prefs: UserNotificationPreferences,
+): Promise<UserNotificationPreferences> {
+  const entries = [
+    {
+      slug: NOTIFY_BET_WIN_SLUG,
+      label: "Bet Win Notifications",
+      description: "Receive alerts when your bet wins.",
+      value: String(prefs.betWin),
+    },
+    {
+      slug: NOTIFY_MARKET_RESULT_SLUG,
+      label: "Market Result Notifications",
+      description: "Receive alerts when market results are declared.",
+      value: String(prefs.marketResult),
+    },
+  ];
+
+  await Promise.all(
+    entries.map((entry) =>
+      db
+        .insert(appSettingsTable)
+        .values({
+          setting_slug: entry.slug,
+          label: entry.label,
+          description: entry.description,
+          value: entry.value,
+          value_type: "boolean",
+          category: "notifications",
+          is_public: true,
+          auth_id: authId,
+        })
+        .onConflictDoUpdate({
+          target: [appSettingsTable.setting_slug, appSettingsTable.auth_id],
+          targetWhere: isNotNull(appSettingsTable.auth_id),
+          set: {
+            value: entry.value,
+            updated_at: new Date(),
+          },
+        }),
+    ),
+  );
+
+  return prefs;
+}

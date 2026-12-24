@@ -190,25 +190,26 @@ export function ProfileQuickLinks({
   isSigningOut,
 }: ProfileQuickLinksProps) {
   return (
-    <Card className="border-border/70 shadow-xs">
-      <CardContent>
+    <Card
+      className="border-border/70 shadow-xs"
+      size="sm"
+    >
+      <CardContent className="space-y-1 p-2">
         {links.map((link) => {
           const Icon = link.icon;
           return (
             <Link
               key={link.href}
               href={link.href}
-              className="group flex items-center justify-between rounded-lg p-2.5 transition-colors hover:bg-muted/40 active:scale-[0.99]"
+              className="group flex w-full items-center justify-between gap-3 rounded-lg p-2.5 transition-colors hover:bg-muted/40 active:scale-[0.99]"
             >
-              <div className="flex items-center gap-3">
+              <div className="flex min-w-0 items-center gap-3">
                 <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground transition-colors group-hover:bg-primary/10 group-hover:text-primary">
                   <Icon className="size-4" />
                 </div>
-                <div>
-                  <h4 className="font-semibold text-foreground transition-colors group-hover:text-primary">
-                    {link.title}
-                  </h4>
-                </div>
+                <h4 className="truncate text-sm font-semibold text-foreground transition-colors group-hover:text-primary">
+                  {link.title}
+                </h4>
               </div>
 
               <IconChevronRight className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-foreground" />
@@ -216,7 +217,7 @@ export function ProfileQuickLinks({
           );
         })}
 
-        <div className="px-1 pt-2">
+        <div className="px-0.5 pt-2">
           <Button
             variant="outline"
             size="sm"
@@ -268,17 +269,15 @@ export function ProfileSecurityCard({
               key={item.title}
               type="button"
               onClick={item.action}
-              className="group flex w-full cursor-pointer items-center justify-between rounded-lg p-2.5 text-left transition-colors hover:bg-muted/40 active:scale-[0.99]"
+              className="group flex w-full cursor-pointer items-center justify-between gap-3 rounded-lg p-2.5 text-left transition-colors hover:bg-muted/40 active:scale-[0.99]"
             >
-              <div className="flex items-center gap-3">
+              <div className="flex min-w-0 items-center gap-3">
                 <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary transition-colors group-hover:bg-primary/15">
                   <Icon className="size-4" />
                 </div>
-                <div>
-                  <h4 className="font-semibold text-foreground transition-colors group-hover:text-primary">
-                    {item.title}
-                  </h4>
-                </div>
+                <h4 className="truncate text-sm font-semibold text-foreground transition-colors group-hover:text-primary">
+                  {item.title}
+                </h4>
               </div>
 
               <IconChevronRight className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-foreground" />

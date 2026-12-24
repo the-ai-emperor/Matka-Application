@@ -66,6 +66,27 @@ export function requestOwnPinResetAction(): Promise<
   );
 }
 
+export interface NotificationPreferencesDto {
+  betWin: boolean;
+  marketResult: boolean;
+}
+
+export function getNotificationPreferencesApi(): Promise<NotificationPreferencesDto> {
+  return apiRequest<NotificationPreferencesDto>("/api/v1/profile/notifications", {
+    auth: true,
+  });
+}
+
+export function updateNotificationPreferencesApi(
+  input: NotificationPreferencesDto,
+): Promise<NotificationPreferencesDto> {
+  return apiRequest<NotificationPreferencesDto>("/api/v1/profile/notifications", {
+    method: "PATCH",
+    body: input,
+    auth: true,
+  });
+}
+
 export function resetOwnPinWithOtpAction(input: {
   otp: string;
   pin: string;

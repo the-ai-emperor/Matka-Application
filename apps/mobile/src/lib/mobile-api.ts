@@ -295,3 +295,28 @@ export function fetchMobileReferralsApi(
     signal,
   });
 }
+
+export interface MobileNotificationPreferences {
+  betWin: boolean;
+  marketResult: boolean;
+}
+
+export function fetchMobileNotificationPreferencesApi(): Promise<MobileNotificationPreferences> {
+  return requestJson<MobileNotificationPreferences>(
+    "/api/v1/profile/notifications",
+    { auth: true },
+  );
+}
+
+export function updateMobileNotificationPreferencesApi(
+  input: MobileNotificationPreferences,
+): Promise<MobileNotificationPreferences> {
+  return requestJson<MobileNotificationPreferences>(
+    "/api/v1/profile/notifications",
+    {
+      method: "PATCH",
+      body: input,
+      auth: true,
+    },
+  );
+}
