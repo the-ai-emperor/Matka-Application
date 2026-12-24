@@ -1,0 +1,44 @@
+# Version control & editor junk
+.git
+.gitignore
+.DS_Store
+.vscode
+.cursor
+.claude
+.agents
+
+# Dependencies & caches
+node_modules
+**/node_modules
+.pnpm-store
+.turbo
+**/.turbo
+.next
+**/.next
+.open-next
+**/.open-next
+.wrangler
+**/.wrangler
+coverage
+
+# Build outputs
+dist
+**/dist
+out
+**/out
+
+# Local secrets (pass via Coolify / docker run -e / --env-file)
+.env
+.env.*
+**/.env
+**/.env.*
+
+# Scratch & unrelated apps (only apps/api is built)
+tmp
+docs
+apps/admin
+apps/android_app
+apps/landing
+apps/main
+apps/mobile
+

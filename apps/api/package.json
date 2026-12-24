@@ -5,8 +5,8 @@
   "private": true,
   "scripts": {
     "dev": "tsx watch --conditions=react-server src/index.ts",
-    "start": "node dist/index.mjs",
-    "build": "node build.mjs",
+    "start": "tsx --conditions=react-server src/index.ts",
+    "build": "tsc --noEmit",
     "lint": "eslint . --max-warnings 0",
     "check-types": "tsc --noEmit"
   },
