@@ -42,7 +42,7 @@ export function DeclareResultMarketOptionsList({
   return (
     <div
       role="listbox"
-      className="absolute right-0 left-0 z-50 mt-1.5 max-h-72 space-y-0.5 overflow-y-auto rounded-xl border border-primary/40 bg-popover p-1.5 text-popover-foreground shadow-xl"
+      className="absolute right-0 left-0 z-50 mt-1.5 space-y-0.5 overflow-y-auto rounded-xl border border-primary/40 bg-popover p-1.5 text-popover-foreground shadow-xl"
     >
       {filteredMarkets.map((opt) => {
         const isSelected = opt.market.id === selectedMarketId;

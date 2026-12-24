@@ -101,7 +101,6 @@ export function DeclareResultMarketSelect({
               setIsOpen(true);
               if (!e.target.value) onSelectMarketId("");
             }}
-            placeholder="Select market..."
             className="min-w-0 flex-1 truncate bg-transparent text-xs font-bold text-foreground focus:outline-none"
           />
         </div>

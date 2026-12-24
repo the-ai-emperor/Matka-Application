@@ -21,6 +21,8 @@ export const bonusesTable = t.pgTable(
 
     is_active: t.boolean().default(true).notNull(),
 
+    is_featured: t.boolean().default(false).notNull(),
+
     is_deleted: t.boolean().default(false).notNull(),
 
     bonus_amount: t.bigint({ mode: "number" }).default(0).notNull(),
@@ -45,6 +47,7 @@ export const bonusesTable = t.pgTable(
   },
   (table) => [
     t.index("bonuses_is_deleted_idx").on(table.is_deleted),
+    t.index("bonuses_is_featured_idx").on(table.is_featured),
     t
       .index("bonuses_active_window_idx")
       .on(table.is_active, table.valid_from, table.valid_till),

@@ -34,7 +34,10 @@ export function BonusCard({ bonus }: { bonus: BonusItem }) {
     : "Ongoing";
 
   return (
-    <div className="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-border/80 bg-card p-4 shadow-xs transition-all hover:border-primary/40 hover:shadow-md">
+    <div
+      id={bonus.id}
+      className="relative flex scroll-mt-20 flex-col justify-between overflow-hidden rounded-2xl border border-border/80 bg-card p-4 shadow-xs transition-all target:border-primary target:ring-2 target:ring-primary/30 hover:border-primary/40 hover:shadow-md"
+    >
       <div className="space-y-3">
         <div className="flex items-start justify-between gap-3">
           <div className="space-y-1">

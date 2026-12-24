@@ -413,8 +413,16 @@ export function DeclareResultPageContent({
         return [...filtered, saved];
       });
       setIsDialogOpen(false);
+      setSelectedMarketId("");
+      setOpenPanna("");
+      setClosePanna("");
+      setSearch("");
+      setPage(1);
+      setActiveTab("win");
       setPreviewData(null);
+      setPreviewError(null);
       setHasLoadedPreviewOnce(false);
+      lastSyncedRef.current = "";
     }
   };
 

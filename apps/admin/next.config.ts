@@ -21,6 +21,9 @@ for (const dir of [__dirname, repoRoot]) {
 
 const nextConfig: NextConfig = {
   /* config options here */
+  output: "standalone",
+  outputFileTracingRoot: repoRoot,
+  poweredByHeader: false,
   reactCompiler: true,
   devIndicators: {
     position: "bottom-right",

@@ -21,6 +21,7 @@ export const createBonusSchema = z
     validFrom: z.string().trim().optional(),
     validTill: z.string().trim().nullable().optional(),
     isActive: z.boolean().default(true),
+    isFeatured: z.boolean().default(false),
     bonusAmountRupees: z.number().int().min(1, "Bonus amount must be >= ₹1"),
     minTriggerAmountRupees: z.number().int().min(0).default(0),
     showAt: z.array(z.string().trim().min(1)).default([]),
@@ -49,6 +50,17 @@ export const toggleBonusActiveSchema = z
   .strict();
 
 export type ToggleBonusActiveInput = z.infer<typeof toggleBonusActiveSchema>;
+
+export const toggleBonusFeaturedSchema = z
+  .object({
+    id: z.string().uuid("Invalid bonus ID"),
+    isFeatured: z.boolean(),
+  })
+  .strict();
+
+export type ToggleBonusFeaturedInput = z.infer<
+  typeof toggleBonusFeaturedSchema
+>;
 
 export const adminBonusStatsSchema = z
   .object({

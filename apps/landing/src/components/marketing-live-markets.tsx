@@ -2,8 +2,8 @@
 
 import {
   IconAlertCircle,
-  IconChartBar,
   IconDice5,
+  IconLock,
   IconPlayerPlay,
   IconRefresh,
 } from "@tabler/icons-react";
@@ -127,7 +127,10 @@ export function MarketingLiveMarkets() {
                 result,
                 now,
               );
-              const chartsHref = `${landingSettings.appUrl}/charts?id=${encodeURIComponent(market.id)}`;
+              const isBettingRestricted =
+                timing.status === "closed" ||
+                timing.status === "holiday" ||
+                timing.status === "inactive";
 
               return (
                 <div
@@ -165,20 +168,34 @@ export function MarketingLiveMarkets() {
                     </p>
                   </div>
 
-                  {/* Chart link & Status Badge (no Play button) */}
+                  {/* Play / Closed action */}
                   <div className="flex h-full shrink-0 flex-col items-stretch justify-between gap-2 pl-2">
-                    <a
-                      href={chartsHref}
-                      title={`View ${market.name} charts on ${landingSettings.appName}`}
-                      aria-label={`View ${market.name} charts`}
-                      className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-emerald-500/35 bg-emerald-600/15 px-3.5 py-2 text-xs font-bold text-emerald-400 shadow-sm transition-all hover:border-emerald-400 hover:bg-emerald-600 hover:text-white active:scale-95 sm:px-4 sm:py-2.5 sm:text-sm"
-                    >
-                      <IconChartBar
-                        className="size-3.5 sm:size-4"
-                        aria-hidden="true"
-                      />
-                      <span>Charts</span>
-                    </a>
+                    {isBettingRestricted ? (
+                      <button
+                        type="button"
+                        disabled
+                        className="inline-flex cursor-not-allowed items-center justify-center gap-1.5 rounded-xl border border-border/50 bg-muted/40 px-3.5 py-2 text-xs font-bold text-muted-foreground/60 opacity-60 select-none sm:px-4 sm:py-2.5 sm:text-sm"
+                        title="Betting is closed for today"
+                      >
+                        <span>Closed</span>
+                        <IconLock
+                          className="size-3.5 sm:size-4"
+                          aria-hidden="true"
+                        />
+                      </button>
+                    ) : (
+                      <a
+                        href={landingSettings.appUrl}
+                        title={`Play ${market.name}`}
+                        className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-primary/20 bg-primary/10 px-3.5 py-2 text-xs font-bold text-primary shadow-sm transition-all hover:border-primary hover:bg-primary hover:text-primary-foreground active:scale-95 sm:px-4 sm:py-2.5 sm:text-sm"
+                      >
+                        <span>Play</span>
+                        <IconPlayerPlay
+                          className="size-3.5 fill-current sm:size-4"
+                          aria-hidden="true"
+                        />
+                      </a>
+                    )}
 
                     <span
                       className={`shrink-0 rounded border px-2 py-0.5 text-center text-[10px] font-bold tracking-wider uppercase ${timing.badgeClass}`}

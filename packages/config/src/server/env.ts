@@ -56,6 +56,10 @@ export const mxpayEnvSchema = z.object({
 export type MxpayEnvs = z.infer<typeof mxpayEnvSchema>;
 
 function ensureLocalEnvLoaded(): void {
+  if (process.env.NODE_ENV === "production") {
+    return;
+  }
+
   if (
     (process.env.MXPAY_API_KEY?.trim() || process.env.MXPAY_API?.trim()) &&
     process.env.MXPAY_BASE_URL?.trim()
@@ -72,14 +76,14 @@ function ensureLocalEnvLoaded(): void {
   ];
   const candidateRoots = [
     process.cwd(),
-    path.resolve(process.cwd(), ".."),
-    path.resolve(process.cwd(), "../.."),
+    path.resolve(/*turbopackIgnore: true*/ process.cwd(), ".."),
+    path.resolve(/*turbopackIgnore: true*/ process.cwd(), "../.."),
   ];
 
   for (const dir of candidateRoots) {
     for (const file of envFiles) {
-      const envPath = path.join(dir, file);
-      if (fs.existsSync(envPath)) {
+      const envPath = path.join(/*turbopackIgnore: true*/ dir, file);
+      if (fs.existsSync(/*turbopackIgnore: true*/ envPath)) {
         try {
           process.loadEnvFile(envPath);
         } catch {

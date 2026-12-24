@@ -8,6 +8,11 @@
     "landing": "turbo run dev --filter=landing",
     "main": "turbo run dev --filter=main",
     "mobile": "turbo run dev --filter=mobile",
+    "deploy": "turbo run deploy",
+    "deploy:main": "turbo run deploy --filter=main",
+    "deploy:admin": "turbo run deploy --filter=admin",
+    "deploy:landing": "turbo run deploy --filter=landing-page",
+    "deploy:mobile": "turbo run deploy --filter=mobile",
     "lint": "turbo run lint",
     "format": "prettier --write \"**/*.{ts,tsx,md}\"",
     "check-types": "turbo run check-types"

@@ -8,6 +8,7 @@ export {
   createBonusByAdmin,
   updateBonusByAdmin,
   toggleBonusActiveByAdmin,
+  toggleBonusFeaturedByAdmin,
   deleteBonusByAdmin,
   getAdminBonusStats,
   claimBonusRewardInTx,

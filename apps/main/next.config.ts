@@ -19,6 +19,8 @@ for (const file of [
 
 const nextConfig: NextConfig = {
   /* config options here */
+  output: "standalone",
+  outputFileTracingRoot: repoRoot,
   poweredByHeader: false,
   reactCompiler: true,
   devIndicators: {

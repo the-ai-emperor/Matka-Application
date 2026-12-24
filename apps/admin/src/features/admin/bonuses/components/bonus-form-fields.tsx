@@ -27,6 +27,7 @@ export interface BonusFormData {
   validFrom: string;
   validTill: string;
   isActive: boolean;
+  isFeatured: boolean;
   showAt: string[];
   marketId: string;
 }

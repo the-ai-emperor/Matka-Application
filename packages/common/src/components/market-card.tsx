@@ -80,7 +80,7 @@ export function MarketCard({
         </Link>
 
         {/* Center: Market Name, Result Numbers, Live Status Indicator */}
-        <div className="flex min-w-0 flex-1 flex-col items-center justify-center space-y-0.5 py-0.5 text-center">
+        <div className="flex min-w-0 flex-1 flex-col items-center justify-center space-y-0.5 overflow-hidden py-0.5 text-center">
           <div className="flex max-w-full items-center justify-center gap-1.5 px-1">
             {canPlayMarket && playHref ? (
               <Link
@@ -102,7 +102,7 @@ export function MarketCard({
 
           <div
             className={cn(
-              "my-3 flex items-center justify-center py-0.5 font-mono text-sm font-black tracking-widest select-none sm:text-base",
+              "my-1.5 flex items-center justify-center py-0.5 font-mono text-sm font-black tracking-widest select-none sm:my-3 sm:text-base",
               canPlay ? "text-primary" : "text-muted-foreground",
             )}
           >
@@ -119,11 +119,8 @@ export function MarketCard({
             ))}
           </div>
 
-          <div className="flex items-center gap-5 text-foreground">
-            <div className="flex items-center text-xs">
-              <span>OPEN: {statusInfo.formattedOpenTime}</span>
-            </div>
-            <div className="flex items-center justify-center gap-1.5 pt-0.5">
+          <div className="flex w-full flex-col items-center gap-1 text-foreground sm:flex-row sm:flex-wrap sm:justify-center sm:gap-x-5 sm:gap-y-1">
+            <div className="flex items-center justify-center gap-1.5 sm:order-2">
               {canPlay ? (
                 <span className="inline-flex items-center gap-1.5 text-[10px] font-bold tracking-wide text-emerald-400 uppercase sm:text-[11px]">
                   <span className="relative flex size-1.5 shrink-0">
@@ -137,7 +134,7 @@ export function MarketCard({
               ) : (
                 <span className="inline-flex items-center gap-1.5 text-[10px] font-bold tracking-wide text-rose-500 uppercase sm:text-[11px]">
                   <IconLock className="size-3 shrink-0" />
-                  <span>
+                  <span className="truncate">
                     {isHoliday
                       ? statusInfo.holidayReason || "Holiday"
                       : "Market Closed"}
@@ -145,8 +142,14 @@ export function MarketCard({
                 </span>
               )}
             </div>
-            <div className="flex items-center text-xs">
-              <span>CLOSE: {statusInfo.formattedCloseTime}</span>
+            <div className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-0.5 text-[10px] whitespace-nowrap sm:contents sm:text-xs">
+              <span className="sm:order-1">
+                OPEN: {statusInfo.formattedOpenTime}
+              </span>
+              <span className="text-muted-foreground/50 sm:hidden">•</span>
+              <span className="sm:order-3">
+                CLOSE: {statusInfo.formattedCloseTime}
+              </span>
             </div>
           </div>
         </div>

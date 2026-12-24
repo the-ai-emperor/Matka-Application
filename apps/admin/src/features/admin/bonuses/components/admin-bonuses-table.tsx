@@ -27,6 +27,7 @@ export interface AdminBonusesTableProps {
   items: BonusItem[];
   onEdit: (item: BonusItem) => void;
   onToggle: (item: BonusItem) => void;
+  onToggleFeatured: (item: BonusItem) => void;
   onDelete: (item: BonusItem) => void;
   isLoading?: boolean;
 }
@@ -35,6 +36,7 @@ export function AdminBonusesTable({
   items,
   onEdit,
   onToggle,
+  onToggleFeatured,
   onDelete,
   isLoading = false,
 }: AdminBonusesTableProps) {
@@ -53,8 +55,8 @@ export function AdminBonusesTable({
   });
 
   const columns = React.useMemo(
-    () => getBonusColumns(onEdit, onToggle, onDelete),
-    [onEdit, onToggle, onDelete],
+    () => getBonusColumns(onEdit, onToggle, onToggleFeatured, onDelete),
+    [onEdit, onToggle, onToggleFeatured, onDelete],
   );
 
   // eslint-disable-next-line react-hooks/incompatible-library

@@ -46,11 +46,13 @@ import {
   createBonusSchema,
   listBonusClaimsSchema,
   toggleBonusActiveSchema,
+  toggleBonusFeaturedSchema,
   updateBonusSchema,
   type AdminBonusStatsInput,
   type CreateBonusInput,
   type ListBonusClaimsInput,
   type ToggleBonusActiveInput,
+  type ToggleBonusFeaturedInput,
   type UpdateBonusInput,
 } from "../schemas";
 import type {
@@ -91,6 +93,7 @@ function mapBonusRow(row: BonusRow, marketName: string | null): BonusItem {
     validFrom: row.valid_from.toISOString(),
     validTill: row.valid_till ? row.valid_till.toISOString() : null,
     isActive: row.is_active,
+    isFeatured: row.is_featured,
     isDeleted: row.is_deleted,
     bonusAmountRupees: Number(row.bonus_amount),
     minTriggerAmountRupees: Number(row.min_trigger_amount),
@@ -141,7 +144,11 @@ export async function listActiveBonusesForUsers(): Promise<BonusItem[]> {
     .from(bonusesTable)
     .leftJoin(marketsTable, eq(bonusesTable.market_id, marketsTable.id))
     .where(and(...activeWindowConditions(now)))
-    .orderBy(desc(bonusesTable.bonus_amount), desc(bonusesTable.created_at));
+    .orderBy(
+      desc(bonusesTable.is_featured),
+      desc(bonusesTable.bonus_amount),
+      desc(bonusesTable.created_at),
+    );
 
   return rows.map((r) => mapBonusRow(r.bonus, r.marketName ?? null));
 }
@@ -251,6 +258,7 @@ export async function createBonusByAdmin(
         valid_from: validFromDate,
         valid_till: validTillDate,
         is_active: parsed.isActive,
+        is_featured: parsed.isFeatured,
         bonus_amount: parsed.bonusAmountRupees,
         min_trigger_amount: parsed.minTriggerAmountRupees,
         show_at: normalizedShowAt,
@@ -284,6 +292,7 @@ export async function updateBonusByAdmin(
   if (parsed.name !== undefined) patch.name = parsed.name;
   if (parsed.about !== undefined) patch.about = parsed.about;
   if (parsed.isActive !== undefined) patch.is_active = parsed.isActive;
+  if (parsed.isFeatured !== undefined) patch.is_featured = parsed.isFeatured;
   if (parsed.bonusAmountRupees !== undefined) {
     patch.bonus_amount = parsed.bonusAmountRupees;
   }
@@ -341,6 +350,18 @@ export async function toggleBonusActiveByAdmin(
   return updateBonusByAdmin(caller, {
     id: parsed.id,
     isActive: parsed.isActive,
+  });
+}
+
+export async function toggleBonusFeaturedByAdmin(
+  caller: AdminActor,
+  input: ToggleBonusFeaturedInput,
+): Promise<BonusItem> {
+  assertAdmin(caller);
+  const parsed = toggleBonusFeaturedSchema.parse(input);
+  return updateBonusByAdmin(caller, {
+    id: parsed.id,
+    isFeatured: parsed.isFeatured,
   });
 }
 

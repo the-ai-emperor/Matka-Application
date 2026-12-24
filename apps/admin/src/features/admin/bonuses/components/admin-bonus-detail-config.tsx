@@ -99,6 +99,11 @@ export function AdminBonusDetailConfig({
             >
               {bonus.isActive ? "Active" : "Inactive"}
             </span>
+            {bonus.isFeatured && (
+              <span className="rounded border border-amber-500/25 bg-amber-500/10 px-2 py-0.5 text-[10px] font-semibold text-amber-400">
+                Featured
+              </span>
+            )}
           </div>
           <button
             type="button"

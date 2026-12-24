@@ -1,0 +1,90 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "68eeb378-c503-4e33-88a3-04c382a9c6c4",
+  "prevIds": [
+    "74ea2a47-9333-4e0d-9c9b-9cbeb53cf66f"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "bonuses",
+        "is_featured"
+      ],
+      "writes": [
+        "s|col|public.bonuses.is_featured",
+        "n|col|public.bonuses.is_featured",
+        "e|col|public.bonuses.is_featured"
+      ],
+      "reads": [
+        "n|tbl|public.bonuses",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "bonuses",
+        "bonuses_is_featured_idx"
+      ],
+      "writes": [
+        "s|idx|public.bonuses_is_featured_idx",
+        "n|idx|public.bonuses_is_featured_idx",
+        "e|idx|public.bonuses_is_featured_idx",
+        "n|rel|public.bonuses_is_featured_idx"
+      ],
+      "reads": [
+        "n|tbl|public.bonuses",
+        "n|sch|public",
+        "n|col|public.bonuses.is_featured"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "bonuses",
+        "name": "is_featured",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "bonuses",
+        "name": "bonuses_is_featured_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "is_featured",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    }
+  ]
+}

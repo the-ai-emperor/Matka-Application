@@ -7,6 +7,7 @@ import {
   createBonusSchema,
   listBonusClaimsSchema,
   toggleBonusActiveSchema,
+  toggleBonusFeaturedSchema,
   updateBonusSchema,
 } from "@repo/bonuses/schemas";
 import * as bonusesService from "@repo/bonuses/server";
@@ -62,6 +63,18 @@ export const toggleBonusActiveAction = adminAction
   .inputSchema(toggleBonusActiveSchema)
   .action(async ({ ctx, parsedInput }) => {
     const res = await bonusesService.toggleBonusActiveByAdmin(
+      ctx.user,
+      parsedInput,
+    );
+    revalidateTag("bonuses", "max");
+    return res;
+  });
+
+export const toggleBonusFeaturedAction = adminAction
+  .metadata({ name: "admin.bonuses.toggle_featured" })
+  .inputSchema(toggleBonusFeaturedSchema)
+  .action(async ({ ctx, parsedInput }) => {
+    const res = await bonusesService.toggleBonusFeaturedByAdmin(
       ctx.user,
       parsedInput,
     );

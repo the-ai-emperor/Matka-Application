@@ -5,6 +5,7 @@ packages:
 
 allowBuilds:
   esbuild: true
+  workerd: true
 
 catalog:
   zod: ^4.3.6

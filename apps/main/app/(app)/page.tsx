@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { listActiveBonusesForUsers } from "@repo/bonuses/server";
 import { siteConfig } from "@repo/config";
 import { getUserMarketsData } from "@repo/markets/server";
 import { getUserReferralSummary } from "@repo/referrals/server";
@@ -18,12 +19,13 @@ export const metadata: Metadata = {
 
 export default async function HomePage() {
   const session = await getCurrentAuth();
-  const [marketsData, settings, fundsSettings, referralSummary] =
+  const [marketsData, settings, fundsSettings, referralSummary, activeBonuses] =
     await Promise.all([
       getUserMarketsData(),
       getAppBettingSettings(session?.user.id),
       getCachedUserFundsSettings(session?.user.id),
       session ? getUserReferralSummary(session.user.id) : Promise.resolve(null),
+      listActiveBonusesForUsers().catch(() => []),
     ]);
 
   return (
@@ -37,6 +39,7 @@ export default async function HomePage() {
       lowBalanceThreshold={settings.lowBalanceThresholdRupees}
       referralCode={referralSummary?.code ?? null}
       siteUrl={siteConfig.url}
+      activeBonuses={activeBonuses}
     />
   );
 }

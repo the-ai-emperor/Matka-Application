@@ -3,6 +3,7 @@
 import * as React from "react";
 import { IconBuildingStore } from "@tabler/icons-react";
 import { useAuthStore } from "@repo/auth/stores/auth-store";
+import type { BonusItem } from "@repo/bonuses/types";
 import { LiveUsersBox } from "@repo/common/components/live-users-box";
 import { LiveWinningsTicker } from "@repo/common/components/live-winnings-ticker";
 import { MarketCard } from "@repo/common/components/market-card";
@@ -10,6 +11,7 @@ import type { UserMarketsData } from "@repo/markets/types";
 import type { LiveUsersPrediction } from "@repo/settings/live-users";
 import type { UserFundsSettings } from "@repo/transactions/types";
 import { Card, CardContent } from "@repo/ui/components/ui/card";
+import { HomeOffersPopup } from "@/features/bonuses/components/home-offers-popup";
 import { HomeQuickActions } from "./home-quick-actions";
 
 const toSec = (t?: string): number => {
@@ -28,6 +30,7 @@ export interface HomeMarketsFeedProps {
   lowBalanceThreshold: number;
   referralCode?: string | null;
   siteUrl?: string;
+  activeBonuses?: BonusItem[];
 }
 
 export function HomeMarketsFeed({
@@ -40,6 +43,7 @@ export function HomeMarketsFeed({
   lowBalanceThreshold,
   referralCode,
   siteUrl,
+  activeBonuses = [],
 }: HomeMarketsFeedProps) {
   const user = useAuthStore((state) => state.user);
   const isUserActive = user ? user.isActive : true;
@@ -68,6 +72,12 @@ export function HomeMarketsFeed({
 
   return (
     <div className="space-y-3">
+      {user && isUserActive && (
+        <HomeOffersPopup
+          bonuses={activeBonuses}
+          userId={user.id}
+        />
+      )}
       <LiveWinningsTicker />
       <HomeQuickActions
         fundsSettings={fundsSettings}

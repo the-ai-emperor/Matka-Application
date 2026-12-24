@@ -5,7 +5,7 @@ import type { AuthActionResult } from "../types";
 export interface SafeActionOutcome<TData> {
   data?: TData;
   serverError?: { code?: string; message?: string };
-  validationErrors?: Record<string, unknown>;
+  validationErrors?: unknown;
 }
 
 export function toAuthActionResult<TData>(

@@ -82,6 +82,7 @@ export interface BonusItem {
   validFrom: string;
   validTill: string | null;
   isActive: boolean;
+  isFeatured: boolean;
   isDeleted: boolean;
   bonusAmountRupees: number;
   minTriggerAmountRupees: number;

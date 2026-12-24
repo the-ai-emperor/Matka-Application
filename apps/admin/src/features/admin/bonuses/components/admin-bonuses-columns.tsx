@@ -23,6 +23,7 @@ const IN_NUM_FMT = new Intl.NumberFormat("en-IN");
 export function getBonusColumns(
   onEdit: (item: BonusItem) => void,
   onToggle: (item: BonusItem) => void,
+  onToggleFeatured: (item: BonusItem) => void,
   onDelete: (item: BonusItem) => void,
 ): ColumnDef<BonusItem>[] {
   return [
@@ -149,6 +150,26 @@ export function getBonusColumns(
           {row.original.showAt?.length || 0}
         </span>
       ),
+    },
+    {
+      accessorKey: "isFeatured",
+      header: "Featured",
+      cell: ({ row }) => (
+        <div className="flex items-center gap-1.5">
+          <ToggleSwitch
+            checked={row.original.isFeatured}
+            onChange={() => onToggleFeatured(row.original)}
+            size="sm"
+            ariaLabel={`Toggle featured ${row.original.name}`}
+          />
+          <span
+            className={`text-[11px] font-semibold ${row.original.isFeatured ? "text-amber-500" : "text-muted-foreground"}`}
+          >
+            {row.original.isFeatured ? "Yes" : "No"}
+          </span>
+        </div>
+      ),
+      size: 95,
     },
     {
       accessorKey: "isActive",

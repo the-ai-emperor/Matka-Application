@@ -26,6 +26,7 @@ import {
   getAdminBonusStatsAction,
   listAdminBonusesAction,
   toggleBonusActiveAction,
+  toggleBonusFeaturedAction,
   updateBonusAction,
 } from "../actions/admin-bonuses.actions";
 import { AdminBonusesOverviewTab } from "./admin-bonuses-overview-tab";
@@ -74,6 +75,9 @@ export function AdminBonusesView({
   const { executeAsync: execUpdate, isExecuting: isUpdating } =
     useAction(updateBonusAction);
   const { executeAsync: execToggle } = useAction(toggleBonusActiveAction);
+  const { executeAsync: execToggleFeatured } = useAction(
+    toggleBonusFeaturedAction,
+  );
   const { executeAsync: execDelete, isExecuting: isDeleting } =
     useAction(deleteBonusAction);
 
@@ -137,6 +141,27 @@ export function AdminBonusesView({
       void refreshStats();
     },
     [execToggle, refreshStats],
+  );
+
+  const handleToggleFeatured = React.useCallback(
+    async (item: BonusItem) => {
+      const nextFeatured = !item.isFeatured;
+      setBonuses((prev) =>
+        prev.map((b) =>
+          b.id === item.id ? { ...b, isFeatured: nextFeatured } : b,
+        ),
+      );
+      const res = await execToggleFeatured({
+        id: item.id,
+        isFeatured: nextFeatured,
+      });
+      if (res?.data) {
+        setBonuses((prev) =>
+          prev.map((b) => (b.id === item.id ? res.data! : b)),
+        );
+      }
+    },
+    [execToggleFeatured],
   );
 
   const handleDeleteConfirm = async (id: string) => {
@@ -275,6 +300,7 @@ export function AdminBonusesView({
               setIsModalOpen(true);
             }}
             onToggle={(item) => void handleToggle(item)}
+            onToggleFeatured={(item) => void handleToggleFeatured(item)}
             onDelete={setDeletingBonus}
             isLoading={isListRefreshing}
           />

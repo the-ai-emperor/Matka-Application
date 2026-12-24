@@ -26,6 +26,7 @@ import { siteConfig } from "@repo/config";
 import type { UserReferralSummary } from "@repo/referrals/types";
 import { Skeleton } from "@repo/ui/components/ui/skeleton";
 import { logoutAction } from "@/features/auth/actions/auth.actions";
+import { resetHomeOffersPopupSeen } from "@/features/bonuses/components/home-offers-popup";
 import {
   changeOwnPinAction,
   getUserReferralSummaryAction,
@@ -106,6 +107,7 @@ export function ProfileView({
     setIsSigningOut(true);
     try {
       await execLogout();
+      resetHomeOffersPopupSeen(user?.id);
       clearSession();
       router.replace("/login");
     } finally {

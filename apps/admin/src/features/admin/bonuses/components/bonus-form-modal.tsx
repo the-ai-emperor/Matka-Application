@@ -26,6 +26,7 @@ export interface BonusModalSavePayload {
   validFrom: string;
   validTill: string | null;
   isActive: boolean;
+  isFeatured: boolean;
   showAt: string[];
   marketId: string | null;
 }
@@ -52,6 +53,7 @@ function buildInitialData(bonus: BonusItem | null): BonusFormData {
       validFrom: today,
       validTill: "",
       isActive: true,
+      isFeatured: false,
       showAt: ["/"],
       marketId: "",
     };
@@ -67,6 +69,7 @@ function buildInitialData(bonus: BonusItem | null): BonusFormData {
     validFrom: bonus.validFrom ? bonus.validFrom.slice(0, 10) : today,
     validTill: bonus.validTill ? bonus.validTill.slice(0, 10) : "",
     isActive: bonus.isActive,
+    isFeatured: bonus.isFeatured,
     showAt: bonus.showAt ?? [],
     marketId: bonus.marketId ?? "",
   };
@@ -120,6 +123,7 @@ function BonusModalInner({
           validFrom: data.validFrom || getTodayIstDateString(),
           validTill: data.validTill.trim() ? data.validTill.trim() : null,
           isActive: data.isActive,
+          isFeatured: data.isFeatured,
           showAt: data.showAt,
           marketId:
             isMarketEligible && data.marketId.trim()
@@ -152,16 +156,33 @@ function BonusModalInner({
       />
 
       <DialogFooter className="flex w-full items-center justify-between border-t border-border/50 pt-3 sm:justify-between">
-        <div className="flex items-center gap-2">
-          <ToggleSwitch
-            checked={data.isActive}
-            onChange={(isActive) => setData((prev) => ({ ...prev, isActive }))}
-            size="sm"
-            ariaLabel="Campaign active status"
-          />
-          <span className="text-xs font-medium text-foreground">
-            {data.isActive ? "Active" : "Inactive"}
-          </span>
+        <div className="flex flex-wrap items-center gap-4">
+          <div className="flex items-center gap-2">
+            <ToggleSwitch
+              checked={data.isActive}
+              onChange={(isActive) =>
+                setData((prev) => ({ ...prev, isActive }))
+              }
+              size="sm"
+              ariaLabel="Campaign active status"
+            />
+            <span className="text-xs font-medium text-foreground">
+              {data.isActive ? "Active" : "Inactive"}
+            </span>
+          </div>
+          <div className="flex items-center gap-2">
+            <ToggleSwitch
+              checked={data.isFeatured}
+              onChange={(isFeatured) =>
+                setData((prev) => ({ ...prev, isFeatured }))
+              }
+              size="sm"
+              ariaLabel="Feature bonus on home popup"
+            />
+            <span className="text-xs font-medium text-foreground">
+              Featured
+            </span>
+          </div>
         </div>
 
         <div className="flex gap-2">
