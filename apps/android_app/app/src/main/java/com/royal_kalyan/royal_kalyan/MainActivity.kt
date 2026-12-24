@@ -1,5 +1,6 @@
 package com.royal_kalyan.royal_kalyan
 
+import android.Manifest
 import android.annotation.SuppressLint
 import android.content.ActivityNotFoundException
 import android.content.Intent
@@ -10,9 +11,11 @@ import android.net.Network
 import android.net.NetworkCapabilities
 import android.net.Uri
 import android.net.http.SslError
+import android.os.Build
 import android.os.Bundle
 import android.view.View
 import android.webkit.CookieManager
+import android.webkit.JavascriptInterface
 import android.webkit.RenderProcessGoneDetail
 import android.webkit.SslErrorHandler
 import android.webkit.WebChromeClient
@@ -28,6 +31,7 @@ import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.net.toUri
 import androidx.core.view.ViewCompat
@@ -35,6 +39,7 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.core.view.isVisible
+import org.json.JSONObject
 import java.net.URISyntaxException
 
 class MainActivity : AppCompatActivity() {
@@ -58,6 +63,13 @@ class MainActivity : AppCompatActivity() {
     private var lastFailedUrl: String? = null
     private var isNetworkCallbackRegistered = false
 
+    private val notificationPermissionLauncher =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            if (granted) {
+                NotificationHelper.ensureDefaultSubscriptions(this)
+            }
+        }
+
     private val networkCallback = object : ConnectivityManager.NetworkCallback() {
         override fun onAvailable(network: Network) {
             runOnUiThread {
@@ -74,6 +86,7 @@ class MainActivity : AppCompatActivity() {
         WindowCompat.setDecorFitsSystemWindows(window, false)
         setContentView(R.layout.activity_main)
         updateSystemBarsAppearance()
+        NotificationHelper.createNotificationChannel(this)
 
         val root = findViewById<View>(R.id.root)
         ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
@@ -121,6 +134,14 @@ class MainActivity : AppCompatActivity() {
             return
         }
 
+        requestNotificationsIfNeeded(force = false)
+
+        val notificationUrl = extractNotificationUrl(intent)
+        if (notificationUrl != null) {
+            loadTargetUrl(notificationUrl)
+            return
+        }
+
         if (savedInstanceState != null) {
             val restored = webView?.restoreState(savedInstanceState)
             if (restored != null) {
@@ -130,6 +151,13 @@ class MainActivity : AppCompatActivity() {
         }
 
         loadTargetUrl(START_URL)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        val notificationUrl = extractNotificationUrl(intent) ?: return
+        loadTargetUrl(notificationUrl)
     }
 
     override fun onStart() {
@@ -204,6 +232,8 @@ class MainActivity : AppCompatActivity() {
         view.overScrollMode = View.OVER_SCROLL_NEVER
         view.isVerticalScrollBarEnabled = false
         view.isHorizontalScrollBarEnabled = false
+        view.addJavascriptInterface(AndroidBridgeInterface(), "AndroidBridge")
+        view.addJavascriptInterface(AndroidNotificationInterface(), "AndroidNotification")
 
         CookieManager.getInstance().apply {
             setAcceptCookie(true)
@@ -465,9 +495,95 @@ class MainActivity : AppCompatActivity() {
         val current = webView ?: return
         webView = null
         current.stopLoading()
+        current.removeJavascriptInterface("AndroidBridge")
+        current.removeJavascriptInterface("AndroidNotification")
         current.webChromeClient = null
         current.webViewClient = WebViewClient()
         webViewContainer.removeView(current)
         current.destroy()
+    }
+
+    private fun extractNotificationUrl(intent: Intent?): String? {
+        val rawLink = intent?.getStringExtra(NotificationHelper.EXTRA_NOTIFICATION_LINK)
+        return NotificationHelper.resolveNotificationUrl(rawLink, START_URL)
+    }
+
+    private fun requestNotificationsIfNeeded(force: Boolean) {
+        if (NotificationHelper.hasNotificationPermission(this)) {
+            NotificationHelper.ensureDefaultSubscriptions(this)
+            return
+        }
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+        if (!force && NotificationHelper.wasPermissionRequested(this)) return
+
+        NotificationHelper.markPermissionRequested(this)
+        notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+    }
+
+    private inner class AndroidNotificationInterface {
+        @JavascriptInterface
+        fun requestPermission() {
+            runOnUiThread {
+                if (!isFinishing && !isDestroyed) {
+                    requestNotificationsIfNeeded(force = true)
+                }
+            }
+        }
+    }
+
+    private inner class AndroidBridgeInterface {
+        @JavascriptInterface
+        fun setProfileId(id: String?) {
+            if (!id.isNullOrBlank()) {
+                NotificationHelper.setProfileId(this@MainActivity, id)
+            }
+        }
+
+        @JavascriptInterface
+        fun clearProfileId() {
+            NotificationHelper.clearProfileId(this@MainActivity)
+        }
+
+        @JavascriptInterface
+        fun postMessage(message: String?) {
+            if (message.isNullOrBlank()) return
+            try {
+                val json = JSONObject(message)
+                when (json.optString("type")) {
+                    "REQUEST_NOTIFICATION_PERMISSION" -> {
+                        runOnUiThread {
+                            if (!isFinishing && !isDestroyed) {
+                                requestNotificationsIfNeeded(force = true)
+                            }
+                        }
+                    }
+
+                    "SET_PROFILE_ID" -> {
+                        val profileId = json.optString("profileId")
+                        if (profileId.isNotBlank()) {
+                            NotificationHelper.setProfileId(this@MainActivity, profileId)
+                        }
+                    }
+
+                    "CLEAR_PROFILE_ID" -> {
+                        NotificationHelper.clearProfileId(this@MainActivity)
+                    }
+
+                    "NOTIFICATION_PREFS" -> {
+                        val userId = json.optString("userId").takeIf { it.isNotBlank() && it != "null" }
+                        val marketResult = json.optBoolean("marketResult", true)
+                        val betWin = json.optBoolean("betWin", true)
+                        NotificationHelper.updatePreferences(
+                            this@MainActivity,
+                            marketResult = marketResult,
+                            betWin = betWin,
+                            userId = userId
+                        )
+                    }
+                }
+            } catch (_: Throwable) {
+                // Ignore malformed messages from web content.
+            }
+        }
     }
 }

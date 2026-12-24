@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "668817355858",
+    "project_id": "royal-kalyan-main",
+    "storage_bucket": "royal-kalyan-main.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:668817355858:android:93874c5eea8e4317c09b8b",
+        "android_client_info": {
+          "package_name": "com.royal_kalyan.main"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCmdMH3M34Ig4rXOxXydtW7J3UmoGoaMdo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -7,8 +7,8 @@ import { fileURLToPath } from "node:url";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const projectDir = path.resolve(__dirname, "..");
 const isWindows = process.platform === "win32";
-const APP_ID = "com.royal_kalyan.royal_kalyan";
-const MAIN_ACTIVITY = `${APP_ID}/.MainActivity`;
+const APP_ID = "com.royal_kalyan.main";
+const MAIN_ACTIVITY = `${APP_ID}/com.royal_kalyan.royal_kalyan.MainActivity`;
 
 const command = process.argv[2];
 

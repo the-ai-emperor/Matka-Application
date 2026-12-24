@@ -16,4 +16,6 @@
     <string name="error_generic_message">Something went wrong. Please try again.</string>
     <string name="error_no_app">No app found to open this link.</string>
     <string name="action_retry">Retry</string>
+    <string name="notification_channel_name">Royal Kalyan Alerts</string>
+    <string name="notification_channel_description">Market results, bet wins, and important updates.</string>
 </resources>
