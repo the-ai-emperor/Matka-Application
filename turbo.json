@@ -5,6 +5,8 @@
   "globalEnv": [
     "NODE_ENV",
     "APP_ENV",
+    "PORT",
+    "API_CORS_ORIGINS",
     "SITE_URL",
     "NEXT_PUBLIC_MAIN_SITE_URL",
     "NEXT_PUBLIC_LANDING_SITE_URL",

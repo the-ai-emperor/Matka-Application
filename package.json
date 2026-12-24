@@ -5,6 +5,7 @@
     "build": "turbo run build",
     "dev": "turbo run dev",
     "admin": "turbo run dev --filter=admin",
+    "api": "turbo run dev --filter=api",
     "landing": "turbo run dev --filter=landing",
     "main": "turbo run dev --filter=main",
     "mobile": "turbo run dev --filter=mobile",
