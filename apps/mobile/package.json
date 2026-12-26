@@ -6,8 +6,6 @@
     "dev": "next dev -p 3003",
     "build": "next build",
     "start": "next start",
-    "preview": "next build && wrangler pages dev out",
-    "deploy": "next build && wrangler pages deploy out --project-name=royal-kalyan-mobile",
     "lint": "eslint . --max-warnings 0",
     "check-types": "next typegen && tsc --noEmit"
   },
@@ -36,7 +34,6 @@
     "babel-plugin-react-compiler": "1.0.0",
     "eslint": "10.9.1",
     "tailwindcss": "4.3.3",
-    "typescript": "^5",
-    "wrangler": "^4.176.0"
+    "typescript": "^5"
   }
 }

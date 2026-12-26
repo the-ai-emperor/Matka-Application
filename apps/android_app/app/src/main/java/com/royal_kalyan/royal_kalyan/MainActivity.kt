@@ -46,7 +46,7 @@ class MainActivity : AppCompatActivity() {
 
     companion object {
         // Replace with the production app URL when ready.
-        private const val START_URL = "https://www.royalkalyan.com"
+        private const val START_URL = "https://app.royalkalyan.com"
     }
 
     private lateinit var webViewContainer: FrameLayout

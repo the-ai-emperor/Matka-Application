@@ -103,9 +103,6 @@
     },
     "check-types": {
       "extends": false
-    },
-    "deploy": {
-      "extends": false
     }
   }
 }

@@ -3,8 +3,6 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "dev": "node scripts/android.mjs dev",
-    "build": "node scripts/android.mjs build",
     "build:release": "node scripts/android.mjs build:release",
     "bundle": "node scripts/android.mjs bundle",
     "lint": "node scripts/android.mjs lint",
@@ -12,4 +10,3 @@
     "clean": "node scripts/android.mjs clean"
   }
 }
-

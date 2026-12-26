@@ -32,13 +32,6 @@ function readDbConfig(): { DB_URL: string; max: number } {
   };
 }
 
-function isCloudflareWorkers(): boolean {
-  return (
-    typeof navigator !== "undefined" &&
-    navigator.userAgent === "Cloudflare-Workers"
-  );
-}
-
 function createPool(connectionString: string, max: number): Pool {
   return new Pool({
     connectionString,
@@ -51,21 +44,6 @@ function createPool(connectionString: string, max: number): Pool {
 
 export function getDb(): Database {
   const { DB_URL, max } = readDbConfig();
-
-  // Cloudflare Workers forbids reusing TCP sockets across requests.
-  // maxUses: 1 retires each connection immediately after release so queries
-  // and transactions stay isolated to a single request lifecycle.
-  if (isCloudflareWorkers()) {
-    const pool = new Pool({
-      connectionString: DB_URL,
-      max: Math.min(max, 5),
-      maxUses: 1,
-      idleTimeoutMillis: 1_000,
-      connectionTimeoutMillis: 10_000,
-      allowExitOnIdle: true,
-    });
-    return drizzle({ client: pool, relations });
-  }
 
   if (globalForDb.__royalKalyanDb && globalForDb.__royalKalyanDbUrl === DB_URL) {
     return globalForDb.__royalKalyanDb;
